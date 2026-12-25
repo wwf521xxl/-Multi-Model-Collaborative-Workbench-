@@ -3,6 +3,7 @@
 > Assignment 0324 · 生成时间：2026/12/25 16:03:45  
 > 在线应用：https://vq9vmc-ip-111-79-187-31.tunnelmole.net  
 > 原始数据：[data/experiments.json](../data/experiments.json)  
+> 证据清单：commit `b7c2decbd0e8` · dataset `1be025a54b8e` · records 149  
 > 应用内报告：https://vq9vmc-ip-111-79-187-31.tunnelmole.net/report  
 > 访问控制：当前入口启用演示口令，口令请向维护者获取。
 
