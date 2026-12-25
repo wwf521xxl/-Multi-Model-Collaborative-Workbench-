@@ -1,9 +1,9 @@
 # 多模型协同调度台：对比报告
 
 > Assignment 0324 · 生成时间：2026/12/25 12:25:15  
-> 在线应用：https://32jrtp-ip-111-79-187-31.tunnelmole.net  
+> 在线应用：https://tadm9z-ip-111-79-187-31.tunnelmole.net  
 > 原始数据：[data/experiments.json](../data/experiments.json)  
-> 应用内报告：https://32jrtp-ip-111-79-187-31.tunnelmole.net/report
+> 应用内报告：https://tadm9z-ip-111-79-187-31.tunnelmole.net/report
 
 ## 1. 结论先行
 
@@ -70,9 +70,9 @@
 
 | 证据 | 运行 ID | 说明 |
 |---|---|---|
-| 多引擎故障切换 | `run_20261225041913_a4baf633` | [查看 trace](https://32jrtp-ip-111-79-187-31.tunnelmole.net/logs?run=run_20261225041913_a4baf633) |
-| 单模型故障失败 | `run_20261225041910_64b6eb43` | [查看 trace](https://32jrtp-ip-111-79-187-31.tunnelmole.net/logs?run=run_20261225041910_64b6eb43) |
-| 敏感词合规演练 | `run_20261225042509_962e3b0e` | [查看 trace](https://32jrtp-ip-111-79-187-31.tunnelmole.net/logs?run=run_20261225042509_962e3b0e) |
+| 多引擎故障切换 | `run_20261225041913_a4baf633` | [查看 trace](https://tadm9z-ip-111-79-187-31.tunnelmole.net/logs?run=run_20261225041913_a4baf633) |
+| 单模型故障失败 | `run_20261225041910_64b6eb43` | [查看 trace](https://tadm9z-ip-111-79-187-31.tunnelmole.net/logs?run=run_20261225041910_64b6eb43) |
+| 敏感词合规演练 | `run_20261225042509_962e3b0e` | [查看 trace](https://tadm9z-ip-111-79-187-31.tunnelmole.net/logs?run=run_20261225042509_962e3b0e) |
 
 > 如果上述运行 ID 在部署环境中不存在，请把 `data/workbench.sqlite` 一并部署，或在目标环境重新运行 `pnpm eval`。
 

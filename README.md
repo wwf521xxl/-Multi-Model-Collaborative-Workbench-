@@ -9,7 +9,7 @@
 ![pnpm](https://img.shields.io/badge/pnpm-11.28-F69220?logo=pnpm&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-**在线预览**：当前临时隧道 <https://32jrtp-ip-111-79-187-31.tunnelmole.net>（免费预览链接，随本机隧道进程存活；长期验收请使用 [部署说明](#部署) 部署到 VPS / 容器平台）。  
+**在线预览**：当前临时隧道 <https://tadm9z-ip-111-79-187-31.tunnelmole.net>（免费预览链接，随本机隧道进程存活；长期验收请使用 [部署说明](#部署) 部署到 VPS / 容器平台）。  
 **对比报告**：[`docs/REPORT.md`](docs/REPORT.md) · 应用内 `/report`  
 **演示动线**：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)  
 **架构说明**：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **部署说明**：[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
