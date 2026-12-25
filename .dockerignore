@@ -1,0 +1,14 @@
+node_modules
+.next
+.pnpm-store
+.pnpm-cache
+.edge-profile
+.env
+.env.local
+.git
+.gitignore
+.tmp-*
+artifacts
+data/eval-raw
+data/*.sqlite-*
+*.log

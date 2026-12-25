@@ -1,0 +1,26 @@
+# 演示数据说明
+
+这个目录包含两类数据：
+
+- `experiments.json`：由 `pnpm eval` 生成的对比实验聚合与原始记录；`/compare`、`/report` 与 `/api/experiments` 读取它。
+- `workbench.sqlite`：由应用运行时写入的 SQLite 运行记录；`/logs` 与 `/api/runs` 读取它。为了验收现场可直接看到日志，仓库中保留了一份由本次实验生成的演示库。
+
+## 重新生成
+
+```bash
+# 1) 可选：清空旧数据（会删除日志与反馈）
+# rm data/workbench.sqlite data/workbench.sqlite-*
+
+# 2) 运行对比实验（真实调用模型，耗时较长）
+pnpm eval
+
+# 3) 合并 WAL 到主库，方便复制/提交
+pnpm checkpoint
+```
+
+注意：
+
+1. 三组业务用例是**高仿真脱敏样例**，不是真实客户数据；接入真实数据时请替换 `src/lib/cases.ts` 中的输入与验收规则，并完成隐私/合规评审。
+2. 仓库中的 SQLite 是演示种子；生产环境应挂载持久卷，并定期 checkpoint/备份。
+3. `experiments.json` 由脚本覆盖写入；如需保留多组实验结果，请自行复制改名。
+4. 默认实验样本量：正常 3 次/变体/用例、故障 2 次、尾延迟 2 次、合规 2 次；调整 `SAMPLE_SIZES` 可改变规模，但请同步更新报告中的样本量描述。

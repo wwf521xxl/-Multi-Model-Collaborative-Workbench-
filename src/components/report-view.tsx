@@ -1,0 +1,557 @@
+'use client';
+
+import Link from 'next/link';
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  BarChart3,
+  Clock,
+  Download,
+  ExternalLink,
+  FileText,
+  FlaskConical,
+  Printer,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
+import { CompliancePanel } from '@/components/compliance-panel';
+import { MetricBarChart } from '@/components/experiment-charts';
+import { TraceTimeline } from '@/components/trace-timeline';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  VARIANT_COLORS,
+  formatDateTime,
+  formatMs,
+  formatPercent,
+  formatTokens,
+} from '@/lib/format';
+import type { ExperimentAggregate, ExperimentDataset } from '@/lib/types';
+
+function findRow(rows: ExperimentAggregate[], variant: string): ExperimentAggregate | undefined {
+  return rows.find((row) => row.variant === variant);
+}
+
+function ReportTable({
+  rows,
+  showJudge = false,
+}: {
+  rows: ExperimentAggregate[];
+  showJudge?: boolean;
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+        <thead>
+          <tr className="border-b border-white/[0.08] font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">
+            <th className="py-2 pr-3 font-normal">方案</th>
+            <th className="py-2 pr-3 font-normal">Runs</th>
+            <th className="py-2 pr-3 font-normal">完成率</th>
+            <th className="py-2 pr-3 font-normal">检查项得分</th>
+            <th className="py-2 pr-3 font-normal">p95 延迟</th>
+            <th className="py-2 pr-3 font-normal">平均 Token</th>
+            {showJudge && <th className="py-2 font-normal">评委抽检</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.variant} className="border-b border-white/[0.04] text-slate-300">
+              <td className="py-2.5 pr-3">
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ background: VARIANT_COLORS[row.variant] || '#22d3ee' }}
+                  />
+                  {row.label}
+                </span>
+              </td>
+              <td className="py-2.5 pr-3 font-mono text-[10px] text-slate-500">{row.runs}</td>
+              <td className="py-2.5 pr-3">{formatPercent(row.completionRate)}</td>
+              <td className="py-2.5 pr-3">{Math.round(row.meanScore)}</td>
+              <td className="py-2.5 pr-3">{formatMs(row.p95LatencyMs)}</td>
+              <td className="py-2.5 pr-3">{formatTokens(row.meanTokens)}</td>
+              {showJudge && (
+                <td className="py-2.5">
+                  {row.judgeSamples > 0 && row.judgeScore !== null
+                    ? `${Math.round(row.judgeScore)}（${row.judgeSamples} 份）`
+                    : '—'}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
+  if (!dataset) {
+    return (
+      <div className="mx-auto max-w-5xl px-5 py-16">
+        <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.015] px-6 text-center">
+          <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03]">
+            <FileText className="h-5 w-5 text-slate-500" />
+          </span>
+          <div className="mt-4 text-sm text-slate-300">尚未生成对比报告数据</div>
+          <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-500">
+            运行 <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-cyan-200">pnpm eval</code>
+            后，本页会自动读取 data/experiments.json 并生成报告。
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const normal = dataset.normal.overall;
+  const fault = dataset.fault.overall;
+  const tail = dataset.tail.overall;
+  const singlePro = findRow(normal, 'single_pro');
+  const singleFlash = findRow(normal, 'single_flash');
+  const route = findRow(normal, 'route');
+  const hedge = findRow(normal, 'hedge');
+  const fuse = findRow(normal, 'fuse');
+  const faultSingle = findRow(fault, 'single_pro');
+  const faultRoute = findRow(fault, 'route');
+  const faultHedge = findRow(fault, 'hedge');
+  const faultFuse = findRow(fault, 'fuse');
+  const tailSingle = findRow(tail, 'single_pro');
+  const tailHedge = findRow(tail, 'hedge');
+  const sample = dataset.compliance.samples[0];
+
+  const faultSingleRate = faultSingle?.completionRate ?? 0;
+  const faultBestRate = Math.max(
+    faultRoute?.completionRate ?? 0,
+    faultHedge?.completionRate ?? 0,
+    faultFuse?.completionRate ?? 0,
+  );
+  const tailSingleP95 = tailSingle?.p95LatencyMs ?? 0;
+  const tailHedgeP95 = tailHedge?.p95LatencyMs ?? 0;
+  const tailImprovement = tailSingleP95 ? (tailSingleP95 - tailHedgeP95) / tailSingleP95 : 0;
+  const normalJudgeGap =
+    fuse?.judgeScore !== null && fuse?.judgeScore !== undefined && singlePro?.judgeScore !== null && singlePro?.judgeScore !== undefined
+      ? (fuse.judgeScore || 0) - (singlePro.judgeScore || 0)
+      : null;
+  const fuseTokenRatio = singlePro?.meanTokens ? (fuse?.meanTokens || 0) / singlePro.meanTokens : 0;
+
+  const claims = [
+    {
+      icon: ShieldCheck,
+      label: '任务完成率（故障注入）',
+      value: `${formatPercent(faultSingleRate)} → ${formatPercent(faultBestRate)}`,
+      note: '单模型 Pro 无降级；自动路由/融合保持可用；竞速在个别网络抖动下仍可能失败。',
+      tone: 'text-emerald-300',
+    },
+    {
+      icon: Clock,
+      label: 'p95 延迟（尾延迟）',
+      value: `${formatMs(tailSingleP95)} → ${formatMs(tailHedgeP95)}`,
+      note: `相对 Pro 基线；竞速并行在 Pro 慢响应时由 Flash 先通过校验，p95 ${tailImprovement >= 0 ? '下降' : '上升'} ${Math.abs(Math.round(tailImprovement * 100))}%。单 Flash 仍是正常场景最低延迟基线。`,
+      tone: 'text-amber-300',
+    },
+    {
+      icon: BarChart3,
+      label: '正常场景评委抽检分',
+      value:
+        normalJudgeGap === null
+          ? '—'
+          : `${Math.round(singlePro?.judgeScore || 0)} → ${Math.round(fuse?.judgeScore || 0)}`,
+      note: normalJudgeGap === null ? '本数据集没有足够的评委抽检样本。' : `融合评审与单模型 Pro 的差值：${normalJudgeGap >= 0 ? '+' : ''}${Math.round(normalJudgeGap)} 分（样本量小，仅作参考）。`,
+      tone: normalJudgeGap !== null && normalJudgeGap < 0 ? 'text-amber-300' : 'text-violet-300',
+    },
+    {
+      icon: ShieldAlert,
+      label: '合规切换与日志',
+      value: `${dataset.compliance.inputHits} 次输入命中`,
+      note: `${dataset.compliance.inputHitRuns}/${dataset.compliance.runs} 次运行触发输入改写；日志完整记录命中、改写与输出复检。`,
+      tone: 'text-rose-300',
+    },
+  ];
+
+  return (
+    <div className="mx-auto max-w-5xl px-5 py-12">
+      <div className="flex flex-wrap items-start justify-between gap-5">
+        <div className="max-w-3xl">
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+            <FileText className="h-3.5 w-3.5 text-cyan-300/80" />
+            comparison report / 0324
+          </div>
+          <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
+            多引擎协同，是否真的优于单模型？
+          </h1>
+          <p className="mt-4 text-sm leading-7 text-slate-400">
+            在同一批业务任务、同一份验收规则和同一组模型下，分别运行单模型基线与多引擎协同。
+            本报告只使用实际跑出的数据；故障与合规日志来自同一套调度器。
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Badge variant="cyan">3 组业务用例</Badge>
+            <Badge variant="amber">故障注入</Badge>
+            <Badge variant="violet">尾延迟对比</Badge>
+            <Badge variant="emerald">合规演练</Badge>
+            <Badge variant="outline">生成于 {formatDateTime(dataset.generatedAt)}</Badge>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <Button variant="subtle" size="sm" onClick={() => window.print()}>
+            <Printer className="h-3.5 w-3.5" />
+            打印 / 保存 PDF
+          </Button>
+          <a
+            href="/api/experiments"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs text-slate-300 transition hover:border-white/20 hover:text-white"
+          >
+            <Download className="h-3.5 w-3.5" />
+            下载数据
+          </a>
+          <Link
+            href="/compare"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-300/25 bg-cyan-300/[0.07] px-3 text-xs font-medium text-cyan-100 transition hover:border-cyan-300/45 hover:bg-cyan-300/[0.12]"
+          >
+            对比实验
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {claims.map((claim) => {
+          const Icon = claim.icon;
+          return (
+            <div
+              key={claim.label}
+              className="rounded-2xl border border-white/[0.07] bg-[#08111d]/70 p-4 backdrop-blur-xl"
+            >
+              <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500">
+                <Icon className={`h-3.5 w-3.5 ${claim.tone}`} />
+                {claim.label}
+              </div>
+              <div className="mt-3 text-xl font-semibold tracking-tight text-slate-100">{claim.value}</div>
+              <p className="mt-2 text-[10px] leading-relaxed text-slate-500">{claim.note}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <div>
+            <Badge variant="cyan">executive summary</Badge>
+            <CardTitle className="mt-3 text-lg">执行摘要</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3 pt-4 text-sm leading-7 text-slate-300">
+          <p>
+            <span className="text-slate-100">正常场景：</span>
+            单模型 Pro 完成率 {formatPercent(singlePro?.completionRate)}，单模型 Flash 完成率{' '}
+            {formatPercent(singleFlash?.completionRate)}，自动路由 {formatPercent(route?.completionRate)}，
+            竞速并行 {formatPercent(hedge?.completionRate)}，融合评审 {formatPercent(fuse?.completionRate)}。
+            融合评审的平均 Token 消耗约为单模型 Pro 的 {fuseTokenRatio ? fuseTokenRatio.toFixed(1) : '—'} 倍；
+            评委抽检分为 {fuse?.judgeScore !== null && fuse?.judgeScore !== undefined ? Math.round(fuse.judgeScore) : '—'}，
+            单模型 Pro 为 {singlePro?.judgeScore !== null && singlePro?.judgeScore !== undefined ? Math.round(singlePro.judgeScore) : '—'}。
+            单模型 Flash 平均延迟 {formatMs(singleFlash?.meanLatencyMs)}、p95 {formatMs(singleFlash?.p95LatencyMs)}，是正常场景的最低延迟基线；多引擎的收益主要出现在主引擎（Pro）故障或变慢时。
+          </p>
+          <p>
+            <span className="text-slate-100">故障场景：</span>
+            向主引擎注入 1.5s 超时后，单模型 Pro 完成率 {formatPercent(faultSingleRate)}；
+            自动路由 {formatPercent(faultRoute?.completionRate)}、竞速并行 {formatPercent(faultHedge?.completionRate)}、
+            融合评审 {formatPercent(faultFuse?.completionRate)}。
+            单模型没有降级路径；自动路由与融合仍保持可用，竞速在个别上游网络抖动下出现失败。多引擎系统可通过候选或降级链生成结果，但并行不能消除所有网络故障。
+          </p>
+          <p>
+            <span className="text-slate-100">尾延迟场景：</span>
+            Pro 慢响应 2.5s 时，单模型 p95 为 {formatMs(tailSingleP95)}，竞速并行 p95 为{' '}
+            {formatMs(tailHedgeP95)}，{' '}
+            {tailImprovement >= 0
+              ? `下降约 ${Math.round(tailImprovement * 100)}%`
+              : `上升约 ${Math.round(Math.abs(tailImprovement) * 100)}%`}
+            。代价是竞速会多调用一个模型，token 成本更高。
+          </p>
+          <p>
+            <span className="text-slate-100">合规链路：</span>
+            合规演练共 {dataset.compliance.runs} 次运行，{dataset.compliance.inputHitRuns} 次触发输入敏感词命中，
+            共 {dataset.compliance.inputHits} 处，均记录改写动作；输出侧命中 {dataset.compliance.outputHits} 处。
+            日志中包含完整的“命中 → 改写 → 模型调用 → 输出复检”链路。
+          </p>
+          <p className="rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3.5 py-3 text-xs text-amber-100/80">
+            <span className="font-medium text-amber-200">结论：</span>
+            在本测试集上，多引擎协同的主要收益是<span className="text-amber-100">故障注入下的任务完成率</span>
+            与<span className="text-amber-100">慢主引擎时的尾延迟</span>。正常场景的完成率与检查项得分差异较小；
+            融合评审的评委抽检分没有稳定高于单模型 Pro，且需要付出更高的 token 与延迟成本，因此不把它作为默认模式。单模型 Flash 在正常场景延迟最低；如果业务只追求最低延迟，单 Flash 是强基线。多引擎的不可替代价值是主引擎故障/变慢时的可用性，以及高风险任务中的交叉验证。这个结论与产品定位一致：
+            默认用自动路由；弱网/尾延迟敏感场景用竞速并行；高风险、需要交叉验证的任务再用融合评审。
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <div>
+            <Badge variant="cyan">normal</Badge>
+            <CardTitle className="mt-3 text-lg">正常场景：完成率、延迟与成本</CardTitle>
+            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              样本：每个变体在每个用例上运行 {dataset.sampleSizes.normal} 次；完成率由固定规则判定，不依赖主观打分。
+            </p>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-4">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <div className="mb-2 text-xs font-medium text-slate-300">任务完成率</div>
+              <MetricBarChart
+                data={normal}
+                dataKey="completionRate"
+                valueFormatter={(value) => `${Math.round(value * 100)}%`}
+                axisFormatter={(value) => `${Math.round(value * 100)}%`}
+                yDomain={[0, 1]}
+                label="完成率"
+              />
+            </div>
+            <div>
+              <div className="mb-2 text-xs font-medium text-slate-300">p95 端到端延迟</div>
+              <MetricBarChart
+                data={normal}
+                dataKey="p95LatencyMs"
+                valueFormatter={(value) => formatMs(value)}
+                axisFormatter={(value) => formatMs(value)}
+                label="p95 延迟"
+              />
+            </div>
+          </div>
+          <div className="mt-4">
+            <ReportTable rows={normal} showJudge />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <div>
+            <Badge variant="amber">fault injection</Badge>
+            <CardTitle className="mt-3 text-lg">接口失败：自动切换是否守住完成率</CardTitle>
+            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              向单模型 Pro 与各多引擎变体的主引擎注入 1.5s 超时；单模型基线不做重试/降级，多引擎系统走同一套容错状态机。
+              故障由请求级注入触发，日志标记 injected=true。
+            </p>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-4">
+          <MetricBarChart
+            data={fault}
+            dataKey="completionRate"
+            valueFormatter={(value) => `${Math.round(value * 100)}%`}
+            axisFormatter={(value) => `${Math.round(value * 100)}%`}
+            yDomain={[0, 1]}
+            label="故障下完成率"
+          />
+          <div className="mt-4">
+            <ReportTable rows={fault} />
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {dataset.evidence.singleFaultRunId && (
+              <Link
+                href={`/logs?run=${dataset.evidence.singleFaultRunId}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/20 bg-rose-400/[0.04] px-3 py-2 text-[11px] text-rose-200 transition hover:bg-rose-400/10"
+              >
+                <ExternalLink className="h-3 w-3" />
+                查看单模型失败日志
+              </Link>
+            )}
+            {dataset.evidence.faultSwitchRunId && (
+              <Link
+                href={`/logs?run=${dataset.evidence.faultSwitchRunId}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.04] px-3 py-2 text-[11px] text-emerald-200 transition hover:bg-emerald-400/10"
+              >
+                <ExternalLink className="h-3 w-3" />
+                查看多引擎切换日志
+              </Link>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <div>
+            <Badge variant="violet">tail latency</Badge>
+            <CardTitle className="mt-3 text-lg">慢主引擎：竞速并行能否压低 p95</CardTitle>
+            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              向 Pro 引擎注入 2.5s 慢响应；慢响应不产生错误，只增加时延。竞速并行会在 Flash 先通过校验时取消 Pro。
+            </p>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-4">
+          <MetricBarChart
+            data={tail}
+            dataKey="p95LatencyMs"
+            valueFormatter={(value) => formatMs(value)}
+            axisFormatter={(value) => formatMs(value)}
+            label="p95 延迟"
+          />
+          <div className="mt-4">
+            <ReportTable rows={tail} />
+          </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {dataset.evidence.tailSingleRunId && (
+              <Link
+                href={`/logs?run=${dataset.evidence.tailSingleRunId}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/[0.04] px-3 py-2 text-[11px] text-amber-200 transition hover:bg-amber-400/10"
+              >
+                <ExternalLink className="h-3 w-3" />
+                查看单模型慢响应日志
+              </Link>
+            )}
+            {dataset.evidence.tailHedgeRunId && (
+              <Link
+                href={`/logs?run=${dataset.evidence.tailHedgeRunId}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-violet-400/20 bg-violet-400/[0.04] px-3 py-2 text-[11px] text-violet-200 transition hover:bg-violet-400/10"
+              >
+                <ExternalLink className="h-3 w-3" />
+                查看竞速胜出日志
+              </Link>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <div>
+            <Badge variant="rose">compliance drill</Badge>
+            <CardTitle className="mt-3 text-lg">敏感词触发：输入改写与输出复检日志</CardTitle>
+            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              输入中写入“国家级 / 100%有效 / 根治 / 零风险”等广告法极限词；系统在调用模型前改写 Prompt，并在模型输出后再次检查。
+            </p>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-4">
+          {sample ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="rose">输入命中 {sample.inputHits}</Badge>
+                <Badge variant="amber">输出命中 {sample.outputHits}</Badge>
+                <Link
+                  href={`/logs?run=${sample.runId}`}
+                  className="inline-flex items-center gap-1.5 text-[11px] text-cyan-200 transition hover:text-cyan-100"
+                >
+                  <ExternalLink className="h-3 w-3" />
+                  查看完整日志
+                </Link>
+              </div>
+              <CompliancePanel compliance={sample.compliance} />
+              <div className="rounded-xl border border-white/[0.06] bg-black/20 p-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
+                    final output
+                  </span>
+                  <Badge variant="emerald">输出复检通过</Badge>
+                </div>
+                <p className="text-sm leading-7 text-slate-200">{sample.finalText}</p>
+              </div>
+              <details className="rounded-xl border border-white/[0.06] bg-white/[0.015]">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-xs text-slate-400 transition hover:text-slate-200">
+                  <span>展开完整 trace（敏感词命中 → 改写 → 模型调用 → 复检）</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </summary>
+                <div className="max-h-[460px] overflow-y-auto border-t border-white/[0.05] p-3">
+                  <TraceTimeline steps={sample.trace} />
+                </div>
+              </details>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-white/[0.08] px-4 py-8 text-center text-xs text-slate-500">
+              没有合规演练样本。
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <div className="mt-6 grid gap-5 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <div>
+              <Badge variant="slate">method</Badge>
+              <CardTitle className="mt-3 text-base">测试方法</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3 pt-3 text-xs leading-relaxed text-slate-400">
+            <p>
+              <span className="text-slate-200">用例：</span>电商上新文案（广告法合规）、合同条款抽取与风险审阅（结构化 JSON）、
+              客服工单分流与安全回复（分类/优先级/政策约束）。三组用例均有固定输入、成功标准和自动检查项。
+            </p>
+            <p>
+              <span className="text-slate-200">变体：</span>单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审。
+              故障场景额外比较单模型 vs 路由/竞速/融合；尾延迟场景比较单模型 vs 竞速。
+            </p>
+            <p>
+              <span className="text-slate-200">样本：</span>正常场景 {dataset.sampleSizes.normal} 次/变体/用例，
+              故障 {dataset.sampleSizes.fault} 次，尾延迟 {dataset.sampleSizes.tail} 次，合规 {dataset.sampleSizes.compliance} 次。
+              样本量较小，结论以工程可用性为主，不宣称统计显著性。
+            </p>
+            <p>
+              <span className="text-slate-200">完成率：</span>由固定验收规则判定（格式、关键参数、结构化字段、合规与安全回复），
+              不用主观“看起来不错”作为通过标准。检查项得分是规则通过比例。
+            </p>
+            <p>
+              <span className="text-slate-200">评委抽检：</span>每个用例/变体取 1 份正常样本，由同一套评委提示评分；
+              评委与部分候选存在重叠，因此抽检分只作参考，不作为唯一证据。
+            </p>
+            <p>
+              <span className="text-slate-200">基础设施重试：</span>正常/尾延迟样本出现网络错误时，脚本会重跑该样本（不计入模型降级），
+              避免把网络抖动误判为单模型能力差异；故障注入样本不重跑。
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div>
+              <Badge variant="slate">reproduce</Badge>
+              <CardTitle className="mt-3 text-base">复现步骤</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-3">
+            <div className="rounded-xl border border-white/[0.06] bg-black/30 p-3 font-mono text-[10px] leading-5 text-slate-400">
+              <div>pnpm install</div>
+              <div># 配置 .env.local 中的 DEEPSEEK_API_KEY</div>
+              <div>pnpm eval</div>
+              <div>pnpm dev</div>
+              <div># 打开 /, /compare, /logs, /report</div>
+            </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+              实验脚本会真实调用模型、写入 SQLite，并生成 data/experiments.json；所有原始记录都在该文件中。
+              也可以直接下载 <a className="text-cyan-300/80 hover:text-cyan-200" href="/api/experiments">experiments.json</a>。
+            </p>
+            <div className="mt-4 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-3 text-[11px] leading-relaxed text-amber-100/75">
+              <div className="flex items-center gap-1.5 font-medium text-amber-200">
+                <AlertTriangle className="h-3.5 w-3.5" />
+                局限
+              </div>
+              <p className="mt-1.5">
+                1）演示环境只配置了 DeepSeek 两个模型，Qwen/GLM 适配器已实现但未启用；2）故障为请求级注入，并非真实上游故障；
+                3）样本量小、评委模型存在候选重叠；4）当前未配置计价，Token 是成本代理指标；5）生产使用需要更完整的内容安全审核。
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-5 text-[11px] text-slate-500">
+        <div className="flex items-center gap-2">
+          <FlaskConical className="h-3.5 w-3.5 text-slate-600" />
+          Assignment 0324 · Multi-model orchestration workbench
+        </div>
+        <div className="flex items-center gap-4">
+          <Link href="/compare" className="transition hover:text-slate-300">
+            对比实验
+          </Link>
+          <Link href="/logs" className="transition hover:text-slate-300">
+            调度日志
+          </Link>
+          <Link href="/cases" className="transition hover:text-slate-300">
+            用例库
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

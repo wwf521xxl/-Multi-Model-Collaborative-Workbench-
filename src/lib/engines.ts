@@ -1,0 +1,159 @@
+import { ENGINE_DEFS, ENGINE_DEF_MAP } from './engine-defs';
+import type { BusinessCase, EngineConfig, EnginePublic, ModelUsage } from './types';
+
+function parsePrice(value: string | undefined): number | null {
+  if (!value) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+export function getEngines(): EngineConfig[] {
+  return ENGINE_DEFS.map((def) => {
+    const apiKey = process.env[def.apiKeyEnv];
+    const baseUrl = process.env[def.baseUrlEnv] || def.defaultBaseUrl;
+    const model = process.env[def.modelEnv] || def.defaultModel;
+    return {
+      id: def.id,
+      name: def.name,
+      shortName: def.shortName,
+      model,
+      vendor: def.vendor,
+      role: def.role,
+      description: def.description,
+      badge: def.badge,
+      accent: def.accent,
+      capabilities: def.capabilities,
+      baseUrl,
+      apiKeyEnv: def.apiKeyEnv,
+      apiKey,
+      configured: Boolean(apiKey && baseUrl && model),
+      maxTokens: def.maxTokens,
+      timeoutMs: def.timeoutMs,
+      priceInputPerM: parsePrice(process.env[def.priceInputEnv]),
+      priceOutputPerM: parsePrice(process.env[def.priceOutputEnv]),
+    };
+  });
+}
+
+export function getActiveEngines(): EngineConfig[] {
+  return getEngines().filter((engine) => engine.configured);
+}
+
+export function getEngineById(id: string, engines = getEngines()): EngineConfig | undefined {
+  return engines.find((engine) => engine.id === id);
+}
+
+export function toEnginePublic(engine: EngineConfig): EnginePublic {
+  const { apiKey: _apiKey, apiKeyEnv: _apiKeyEnv, baseUrl: _baseUrl, ...publicEngine } = engine;
+  void _apiKey;
+  void _apiKeyEnv;
+  void _baseUrl;
+  return publicEngine;
+}
+
+export function getEngineStatuses(): EnginePublic[] {
+  return getEngines().map(toEnginePublic);
+}
+
+export function estimateCost(engine: EngineConfig, usage: ModelUsage): number | null {
+  if (engine.priceInputPerM === null || engine.priceOutputPerM === null) return null;
+  const cost =
+    (usage.promptTokens / 1_000_000) * engine.priceInputPerM +
+    (usage.completionTokens / 1_000_000) * engine.priceOutputPerM;
+  return Number(cost.toFixed(6));
+}
+
+export function getSingleEngine(engineId?: string, engines = getActiveEngines()): EngineConfig | null {
+  if (engineId) {
+    const requested = engines.find((engine) => engine.id === engineId);
+    if (requested) return requested;
+  }
+  return (
+    engines.find((engine) => engine.id === 'pro') ||
+    engines.find((engine) => engine.role === 'quality') ||
+    engines[0] ||
+    null
+  );
+}
+
+export interface RoutePlan {
+  primary: EngineConfig;
+  fallbacks: EngineConfig[];
+  reason: string;
+}
+
+function preferenceSort(engines: EngineConfig[], preference: string[]): EngineConfig[] {
+  return [...engines].sort((a, b) => {
+    const ai = preference.indexOf(a.id);
+    const bi = preference.indexOf(b.id);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  });
+}
+
+export function getRoutePlan(
+  caseDef: Pick<BusinessCase, 'taskType' | 'requiresJson' | 'risk' | 'id'>,
+  engines = getActiveEngines(),
+): RoutePlan | null {
+  if (engines.length === 0) return null;
+  const highComplexity =
+    caseDef.requiresJson || caseDef.taskType === 'structured' || caseDef.taskType === 'service' || caseDef.risk === 'high';
+  const preferredId = highComplexity ? 'pro' : 'flash';
+  const primary =
+    engines.find((engine) => engine.id === preferredId) ||
+    engines.find((engine) => (highComplexity ? engine.role === 'quality' : engine.role === 'fast')) ||
+    engines[0];
+  const fallbackPreference = highComplexity
+    ? ['flash', 'qwen', 'glm', 'pro']
+    : ['pro', 'qwen', 'glm', 'flash'];
+  const fallbacks = preferenceSort(
+    engines.filter((engine) => engine.id !== primary.id),
+    fallbackPreference,
+  );
+  const reason = highComplexity
+    ? `${caseDef.id} 需要结构化输出/高准确度，优先 ${primary.name}，失败后按链降级`
+    : `${caseDef.id} 属于创意/轻任务，优先 ${primary.name} 降延迟，失败后按链降级`;
+  return { primary, fallbacks, reason };
+}
+
+export function getHedgeEngines(engines = getActiveEngines()): EngineConfig[] {
+  if (engines.length <= 2) return engines;
+  return preferenceSort(engines, ['flash', 'pro', 'qwen', 'glm']).slice(0, 2);
+}
+
+export function getFuseEngines(engines = getActiveEngines()): EngineConfig[] {
+  if (engines.length <= 3) return engines;
+  return preferenceSort(engines, ['pro', 'flash', 'qwen', 'glm']).slice(0, 3);
+}
+
+export interface JudgeSelection {
+  engine: EngineConfig;
+  overlapsCandidates: boolean;
+}
+
+export function getJudgeEngine(
+  candidates: EngineConfig[],
+  engines = getActiveEngines(),
+): JudgeSelection | null {
+  if (engines.length === 0) return null;
+  const candidateIds = new Set(candidates.map((engine) => engine.id));
+  const configuredJudgeId = process.env.JUDGE_ENGINE;
+  if (configuredJudgeId) {
+    const configured = engines.find((engine) => engine.id === configuredJudgeId);
+    if (configured) {
+      return { engine: configured, overlapsCandidates: candidateIds.has(configured.id) };
+    }
+  }
+  const independent =
+    engines.find((engine) => !candidateIds.has(engine.id) && engine.role === 'quality') ||
+    engines.find((engine) => !candidateIds.has(engine.id));
+  if (independent) return { engine: independent, overlapsCandidates: false };
+  const fallback =
+    engines.find((engine) => engine.id === 'pro') ||
+    engines.find((engine) => engine.role === 'quality') ||
+    engines[0];
+  return { engine: fallback, overlapsCandidates: candidateIds.has(fallback.id) };
+}
+
+export function getEngineDef(id: string) {
+  return ENGINE_DEF_MAP.get(id);
+}
