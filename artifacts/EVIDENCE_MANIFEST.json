@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T10:26:50.921Z",
-  "currentCommit": "b7c2decbd0e8d805153ec7b7fe2c0b8c23c565b3",
-  "datasetCommit": "b7c2decbd0e8d805153ec7b7fe2c0b8c23c565b3",
+  "generatedAt": "2026-12-25T11:18:48.599Z",
+  "codeCommit": "5e43e2bc4bbc680084f026b53c723580926491cb",
+  "datasetCommit": "5e43e2bc4bbc680084f026b53c723580926491cb",
   "dirtyWorktree": false,
   "node": "v24.21.0",
   "projectVersion": "0.1.0",
@@ -37,6 +37,48 @@
       "pro"
     ]
   },
+  "judgeCoverage": [
+    {
+      "variant": "single_pro",
+      "label": "单模型 Pro",
+      "judgeSamples": 15,
+      "judgeScore": 97.06666666666666
+    },
+    {
+      "variant": "single_flash",
+      "label": "单模型 Flash",
+      "judgeSamples": 15,
+      "judgeScore": 97.46666666666667
+    },
+    {
+      "variant": "route",
+      "label": "自动路由",
+      "judgeSamples": 15,
+      "judgeScore": 96.06666666666666
+    },
+    {
+      "variant": "hedge",
+      "label": "竞速并行",
+      "judgeSamples": 15,
+      "judgeScore": 98.2
+    },
+    {
+      "variant": "fuse",
+      "label": "融合评审",
+      "judgeSamples": 5,
+      "judgeScore": 97.6
+    }
+  ],
+  "judgeEngines": [
+    {
+      "id": "qwen",
+      "samples": 50
+    },
+    {
+      "id": "pro",
+      "samples": 15
+    }
+  ],
   "dataset": {
     "generatedAt": "2026-12-25T08:03:45.661Z",
     "records": 149,
@@ -46,21 +88,21 @@
       "tail": 3,
       "compliance": 2
     },
-    "sha256": "1be025a54b8e7e7e4959752d3124bc3d321b99bd5bded5449515e810e864bff9"
+    "sha256": "5b49840051ed8cf14096ea2dd6ef12bff5b238ee3515f4fcb1bec7e2ccac32de"
   },
   "evidence": {
-    "experiments": "1be025a54b8e7e7e4959752d3124bc3d321b99bd5bded5449515e810e864bff9",
-    "crossVendorSmoke": "887e844dbdd7b32d86613ba569958a543fdf6ec211871da86a2646e33507ab54",
-    "realFaultSmoke": "ba1f957127968c053e454294342f17b73a62f73d388fc17a5a4142c1ed6c11b8",
-    "a11y": "808a312c7dd74a21fe5686b1abe682ed650f63b63403bcedffef55adf1801177",
+    "experiments": "5b49840051ed8cf14096ea2dd6ef12bff5b238ee3515f4fcb1bec7e2ccac32de",
+    "crossVendorSmoke": "b473fd4e36286620f87ec5b4cf7b233f8ff7ad27410b0aaa2d467fa82cfdfe7d",
+    "realFaultSmoke": "de865861b82633119ba387075f37ca47ff0c40901be2d20753fa1546e0631f6e",
+    "a11y": "67e3e70442a64f75dd14eed300e019c43d7e19224e1a1228500f7f8c41663d4a",
     "manualA11y": "79985b4689b5728e35636bb0432e233c77b69e88dc283531ceb6c059e53df5ea",
-    "a11yRuntime": "808a312c7dd74a21fe5686b1abe682ed650f63b63403bcedffef55adf1801177",
+    "a11yRuntime": "67e3e70442a64f75dd14eed300e019c43d7e19224e1a1228500f7f8c41663d4a",
     "manualA11yRuntime": "79985b4689b5728e35636bb0432e233c77b69e88dc283531ceb6c059e53df5ea"
   },
   "runtime": {
-    "runs": 262,
+    "runs": 268,
     "feedback": 0,
-    "judgeScores": 50
+    "judgeScores": 65
   },
   "consistency": {
     "a11y": true,
