@@ -50,6 +50,14 @@
 4. **敏感词演示**：输入含“国家级 / 100%有效 / 根治 / 零风险” → 输入改写 → 输出复检。
 5. **单模型基线**：合同审阅 + Pro，无降级，用于对照。
 
+### 主题与设计系统
+
+- **默认浅色**：`src/app/globals.css` 的 `:root` 定义浅色值，`.dark` 覆盖为深色值；给 `<html>` 加 `className="dark"` 即可切回深色，无需改组件。
+- **语义 token**：`background` / `foreground` / `card` / `surface` / `surface-muted` / `border` / `info` / `success` / `warning` / `danger` / `violet` / `code` 等通过 `@theme inline` 映射为 Tailwind 类（如 `bg-card`、`text-muted-foreground`、`bg-success-soft`、`border-danger-border`）。
+- **图表配色**：`src/lib/format.ts` 的 `VARIANT_COLORS` 指向 `var(--chart-*)`；`experiment-charts.tsx` 的坐标轴、网格、Tooltip 全部读取主题变量，不写死深色值。
+- **状态对比度**：成功/警告/危险/信息/合规改写等状态使用「深色文字 + 浅色底 + 同色系边框」组合；模型在线/未配置、熔断/降级、合规命中/拦截在浅色底上仍可辨。
+- **截图**：`artifacts/screenshots/` 已按浅色主题重截，包括 `/`、`/compare`、`/cases`、`/logs`、`/report`、`/admin` 与故障/合规验收现场。
+
 ---
 
 ## 3. 架构
@@ -251,7 +259,7 @@ docker compose up -d --build
 | 结果满意度 | 3 组业务用例、规则验收、可用输出 | `/cases`、`/report`、`data/experiments.json` |
 | 应用流畅度 | SSE 实时时间线、竞速取消、进度状态 | `/`、截图、`/logs` |
 | 使用稳定性 | 超时/重试/熔断/降级/修复/限流 | 故障注入、单元测试、`/logs` |
-| 界面美观度 | 控制台视觉、信息层级、响应式 | `artifacts/screenshots/` |
+| 界面美观度 | 浅色语义主题、控制台信息层级、响应式 | `artifacts/screenshots/` |
 | 工程规范性 | README、架构/部署文档、CI、测试、Docker | 本仓库 |
 
 ---

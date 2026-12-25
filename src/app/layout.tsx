@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#04070d',
+  themeColor: '#f5f7fb',
   width: 'device-width',
   initialScale: 1,
 };
@@ -27,39 +27,40 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
+      {/* 默认浅色主题；给 html 加 className="dark" 即可切回深色。 */}
       <body className="min-h-screen antialiased">
         <SiteNav />
         <main className="min-h-[calc(100vh-8rem)]">{children}</main>
-        <footer className="mt-16 border-t border-white/[0.06]">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="mt-16 border-t border-border">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-300/80" />
+              <span className="h-1.5 w-1.5 rounded-full bg-info" />
               NEXUS / multi-model control room
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link href="/cases" className="transition hover:text-slate-300">
+              <Link href="/cases" className="transition hover:text-foreground">
                 业务用例
               </Link>
-              <Link href="/logs" className="transition hover:text-slate-300">
+              <Link href="/logs" className="transition hover:text-foreground">
                 调度日志
               </Link>
-              <Link href="/report" className="transition hover:text-slate-300">
+              <Link href="/report" className="transition hover:text-foreground">
                 对比报告
               </Link>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-600">
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground/70">
                 assignment 0324
               </span>
             </div>
           </div>
         </footer>
         <Toaster
-          theme="dark"
+          theme="light"
           position="bottom-right"
           toastOptions={{
             style: {
-              background: '#0a1422',
-              border: '1px solid rgba(255,255,255,0.1)',
-              color: '#e2e8f0',
+              background: 'var(--card)',
+              border: '1px solid var(--border)',
+              color: 'var(--foreground)',
             },
           }}
         />

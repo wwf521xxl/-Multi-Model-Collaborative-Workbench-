@@ -47,14 +47,14 @@ export function MetricBarChart({
       >
         <CartesianGrid
           strokeDasharray="3 3"
-          stroke="rgba(148,163,184,0.1)"
+          stroke="var(--chart-grid)"
           horizontal={false}
         />
         <XAxis
           type="number"
           domain={yDomain}
           tickFormatter={(value) => (axisFormatter ? axisFormatter(Number(value)) : String(value))}
-          tick={{ fill: '#64748b', fontSize: 9 }}
+          tick={{ fill: 'var(--muted-foreground)', fontSize: 9 }}
           axisLine={false}
           tickLine={false}
         />
@@ -62,31 +62,32 @@ export function MetricBarChart({
           type="category"
           dataKey="label"
           width={88}
-          tick={{ fill: '#cbd5e1', fontSize: 10 }}
+          tick={{ fill: 'var(--foreground)', fontSize: 10 }}
           axisLine={false}
           tickLine={false}
         />
         <Tooltip
-          cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+          cursor={{ fill: 'var(--chart-grid)' }}
           contentStyle={{
-            background: '#0a1422',
-            border: '1px solid rgba(255,255,255,0.1)',
+            background: 'var(--popover)',
+            border: '1px solid var(--border)',
             borderRadius: 12,
             fontSize: 11,
+            color: 'var(--popover-foreground)',
           }}
-          labelStyle={{ color: '#94a3b8' }}
-          itemStyle={{ color: '#e2e8f0' }}
+          labelStyle={{ color: 'var(--muted-foreground)' }}
+          itemStyle={{ color: 'var(--popover-foreground)' }}
           formatter={(value) => [valueFormatter(Number(value)), label]}
         />
         <Bar dataKey={dataKey} radius={[0, 6, 6, 0]} isAnimationActive={false} barSize={18}>
           {data.map((entry) => (
-            <Cell key={entry.variant} fill={VARIANT_COLORS[entry.variant] || '#22d3ee'} />
+            <Cell key={entry.variant} fill={VARIANT_COLORS[entry.variant] || 'var(--chart-route)'} />
           ))}
           <LabelList
             dataKey={dataKey}
             position="right"
             formatter={(value) => valueFormatter(Number(value))}
-            fill="#94a3b8"
+            fill="var(--muted-foreground)"
             fontSize={9}
           />
         </Bar>

@@ -131,8 +131,8 @@ function EngineChip({ engine, label }: { engine: EnginePublic; label?: string })
       )}
     >
       <span className={cn('h-1.5 w-1.5 rounded-full', accent.dot)} />
-      {label && <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">{label}</span>}
-      <span className="text-slate-200">{engine.shortName}</span>
+      {label && <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">{label}</span>}
+      <span className="text-foreground">{engine.shortName}</span>
     </span>
   );
 }
@@ -151,16 +151,16 @@ function StatCard({
   tone: string;
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-white/[0.07] bg-[#08111d]/70 px-4 py-4 backdrop-blur-xl transition hover:border-white/[0.14]">
-      <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/[0.025] blur-2xl" />
+    <div className="group relative overflow-hidden rounded-2xl border border-border bg-card/90 px-4 py-4 backdrop-blur-xl transition hover:border-border-strong">
+      <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-surface-muted/60 blur-2xl" />
       <div className="relative flex items-center justify-between">
-        <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500">{label}</span>
-        <span className={cn('grid h-7 w-7 place-items-center rounded-lg border border-white/[0.06] bg-white/[0.03]', tone)}>
+        <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">{label}</span>
+        <span className={cn('grid h-7 w-7 place-items-center rounded-lg border border-border bg-surface-muted/60', tone)}>
           <Icon className="h-3.5 w-3.5" />
         </span>
       </div>
-      <div className="relative mt-3 text-2xl font-semibold tracking-tight text-slate-100">{value}</div>
-      <div className="relative mt-1 text-[10px] text-slate-500">{hint}</div>
+      <div className="relative mt-3 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
+      <div className="relative mt-1 text-[10px] text-muted-foreground">{hint}</div>
     </div>
   );
 }
@@ -462,9 +462,9 @@ export function Workbench({
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-white/[0.05]">
+      <section className="relative overflow-hidden border-b border-border">
         <div className="pointer-events-none absolute inset-0 bg-grid-fade opacity-70" />
-        <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-cyan-400/[0.06] blur-3xl" />
+        <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-info-soft blur-3xl" />
         <div className="relative mx-auto grid max-w-7xl gap-10 px-5 pb-12 pt-12 lg:grid-cols-12 lg:items-center lg:pt-16">
           <div className="animate-fade-up lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
@@ -472,11 +472,11 @@ export function Workbench({
               <Badge variant="outline">multi-model orchestration</Badge>
               <Badge variant="emerald">live demo</Badge>
             </div>
-            <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-[1.06] tracking-[-0.045em] text-white sm:text-5xl lg:text-6xl">
+            <h1 className="mt-6 max-w-3xl text-4xl font-semibold leading-[1.06] tracking-[-0.045em] text-foreground sm:text-5xl lg:text-6xl">
               多模型协同
               <span className="block text-gradient">调度台</span>
             </h1>
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-400 sm:text-[15px]">
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-[15px]">
               同一业务任务，自动路由到最合适的模型；关键任务并行竞速或融合评审；接口失败、超时、限流时自动切换。
               每一步模型调用、合规命中与容灾切换，都收进同一条可复盘的时间线。
             </p>
@@ -490,65 +490,65 @@ export function Workbench({
               </Button>
               <Link
                 href="/report"
-                className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 text-sm text-slate-200 transition hover:border-white/20 hover:bg-white/[0.08]"
+                className="inline-flex h-12 items-center gap-2 rounded-xl border border-border bg-surface-muted/60 px-5 text-sm text-foreground transition hover:border-border-strong hover:bg-surface-muted"
               >
                 查看对比报告
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-600">
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground/80">
               <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400/70" />
+                <ShieldCheck className="h-3.5 w-3.5 text-success/70" />
                 input + output guard
               </span>
               <span className="inline-flex items-center gap-2">
-                <Zap className="h-3.5 w-3.5 text-amber-400/70" />
+                <Zap className="h-3.5 w-3.5 text-warning/70" />
                 timeout / 429 / 5xx failover
               </span>
               <span className="inline-flex items-center gap-2">
-                <GitMerge className="h-3.5 w-3.5 text-violet-400/70" />
+                <GitMerge className="h-3.5 w-3.5 text-violet/70" />
                 hedge + fuse modes
               </span>
             </div>
           </div>
 
           <div className="animate-fade-up lg:col-span-5" style={{ animationDelay: '90ms' }}>
-            <div className="relative overflow-hidden rounded-2xl border border-white/[0.09] bg-[#08121f]/85 p-5 shadow-[0_30px_90px_-40px_rgba(34,211,238,0.28)] backdrop-blur-xl">
-              <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-cyan-400/[0.1] blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-violet-400/[0.08] blur-3xl" />
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-card/90 p-5 shadow-float backdrop-blur-xl">
+              <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-info-soft blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-violet-soft blur-3xl" />
               <div className="relative flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
                   live system
                 </span>
                 <Badge variant="emerald">online</Badge>
               </div>
               <div className="relative mt-5 flex items-end gap-3">
-                <span className="text-5xl font-semibold tracking-[-0.04em] text-white">
+                <span className="text-5xl font-semibold tracking-[-0.04em] text-foreground">
                   {activeEngines.length}
                 </span>
                 <div className="pb-1">
-                  <div className="text-xs text-slate-300">个模型在线</div>
-                  <div className="mt-0.5 font-mono text-[10px] text-slate-500">
+                  <div className="text-xs text-foreground/80">个模型在线</div>
+                  <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">
                     {activeEngines.map((engine) => engine.shortName).join(' + ') || '等待配置'}
                   </div>
                 </div>
               </div>
               <div className="relative mt-5 space-y-2">
                 {activeEngines.length === 0 ? (
-                  <div className="rounded-lg border border-amber-400/20 bg-amber-400/[0.05] px-3 py-2 text-[11px] text-amber-200">
+                  <div className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-[11px] text-warning">
                     尚未检测到可用模型。请配置 DEEPSEEK_API_KEY、QWEN_API_KEY 或 ZHIPU_API_KEY。
                   </div>
                 ) : (
                   activeEngines.map((engine) => (
                     <div
                       key={engine.id}
-                      className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted/60 px-3 py-2"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', ACCENT_CLASSES[engine.accent].dot)} />
                         <div className="min-w-0">
-                          <div className="truncate text-xs text-slate-200">{engine.name}</div>
-                          <div className="mt-0.5 truncate font-mono text-[9px] text-slate-500">
+                          <div className="truncate text-xs text-foreground">{engine.name}</div>
+                          <div className="mt-0.5 truncate font-mono text-[9px] text-muted-foreground">
                             {engine.model}
                           </div>
                         </div>
@@ -558,13 +558,13 @@ export function Workbench({
                   ))
                 )}
               </div>
-              <div className="relative mt-4 grid grid-cols-2 gap-2 text-[10px] text-slate-400">
-                <div className="flex items-center gap-1.5 rounded-lg border border-white/[0.05] bg-white/[0.015] px-2.5 py-2">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-400/80" />
+              <div className="relative mt-4 grid grid-cols-2 gap-2 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted/60 px-2.5 py-2">
+                  <ShieldCheck className="h-3.5 w-3.5 text-success/80" />
                   输入 / 输出合规
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg border border-white/[0.05] bg-white/[0.015] px-2.5 py-2">
-                  <Zap className="h-3.5 w-3.5 text-amber-400/80" />
+                <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted/60 px-2.5 py-2">
+                  <Zap className="h-3.5 w-3.5 text-warning/80" />
                   超时 / 限流切换
                 </div>
               </div>
@@ -580,28 +580,28 @@ export function Workbench({
             label="任务运行"
             value={String(stats.totalRuns)}
             hint={`累计 Tokens ${formatTokens(stats.totalTokens)}`}
-            tone="text-cyan-300"
+            tone="text-info"
           />
           <StatCard
             icon={CheckCircle2}
             label="任务完成率"
             value={formatPercent(stats.successRate)}
             hint={`成功 ${stats.successRuns} / 总计 ${stats.totalRuns}`}
-            tone="text-emerald-300"
+            tone="text-success"
           />
           <StatCard
             icon={Clock}
             label="平均响应"
             value={formatMs(stats.avgLatencyMs)}
             hint="成功任务端到端耗时"
-            tone="text-violet-300"
+            tone="text-violet"
           />
           <StatCard
             icon={Zap}
             label="容灾切换"
             value={String(stats.failoverRuns)}
             hint={`合规命中 ${stats.complianceHits} 次`}
-            tone="text-amber-300"
+            tone="text-warning"
           />
         </div>
       </section>
@@ -612,7 +612,7 @@ export function Workbench({
             <Card>
               <CardHeader>
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
                     task console
                   </span>
                   <CardTitle className="mt-2 text-base">任务配置</CardTitle>
@@ -624,7 +624,7 @@ export function Workbench({
               </CardHeader>
               <CardContent className="space-y-5 pt-5">
                 {activeEngines.length === 0 && (
-                  <div className="flex items-start gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-3.5 py-3 text-xs text-amber-200">
+                  <div className="flex items-start gap-2 rounded-xl border border-warning-border bg-warning-soft px-3.5 py-3 text-xs text-warning">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                     未检测到已配置的模型。请在 <code className="font-mono">.env.local</code> 中设置 API Key 后重启。
                   </div>
@@ -632,10 +632,10 @@ export function Workbench({
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                       业务用例
                     </span>
-                    <span className="text-[10px] text-slate-600">{cases.length} 个用例</span>
+                    <span className="text-[10px] text-muted-foreground/80">{cases.length} 个用例</span>
                   </div>
                   <CaseSelector
                     cases={cases}
@@ -647,20 +647,20 @@ export function Workbench({
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                       调度模式
                     </span>
-                    <span className="text-[10px] text-slate-600">真实模型调用</span>
+                    <span className="text-[10px] text-muted-foreground/80">真实模型调用</span>
                   </div>
                   <ModeSelector mode={mode} onChange={handleModeChange} disabled={isRunning} />
                 </div>
 
-                <div className="rounded-xl border border-white/[0.06] bg-white/[0.015] px-3.5 py-3">
+                <div className="rounded-xl border border-border bg-surface-muted/60 px-3.5 py-3">
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                       调度链
                     </span>
-                    <span className="text-[10px] text-slate-600">
+                    <span className="text-[10px] text-muted-foreground/80">
                       {mode === 'route' ? '自动路由' : mode === 'single' ? '基线' : mode === 'hedge' ? '竞速' : '融合'}
                     </span>
                   </div>
@@ -678,7 +678,7 @@ export function Workbench({
                           </option>
                         ))}
                       </Select>
-                      <p className="text-[10px] leading-relaxed text-slate-500">
+                      <p className="text-[10px] leading-relaxed text-muted-foreground">
                         只调用一个模型，不重试、不降级，用于和协同模式做对照。
                       </p>
                     </div>
@@ -687,13 +687,13 @@ export function Workbench({
                       <div className="flex flex-wrap items-center gap-1.5">
                         {routePrimary ? <EngineChip engine={routePrimary} label="主" /> : null}
                         {routePrimary && routeFallbacks.length > 0 && (
-                          <ArrowRight className="h-3 w-3 text-slate-600" />
+                          <ArrowRight className="h-3 w-3 text-muted-foreground/80" />
                         )}
                         {routeFallbacks.map((engine) => (
                           <EngineChip key={engine.id} engine={engine} label="备" />
                         ))}
                       </div>
-                      <p className="text-[10px] leading-relaxed text-slate-500">
+                      <p className="text-[10px] leading-relaxed text-muted-foreground">
                         {highComplexity
                           ? '结构化/高准确度任务优先旗舰模型，失败后按链降级。'
                           : '创意/轻任务优先快速模型，失败后按链降级。'}
@@ -706,7 +706,7 @@ export function Workbench({
                           <EngineChip key={engine.id} engine={engine} label="并发" />
                         ))}
                       </div>
-                      <p className="text-[10px] leading-relaxed text-slate-500">
+                      <p className="text-[10px] leading-relaxed text-muted-foreground">
                         {mode === 'hedge'
                           ? '两个模型同时回答，首个通过结构与合规校验的结果胜出，其余自动取消。'
                           : '两个模型同时回答，结构化任务合并字段，开放任务由评审模型融合。'}
@@ -717,10 +717,10 @@ export function Workbench({
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                       故障注入
                     </span>
-                    <span className="text-[10px] text-slate-600">仅本次请求</span>
+                    <span className="text-[10px] text-muted-foreground/80">仅本次请求</span>
                   </div>
                   <div className={cn('grid gap-2', faultType === 'none' ? 'grid-cols-1' : 'grid-cols-2')}>
                     <Select
@@ -751,7 +751,7 @@ export function Workbench({
                       </Select>
                     )}
                   </div>
-                  <p className="mt-1.5 text-[10px] leading-relaxed text-slate-500">
+                  <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
                     {FAULT_DESCRIPTIONS[faultType]}
                   </p>
                 </div>
@@ -760,17 +760,17 @@ export function Workbench({
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <label
                       htmlFor="task-input"
-                      className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500"
+                      className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground"
                     >
                       {selectedCase?.inputLabel || '任务输入'}
                     </label>
-                    <div className="flex items-center gap-2 text-[10px] text-slate-600">
+                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground/80">
                       <span>{input.length} 字符</span>
                       <button
                         type="button"
                         disabled={isRunning}
                         onClick={() => setInput(selectedCase?.defaultInput || '')}
-                        className="transition hover:text-slate-300 disabled:opacity-40"
+                        className="transition hover:text-foreground/80 disabled:opacity-40"
                       >
                         恢复默认
                       </button>
@@ -791,7 +791,7 @@ export function Workbench({
                         : '输入任务内容'
                     }
                   />
-                  <p className="mt-1.5 text-[10px] leading-relaxed text-slate-600">
+                  <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground/80">
                     Ctrl / ⌘ + Enter 运行。故障注入会以 injected=true 写入日志，不会触发真实的外部计费错误。
                   </p>
                 </div>
@@ -834,7 +834,7 @@ export function Workbench({
                   </Button>
                 </div>
 
-                <div className="rounded-lg border border-white/[0.05] bg-white/[0.015] px-3 py-2 text-[10px] leading-relaxed text-slate-500">
+                <div className="rounded-lg border border-border bg-surface-muted/60 px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
                   当前演示环境接入 DeepSeek V4.1 Flash + V4 Pro。Qwen / GLM 适配器已内置，配置对应 API Key 后会自动进入调度链。
                 </div>
               </CardContent>
@@ -845,7 +845,7 @@ export function Workbench({
             <Card className="animate-fade-up" style={{ animationDelay: '80ms' }}>
               <CardHeader>
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
                     review path
                   </span>
                   <CardTitle className="mt-2 text-base">评审快速演示</CardTitle>
@@ -873,15 +873,15 @@ export function Workbench({
                           });
                         }}
                         className={cn(
-                          'group rounded-xl border bg-white/[0.02] px-3 py-2.5 text-left transition hover:bg-white/[0.045] disabled:cursor-not-allowed disabled:opacity-40',
+                          'group rounded-xl border bg-surface-muted/60 px-3 py-2.5 text-left transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-40',
                           accent.border,
                         )}
                       >
                         <div className="flex items-center gap-2">
                           <Icon className={cn('h-3.5 w-3.5', accent.text)} />
-                          <span className="text-xs font-medium text-slate-200">{action.label}</span>
+                          <span className="text-xs font-medium text-foreground">{action.label}</span>
                         </div>
-                        <div className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-500">
+                        <div className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
                           {action.hint}
                         </div>
                       </button>
@@ -892,17 +892,17 @@ export function Workbench({
             </Card>
 
             {error && (
-              <div className="flex items-start gap-2 rounded-xl border border-rose-400/25 bg-rose-400/[0.06] px-4 py-3 text-xs text-rose-200">
+              <div className="flex items-start gap-2 rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-xs text-danger">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">调度未完成</div>
-                  <p className="mt-1 break-words leading-relaxed text-rose-200/80">{error}</p>
+                  <p className="mt-1 break-words leading-relaxed text-danger/80">{error}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => void runWith()}
                   disabled={isRunning}
-                  className="shrink-0 rounded-lg border border-rose-400/25 px-2.5 py-1 text-[11px] text-rose-100 transition hover:bg-rose-400/10 disabled:opacity-40"
+                  className="shrink-0 rounded-lg border border-danger-border px-2.5 py-1 text-[11px] text-danger transition hover:bg-danger-soft disabled:opacity-40"
                 >
                   重试
                 </button>
@@ -912,13 +912,13 @@ export function Workbench({
             <Card className="animate-fade-up" style={{ animationDelay: '130ms' }}>
               <CardHeader>
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
                     live trace
                   </span>
                   <CardTitle className="mt-2 flex items-center gap-2 text-base">
                     实时调度时间线
                     {isRunning && (
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-normal text-cyan-300">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-normal text-info">
                         <Loader2 className="h-3 w-3 animate-spin" />
                         执行中
                       </span>
@@ -949,7 +949,7 @@ export function Workbench({
               <Card className="animate-fade-up" style={{ animationDelay: '160ms' }}>
                 <CardHeader>
                   <div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
                       run result
                     </span>
                     <CardTitle className="mt-2 text-base">调度结果</CardTitle>

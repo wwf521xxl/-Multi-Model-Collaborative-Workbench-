@@ -18,27 +18,27 @@
     {
       "id": "single_pro",
       "label": "单模型 Pro",
-      "color": "#f59e0b"
+      "color": "var(--chart-pro)"
     },
     {
       "id": "single_flash",
       "label": "单模型 Flash",
-      "color": "#94a3b8"
+      "color": "var(--chart-flash)"
     },
     {
       "id": "route",
       "label": "自动路由",
-      "color": "#22d3ee"
+      "color": "var(--chart-route)"
     },
     {
       "id": "hedge",
       "label": "竞速并行",
-      "color": "#a78bfa"
+      "color": "var(--chart-hedge)"
     },
     {
       "id": "fuse",
       "label": "融合评审",
-      "color": "#34d399"
+      "color": "var(--chart-fuse)"
     }
   ],
   "sampleSizes": {

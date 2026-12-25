@@ -215,14 +215,14 @@ export function LogsExplorer({
     <div className="mx-auto max-w-7xl px-5 py-12">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="max-w-3xl">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
-            <ScrollText className="h-3.5 w-3.5 text-cyan-300/80" />
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+            <ScrollText className="h-3.5 w-3.5 text-info/80" />
             audit trail / every decision
           </div>
-          <h1 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-white sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
             调度与容灾日志
           </h1>
-          <p className="mt-4 text-sm leading-7 text-slate-400">
+          <p className="mt-4 text-sm leading-7 text-muted-foreground">
             每次运行的输入、路由、模型调用、重试、熔断、降级、合规命中与最终判定都在同一条 trace 中。
             可按用例、模式、状态和故障场景筛选，点击任意记录查看完整时间线。
           </p>
@@ -248,23 +248,23 @@ export function LogsExplorer({
 
       <div className="mt-8 grid gap-5 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-2xl border border-white/[0.07] bg-[#08111d]/70 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-border bg-card/90 p-4 backdrop-blur-xl">
             <div className="mb-3 flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                 filters
               </span>
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-[11px] text-cyan-300/80 transition hover:text-cyan-200"
+                  className="text-[11px] text-info/80 transition hover:text-info"
                 >
                   清除筛选
                 </button>
               )}
             </div>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/80" />
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -321,26 +321,26 @@ export function LogsExplorer({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/[0.07] bg-[#08111d]/70 backdrop-blur-xl">
-            <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
+          <div className="rounded-2xl border border-border bg-card/90 backdrop-blur-xl">
+            <div className="flex items-center justify-between border-b border-border px-4 py-3">
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
+                <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                   run records
                 </div>
-                <div className="mt-1 text-xs text-slate-300">
+                <div className="mt-1 text-xs text-foreground/80">
                   {filteredRuns.length} / {runs.length} 条
                 </div>
               </div>
-              {loading && <Loader2 className="h-4 w-4 animate-spin text-cyan-300" />}
+              {loading && <Loader2 className="h-4 w-4 animate-spin text-info" />}
             </div>
             <div className="max-h-[620px] space-y-2 overflow-y-auto scrollbar-thin p-3">
               {error && (
-                <div className="rounded-xl border border-rose-400/20 bg-rose-400/[0.05] px-3 py-3 text-xs text-rose-200">
+                <div className="rounded-xl border border-danger-border bg-danger-soft px-3 py-3 text-xs text-danger">
                   {error}
                 </div>
               )}
               {!loading && filteredRuns.length === 0 && !error && (
-                <div className="rounded-xl border border-dashed border-white/[0.08] px-4 py-10 text-center text-xs text-slate-500">
+                <div className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-xs text-muted-foreground">
                   {runs.length === 0
                     ? '还没有运行记录。回到工作台执行一次调度后会出现在这里。'
                     : '没有符合筛选条件的运行记录。'}
@@ -358,14 +358,14 @@ export function LogsExplorer({
                     className={cn(
                       'w-full rounded-xl border px-3 py-3 text-left transition',
                       selected
-                        ? 'border-cyan-300/35 bg-cyan-300/[0.055] ring-1 ring-cyan-300/10'
-                        : 'border-white/[0.05] bg-white/[0.015] hover:border-white/15 hover:bg-white/[0.035]',
+                        ? 'border-info-border bg-info-soft ring-1 ring-info/10'
+                        : 'border-border bg-surface-muted/60 hover:border-border-strong hover:bg-surface-muted',
                     )}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="truncate text-xs font-medium text-slate-100">{run.caseName}</div>
-                        <div className="mt-1 truncate font-mono text-[9px] text-slate-600">
+                        <div className="truncate text-xs font-medium text-foreground">{run.caseName}</div>
+                        <div className="mt-1 truncate font-mono text-[9px] text-muted-foreground/80">
                           {run.id} · {formatDateTime(run.createdAt)}
                         </div>
                       </div>
@@ -388,7 +388,7 @@ export function LogsExplorer({
                         <Badge variant="rose">未通过 {run.score ?? ''}</Badge>
                       )}
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.08em] text-slate-600">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground/80">
                       <span>{formatMs(run.durationMs)}</span>
                       <span>{formatTokens(run.tokens)} tokens</span>
                       <span>胜出 {winnerText(engines, run.winner)}</span>
@@ -402,17 +402,17 @@ export function LogsExplorer({
 
         <div className="lg:col-span-7">
           {!selectedId && (
-            <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.015] px-6 text-center">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03]">
-                <ScrollText className="h-5 w-5 text-slate-500" />
+            <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-muted/60 px-6 text-center">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-border bg-surface-muted/60">
+                <ScrollText className="h-5 w-5 text-muted-foreground" />
               </span>
-              <div className="mt-4 text-sm text-slate-300">选择左侧一条运行记录</div>
-              <p className="mt-1 text-xs text-slate-500">查看完整 trace、合规报告与模型原始输出。</p>
+              <div className="mt-4 text-sm text-foreground/80">选择左侧一条运行记录</div>
+              <p className="mt-1 text-xs text-muted-foreground">查看完整 trace、合规报告与模型原始输出。</p>
             </div>
           )}
 
           {selectedId && detailLoading && (
-            <div className="space-y-3 rounded-2xl border border-white/[0.07] bg-[#08111d]/70 p-5">
+            <div className="space-y-3 rounded-2xl border border-border bg-card/90 p-5">
               <Skeleton className="h-5 w-48" />
               <Skeleton className="h-4 w-72" />
               <Skeleton className="h-24 w-full" />
@@ -421,7 +421,7 @@ export function LogsExplorer({
           )}
 
           {selectedId && !detailLoading && detailError && (
-            <div className="flex items-start gap-2 rounded-2xl border border-rose-400/20 bg-rose-400/[0.05] px-4 py-4 text-xs text-rose-200">
+            <div className="flex items-start gap-2 rounded-2xl border border-danger-border bg-danger-soft px-4 py-4 text-xs text-danger">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               {detailError}
             </div>
@@ -429,16 +429,16 @@ export function LogsExplorer({
 
           {selectedId && !detailLoading && detail && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-white/[0.07] bg-[#08111d]/70 p-5 backdrop-blur-xl">
+              <div className="rounded-2xl border border-border bg-card/90 p-5 backdrop-blur-xl">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                       run detail
                     </div>
-                    <h2 className="mt-2 text-lg font-semibold tracking-tight text-slate-100">
+                    <h2 className="mt-2 text-lg font-semibold tracking-tight text-foreground">
                       {detail.caseName}
                     </h2>
-                    <div className="mt-1 font-mono text-[10px] text-slate-600">
+                    <div className="mt-1 font-mono text-[10px] text-muted-foreground/80">
                       {detail.runId} · {formatDateTime(detail.createdAt)}
                     </div>
                   </div>
@@ -457,26 +457,26 @@ export function LogsExplorer({
                     )}
                   </div>
                 </div>
-                <details className="mt-4 rounded-xl border border-white/[0.05] bg-black/20">
-                  <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-[11px] text-slate-500 transition hover:text-slate-300">
+                <details className="mt-4 rounded-xl border border-border bg-surface-muted/60">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-[11px] text-muted-foreground transition hover:text-foreground/80">
                     <span>查看本次输入（已脱敏 / 已改写）</span>
                     <ArrowRight className="h-3 w-3" />
                   </summary>
-                  <pre className="max-h-48 overflow-auto whitespace-pre-wrap border-t border-white/[0.05] px-3 py-3 text-[10px] leading-5 text-slate-400">
+                  <pre className="max-h-48 overflow-auto whitespace-pre-wrap border-t border-border bg-code px-3 py-3 text-[10px] leading-5 text-code-foreground">
                     {detail.input}
                   </pre>
                 </details>
               </div>
 
-              <div className="rounded-2xl border border-white/[0.07] bg-[#08111d]/70 p-5 backdrop-blur-xl">
+              <div className="rounded-2xl border border-border bg-card/90 p-5 backdrop-blur-xl">
                 <ResultPanel result={detail} engines={engines} initialTab="trace" />
               </div>
             </div>
           )}
 
           {selectedId && !detailLoading && !detail && !detailError && (
-            <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.015] px-6 text-center text-xs text-slate-500">
-              <XCircle className="h-6 w-6 text-slate-600" />
+            <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-muted/60 px-6 text-center text-xs text-muted-foreground">
+              <XCircle className="h-6 w-6 text-muted-foreground/80" />
               <div className="mt-3">未找到这条运行记录，可能已被清理。</div>
             </div>
           )}

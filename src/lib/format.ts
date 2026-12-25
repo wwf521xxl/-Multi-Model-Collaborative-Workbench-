@@ -54,49 +54,49 @@ export const ACCENT_CLASSES: Record<
   }
 > = {
   cyan: {
-    border: 'border-cyan-400/30',
-    bg: 'bg-cyan-400/10',
-    text: 'text-cyan-300',
-    dot: 'bg-cyan-300',
-    ring: 'ring-cyan-400/25',
-    gradient: 'from-cyan-400 to-sky-500',
-    soft: 'from-cyan-400/15 to-transparent',
+    border: 'border-info-border',
+    bg: 'bg-info-soft',
+    text: 'text-info',
+    dot: 'bg-info',
+    ring: 'ring-info/25',
+    gradient: 'from-info to-primary',
+    soft: 'from-info/10 to-transparent',
   },
   violet: {
-    border: 'border-violet-400/30',
-    bg: 'bg-violet-400/10',
-    text: 'text-violet-300',
-    dot: 'bg-violet-300',
-    ring: 'ring-violet-400/25',
-    gradient: 'from-violet-400 to-fuchsia-500',
-    soft: 'from-violet-400/15 to-transparent',
+    border: 'border-violet-border',
+    bg: 'bg-violet-soft',
+    text: 'text-violet',
+    dot: 'bg-violet',
+    ring: 'ring-violet/25',
+    gradient: 'from-violet to-primary',
+    soft: 'from-violet/10 to-transparent',
   },
   emerald: {
-    border: 'border-emerald-400/30',
-    bg: 'bg-emerald-400/10',
-    text: 'text-emerald-300',
-    dot: 'bg-emerald-300',
-    ring: 'ring-emerald-400/25',
-    gradient: 'from-emerald-400 to-teal-500',
-    soft: 'from-emerald-400/15 to-transparent',
+    border: 'border-success-border',
+    bg: 'bg-success-soft',
+    text: 'text-success',
+    dot: 'bg-success',
+    ring: 'ring-success/25',
+    gradient: 'from-success to-primary',
+    soft: 'from-success/10 to-transparent',
   },
   amber: {
-    border: 'border-amber-400/30',
-    bg: 'bg-amber-400/10',
-    text: 'text-amber-300',
-    dot: 'bg-amber-300',
-    ring: 'ring-amber-400/25',
-    gradient: 'from-amber-400 to-orange-500',
-    soft: 'from-amber-400/15 to-transparent',
+    border: 'border-warning-border',
+    bg: 'bg-warning-soft',
+    text: 'text-warning',
+    dot: 'bg-warning',
+    ring: 'ring-warning/25',
+    gradient: 'from-warning to-primary',
+    soft: 'from-warning/10 to-transparent',
   },
   rose: {
-    border: 'border-rose-400/30',
-    bg: 'bg-rose-400/10',
-    text: 'text-rose-300',
-    dot: 'bg-rose-300',
-    ring: 'ring-rose-400/25',
-    gradient: 'from-rose-400 to-pink-500',
-    soft: 'from-rose-400/15 to-transparent',
+    border: 'border-danger-border',
+    bg: 'bg-danger-soft',
+    text: 'text-danger',
+    dot: 'bg-danger',
+    ring: 'ring-danger/25',
+    gradient: 'from-danger to-primary',
+    soft: 'from-danger/10 to-transparent',
   },
 };
 
@@ -109,11 +109,11 @@ export const VARIANT_LABELS: Record<string, string> = {
 };
 
 export const VARIANT_COLORS: Record<string, string> = {
-  single_pro: '#f59e0b',
-  single_flash: '#94a3b8',
-  route: '#22d3ee',
-  hedge: '#a78bfa',
-  fuse: '#34d399',
+  single_pro: 'var(--chart-pro)',
+  single_flash: 'var(--chart-flash)',
+  route: 'var(--chart-route)',
+  hedge: 'var(--chart-hedge)',
+  fuse: 'var(--chart-fuse)',
 };
 
 export function variantLabel(id: string | undefined): string {
@@ -330,7 +330,7 @@ export function roleLabel(role: string | undefined): string {
 }
 
 export function scoreTone(score: number): string {
-  if (score >= 80) return 'text-emerald-300';
-  if (score >= 60) return 'text-amber-300';
-  return 'text-rose-300';
+  if (score >= 80) return 'text-success';
+  if (score >= 60) return 'text-warning';
+  return 'text-danger';
 }

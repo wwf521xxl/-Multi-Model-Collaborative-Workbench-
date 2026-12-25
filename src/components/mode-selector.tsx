@@ -38,8 +38,8 @@ export function ModeSelector({
             className={cn(
               'group relative overflow-hidden rounded-xl border px-3 py-2.5 text-left transition duration-200 disabled:cursor-not-allowed disabled:opacity-60',
               active
-                ? cn('bg-white/[0.045] ring-1', accent.border, accent.ring)
-                : 'border-white/[0.06] bg-white/[0.015] hover:border-white/15 hover:bg-white/[0.035]',
+                ? cn('bg-surface-muted/60 ring-1', accent.border, accent.ring)
+                : 'border-border bg-surface-muted/60 hover:border-border-strong hover:bg-surface-muted',
             )}
           >
             <div className="flex items-center gap-2">
@@ -48,22 +48,22 @@ export function ModeSelector({
                   'grid h-6 w-6 place-items-center rounded-md border',
                   active
                     ? cn(accent.border, accent.bg, accent.text)
-                    : 'border-white/10 bg-white/[0.03] text-slate-500',
+                    : 'border-border bg-surface-muted/60 text-muted-foreground',
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />
               </span>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-medium text-slate-100">{meta.label}</span>
+                  <span className="text-xs font-medium text-foreground">{meta.label}</span>
                   {active && <span className={cn('h-1 w-1 rounded-full', accent.dot)} />}
                 </div>
-                <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">
+                <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground/80">
                   {meta.short}
                 </div>
               </div>
             </div>
-            <p className="mt-1.5 text-[10px] leading-relaxed text-slate-500">{meta.description}</p>
+            <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">{meta.description}</p>
           </button>
         );
       })}

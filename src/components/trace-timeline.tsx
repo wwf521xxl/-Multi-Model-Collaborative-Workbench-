@@ -47,12 +47,12 @@ const stepIcon: Record<TraceStepType, LucideIcon> = {
 };
 
 const statusRing: Record<TraceStepStatus, string> = {
-  ok: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-300',
-  running: 'border-cyan-400/40 bg-cyan-400/10 text-cyan-300',
-  warn: 'border-amber-400/30 bg-amber-400/10 text-amber-300',
-  error: 'border-rose-400/30 bg-rose-400/10 text-rose-300',
-  blocked: 'border-rose-400/30 bg-rose-400/10 text-rose-300',
-  cancelled: 'border-slate-400/20 bg-slate-400/10 text-slate-400',
+  ok: 'border-success-border bg-success-soft text-success',
+  running: 'border-info-border bg-info-soft text-info',
+  warn: 'border-warning-border bg-warning-soft text-warning',
+  error: 'border-danger-border bg-danger-soft text-danger',
+  blocked: 'border-danger-border bg-danger-soft text-danger',
+  cancelled: 'border-border bg-surface-muted text-muted-foreground',
 };
 
 const statusBadge: Record<TraceStepStatus, 'emerald' | 'cyan' | 'amber' | 'rose' | 'slate'> = {
@@ -77,14 +77,14 @@ export function TraceTimeline({
     return (
       <div
         className={cn(
-          'flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/[0.08] bg-white/[0.015] px-6 py-8 text-center',
+          'flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-surface-muted/60 px-6 py-8 text-center',
           className,
         )}
       >
-        <span className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.03]">
-          <Route className="h-4 w-4 text-slate-500" />
+        <span className="grid h-10 w-10 place-items-center rounded-full border border-border bg-surface-muted/60">
+          <Route className="h-4 w-4 text-muted-foreground" />
         </span>
-        <p className="text-xs leading-relaxed text-slate-500">{emptyHint}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{emptyHint}</p>
       </div>
     );
   }
@@ -102,7 +102,7 @@ export function TraceTimeline({
         const isLast = index === steps.length - 1;
         return (
           <div key={step.id} className="relative flex gap-3 pb-4 last:pb-0">
-            {!isLast && <span className="absolute left-3 top-7 h-[calc(100%-1.25rem)] w-px bg-white/[0.07]" />}
+            {!isLast && <span className="absolute left-3 top-7 h-[calc(100%-1.25rem)] w-px bg-border" />}
             <span
               className={cn(
                 'relative z-10 mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border',
@@ -116,9 +116,9 @@ export function TraceTimeline({
                 <Icon className="h-3 w-3" />
               )}
             </span>
-            <div className="min-w-0 flex-1 rounded-xl border border-white/[0.05] bg-white/[0.02] px-3 py-2.5">
+            <div className="min-w-0 flex-1 rounded-xl border border-border bg-surface-muted/60 px-3 py-2.5">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-xs font-medium text-slate-200">{step.title}</span>
+                <span className="text-xs font-medium text-foreground">{step.title}</span>
                 <Badge variant={statusBadge[step.status]}>{traceStatusLabel(step.status)}</Badge>
                 {step.engineName && (
                   <span
@@ -136,17 +136,17 @@ export function TraceTimeline({
                 {injected && <Badge variant="amber">injected</Badge>}
                 {hits > 0 && <Badge variant="amber">{hits} 条命中</Badge>}
                 {usage?.totalTokens ? (
-                  <span className="font-mono text-[10px] text-slate-500">
+                  <span className="font-mono text-[10px] text-muted-foreground">
                     {formatTokens(usage.totalTokens)} tokens
                   </span>
                 ) : null}
               </div>
               {step.detail && (
-                <p className="mt-1 break-words text-[11px] leading-relaxed text-slate-400">
+                <p className="mt-1 break-words text-[11px] leading-relaxed text-muted-foreground">
                   {step.detail}
                 </p>
               )}
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground/80">
                 <span className="inline-flex items-center gap-1">
                   <Clock className="h-2.5 w-2.5" />
                   {formatTime(step.timestamp)}

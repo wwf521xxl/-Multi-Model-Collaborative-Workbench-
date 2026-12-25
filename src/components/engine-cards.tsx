@@ -16,7 +16,7 @@ export function EngineCards({
   const visible = showUnconfigured ? engines : engines.filter((engine) => engine.configured);
   if (visible.length === 0) {
     return (
-      <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-4 py-3 text-xs text-amber-200">
+      <div className="rounded-xl border border-warning-border bg-warning-soft px-4 py-3 text-xs text-warning">
         未检测到已配置的模型。请在 .env.local 中设置 DEEPSEEK_API_KEY、QWEN_API_KEY 或 ZHIPU_API_KEY。
       </div>
     );
@@ -29,8 +29,8 @@ export function EngineCards({
           <div
             key={engine.id}
             className={cn(
-              'relative overflow-hidden rounded-xl border bg-white/[0.02] p-3.5 transition',
-              engine.configured ? accent.border : 'border-white/[0.06] opacity-60',
+              'relative overflow-hidden rounded-xl border bg-surface-muted/60 p-3.5 transition',
+              engine.configured ? accent.border : 'border-border opacity-60',
             )}
           >
             <div
@@ -52,8 +52,8 @@ export function EngineCards({
                   <Cpu className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <div className="truncate text-xs font-medium text-slate-200">{engine.name}</div>
-                  <div className="mt-0.5 truncate font-mono text-[10px] text-slate-500">
+                  <div className="truncate text-xs font-medium text-foreground">{engine.name}</div>
+                  <div className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">
                     {engine.model}
                   </div>
                 </div>
@@ -70,7 +70,7 @@ export function EngineCards({
                 )}
               </Badge>
             </div>
-            <p className="relative mt-2.5 text-[11px] leading-relaxed text-slate-400">
+            <p className="relative mt-2.5 text-[11px] leading-relaxed text-muted-foreground">
               {engine.description}
             </p>
             <div className="relative mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -78,7 +78,7 @@ export function EngineCards({
               {engine.capabilities.slice(0, 3).map((capability) => (
                 <span
                   key={capability}
-                  className="rounded-md border border-white/[0.06] bg-white/[0.025] px-1.5 py-0.5 text-[9px] text-slate-500"
+                  className="rounded-md border border-border bg-surface-muted/60 px-1.5 py-0.5 text-[9px] text-muted-foreground"
                 >
                   {capability}
                 </span>

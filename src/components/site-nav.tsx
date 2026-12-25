@@ -43,11 +43,11 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium transition',
               active
-                ? 'bg-white/[0.07] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]'
-                : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
+                ? 'bg-primary/10 text-primary shadow-[inset_0_0_0_1px_var(--border)]'
+                : 'text-muted-foreground hover:bg-surface-muted hover:text-foreground',
             )}
           >
-            <Icon className={cn('h-3.5 w-3.5', active ? 'text-cyan-300' : 'text-slate-500')} />
+            <Icon className={cn('h-3.5 w-3.5', active ? 'text-primary' : 'text-muted-foreground')} />
             {link.label}
           </Link>
         );
@@ -58,18 +58,18 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
 
 export function SiteNav() {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#04070d]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5">
         <Link href="/" className="flex items-center gap-3">
           <LogoMark />
           <div className="leading-tight">
             <div className="flex items-baseline gap-2">
-              <span className="font-mono text-sm font-semibold tracking-[0.16em] text-slate-100">
+              <span className="font-mono text-sm font-semibold tracking-[0.16em] text-foreground">
                 NEXUS
               </span>
-              <span className="text-sm font-medium text-slate-300">协同调度台</span>
+              <span className="text-sm font-medium text-foreground">协同调度台</span>
             </div>
-            <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.24em] text-slate-500">
+            <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.24em] text-muted-foreground">
               multi-model control room
             </div>
           </div>
@@ -78,14 +78,14 @@ export function SiteNav() {
         <NavLinks />
 
         <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-200 sm:inline-flex">
+          <span className="hidden items-center gap-2 rounded-full border border-success-border bg-success-soft px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-success sm:inline-flex">
             <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-300" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
             </span>
             live
           </span>
-          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400">
+          <span className="rounded-full border border-border bg-surface-muted px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
             0324
           </span>
         </div>

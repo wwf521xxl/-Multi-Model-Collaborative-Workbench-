@@ -48,28 +48,28 @@ export function CaseSelector({
               className={cn(
                 'group flex min-h-[58px] items-start gap-2 rounded-xl border px-3 py-2.5 text-left transition disabled:cursor-not-allowed disabled:opacity-60',
                 active
-                  ? 'border-cyan-300/35 bg-cyan-300/[0.07] ring-1 ring-cyan-300/10'
-                  : 'border-white/[0.06] bg-white/[0.015] hover:border-white/15 hover:bg-white/[0.035]',
+                  ? 'border-info-border bg-info-soft ring-1 ring-info/10'
+                  : 'border-border bg-surface-muted/60 hover:border-border-strong hover:bg-surface-muted',
               )}
             >
               <span
                 className={cn(
                   'mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border',
                   active
-                    ? 'border-cyan-300/30 bg-cyan-300/10 text-cyan-200'
-                    : 'border-white/[0.08] bg-white/[0.03] text-slate-500',
+                    ? 'border-info-border bg-info-soft text-info'
+                    : 'border-border bg-surface-muted/60 text-muted-foreground',
                 )}
               >
                 <Icon className="h-3.5 w-3.5" />
               </span>
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-1.5">
-                  <span className="truncate text-xs font-medium text-slate-100">{item.shortName}</span>
+                  <span className="truncate text-xs font-medium text-foreground">{item.shortName}</span>
                   {item.isBusinessCase && <Badge variant="slate">业务</Badge>}
                   {item.isDemo && <Badge variant="amber">演示</Badge>}
                   {item.id === 'custom' && <Badge variant="outline">自定义</Badge>}
                 </span>
-                <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">
+                <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
                   {item.category}
                 </span>
               </span>
@@ -78,8 +78,8 @@ export function CaseSelector({
         })}
       </div>
       {selected && (
-        <div className="rounded-lg border border-white/[0.05] bg-white/[0.015] px-3 py-2">
-          <p className="text-[11px] leading-relaxed text-slate-400">{selected.description}</p>
+        <div className="rounded-lg border border-border bg-surface-muted/60 px-3 py-2">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">{selected.description}</p>
         </div>
       )}
     </div>

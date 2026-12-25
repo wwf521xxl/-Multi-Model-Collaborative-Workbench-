@@ -17,7 +17,7 @@ export default function LogsPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-5 py-16 text-sm text-slate-500">正在加载日志…</div>
+        <div className="mx-auto max-w-7xl px-5 py-16 text-sm text-muted-foreground">正在加载日志…</div>
       }
     >
       <LogsExplorer

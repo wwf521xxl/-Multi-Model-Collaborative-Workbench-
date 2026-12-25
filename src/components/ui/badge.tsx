@@ -3,14 +3,14 @@ import { cn } from '@/lib/utils';
 type Variant = 'default' | 'cyan' | 'emerald' | 'amber' | 'violet' | 'rose' | 'slate' | 'outline';
 
 const variants: Record<Variant, string> = {
-  default: 'border-white/10 bg-white/[0.06] text-slate-200',
-  cyan: 'border-cyan-400/25 bg-cyan-400/10 text-cyan-200',
-  emerald: 'border-emerald-400/25 bg-emerald-400/10 text-emerald-200',
-  amber: 'border-amber-400/25 bg-amber-400/10 text-amber-200',
-  violet: 'border-violet-400/25 bg-violet-400/10 text-violet-200',
-  rose: 'border-rose-400/25 bg-rose-400/10 text-rose-200',
-  slate: 'border-slate-400/15 bg-slate-400/10 text-slate-300',
-  outline: 'border-white/15 bg-transparent text-slate-300',
+  default: 'border-border bg-surface-muted text-foreground',
+  cyan: 'border-info-border bg-info-soft text-info',
+  emerald: 'border-success-border bg-success-soft text-success',
+  amber: 'border-warning-border bg-warning-soft text-warning',
+  violet: 'border-violet-border bg-violet-soft text-violet',
+  rose: 'border-danger-border bg-danger-soft text-danger',
+  slate: 'border-border bg-surface-muted text-muted-foreground',
+  outline: 'border-border bg-transparent text-muted-foreground',
 };
 
 export function Badge({

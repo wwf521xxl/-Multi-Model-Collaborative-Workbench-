@@ -103,7 +103,7 @@ feedback(id, run_id, created_at, rating, comment)
 
 ## 4. 前端与交互
 
-- Next.js 16 App Router + React 19 + Tailwind 4；深色“任务控制台”视觉。
+- Next.js 16 App Router + React 19 + Tailwind 4；默认浅色“任务控制台”视觉，语义色 token 支持通过 `.dark` 切回深色。
 - 工作台左侧配置、右侧“评审快速演示 + 实时时间线 + 结果”。结果面板有 5 个 tab：最终结果、调度时间线、各模型原答、合规报告、原始 JSON。
 - SSE 客户端用 `fetch` + `ReadableStream`，没有额外 WebSocket 依赖。
 - 失败/取消/限流都有明确的 UI 状态；结果面板支持复制、下载 JSON、查看日志、点赞/点踩反馈。

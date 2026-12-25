@@ -24,11 +24,11 @@ import type {
 const SAMPLE_SIZES = { normal: 3, fault: 2, tail: 2, compliance: 2 };
 
 const VARIANTS: ExperimentVariantMeta[] = [
-  { id: 'single_pro', label: '单模型 Pro', color: '#f59e0b' },
-  { id: 'single_flash', label: '单模型 Flash', color: '#94a3b8' },
-  { id: 'route', label: '自动路由', color: '#22d3ee' },
-  { id: 'hedge', label: '竞速并行', color: '#a78bfa' },
-  { id: 'fuse', label: '融合评审', color: '#34d399' },
+  { id: 'single_pro', label: '单模型 Pro', color: 'var(--chart-pro)' },
+  { id: 'single_flash', label: '单模型 Flash', color: 'var(--chart-flash)' },
+  { id: 'route', label: '自动路由', color: 'var(--chart-route)' },
+  { id: 'hedge', label: '竞速并行', color: 'var(--chart-hedge)' },
+  { id: 'fuse', label: '融合评审', color: 'var(--chart-fuse)' },
 ];
 
 interface RunConfig {

@@ -44,7 +44,7 @@ function ReportTable({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[680px] border-collapse text-left text-xs">
         <thead>
-          <tr className="border-b border-white/[0.08] font-mono text-[9px] uppercase tracking-[0.12em] text-slate-500">
+          <tr className="border-b border-border font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
             <th className="py-2 pr-3 font-normal">方案</th>
             <th className="py-2 pr-3 font-normal">Runs</th>
             <th className="py-2 pr-3 font-normal">完成率</th>
@@ -56,17 +56,17 @@ function ReportTable({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.variant} className="border-b border-white/[0.04] text-slate-300">
+            <tr key={row.variant} className="border-b border-border text-foreground/80">
               <td className="py-2.5 pr-3">
                 <span className="inline-flex items-center gap-2">
                   <span
                     className="h-2 w-2 rounded-full"
-                    style={{ background: VARIANT_COLORS[row.variant] || '#22d3ee' }}
+                    style={{ background: VARIANT_COLORS[row.variant] || 'var(--chart-route)' }}
                   />
                   {row.label}
                 </span>
               </td>
-              <td className="py-2.5 pr-3 font-mono text-[10px] text-slate-500">{row.runs}</td>
+              <td className="py-2.5 pr-3 font-mono text-[10px] text-muted-foreground">{row.runs}</td>
               <td className="py-2.5 pr-3">{formatPercent(row.completionRate)}</td>
               <td className="py-2.5 pr-3">{Math.round(row.meanScore)}</td>
               <td className="py-2.5 pr-3">{formatMs(row.p95LatencyMs)}</td>
@@ -90,13 +90,13 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
   if (!dataset) {
     return (
       <div className="mx-auto max-w-5xl px-5 py-16">
-        <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.015] px-6 text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03]">
-            <FileText className="h-5 w-5 text-slate-500" />
+        <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-muted/60 px-6 text-center">
+          <span className="grid h-12 w-12 place-items-center rounded-2xl border border-border bg-surface-muted/60">
+            <FileText className="h-5 w-5 text-muted-foreground" />
           </span>
-          <div className="mt-4 text-sm text-slate-300">尚未生成对比报告数据</div>
-          <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-500">
-            运行 <code className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-cyan-200">pnpm eval</code>
+          <div className="mt-4 text-sm text-foreground/80">尚未生成对比报告数据</div>
+          <p className="mt-2 max-w-md text-xs leading-relaxed text-muted-foreground">
+            运行 <code className="rounded bg-surface-muted/60 px-1.5 py-0.5 font-mono text-info">pnpm eval</code>
             后，本页会自动读取 data/experiments.json 并生成报告。
           </p>
         </div>
@@ -141,14 +141,14 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
       label: '任务完成率（故障注入）',
       value: `${formatPercent(faultSingleRate)} → ${formatPercent(faultBestRate)}`,
       note: '单模型 Pro 无降级；自动路由/融合保持可用；竞速在个别网络抖动下仍可能失败。',
-      tone: 'text-emerald-300',
+      tone: 'text-success',
     },
     {
       icon: Clock,
       label: 'p95 延迟（尾延迟）',
       value: `${formatMs(tailSingleP95)} → ${formatMs(tailHedgeP95)}`,
       note: `相对 Pro 基线；竞速并行在 Pro 慢响应时由 Flash 先通过校验，p95 ${tailImprovement >= 0 ? '下降' : '上升'} ${Math.abs(Math.round(tailImprovement * 100))}%。单 Flash 仍是正常场景最低延迟基线。`,
-      tone: 'text-amber-300',
+      tone: 'text-warning',
     },
     {
       icon: BarChart3,
@@ -158,14 +158,14 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           ? '—'
           : `${Math.round(singlePro?.judgeScore || 0)} → ${Math.round(fuse?.judgeScore || 0)}`,
       note: normalJudgeGap === null ? '本数据集没有足够的评委抽检样本。' : `融合评审与单模型 Pro 的差值：${normalJudgeGap >= 0 ? '+' : ''}${Math.round(normalJudgeGap)} 分（样本量小，仅作参考）。`,
-      tone: normalJudgeGap !== null && normalJudgeGap < 0 ? 'text-amber-300' : 'text-violet-300',
+      tone: normalJudgeGap !== null && normalJudgeGap < 0 ? 'text-warning' : 'text-violet',
     },
     {
       icon: ShieldAlert,
       label: '合规切换与日志',
       value: `${dataset.compliance.inputHits} 次输入命中`,
       note: `${dataset.compliance.inputHitRuns}/${dataset.compliance.runs} 次运行触发输入改写；日志完整记录命中、改写与输出复检。`,
-      tone: 'text-rose-300',
+      tone: 'text-danger',
     },
   ];
 
@@ -173,14 +173,14 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
     <div className="mx-auto max-w-5xl px-5 py-12">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="max-w-3xl">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500">
-            <FileText className="h-3.5 w-3.5 text-cyan-300/80" />
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+            <FileText className="h-3.5 w-3.5 text-info/80" />
             comparison report / 0324
           </div>
-          <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
             多引擎协同，是否真的优于单模型？
           </h1>
-          <p className="mt-4 text-sm leading-7 text-slate-400">
+          <p className="mt-4 text-sm leading-7 text-muted-foreground">
             在同一批业务任务、同一份验收规则和同一组模型下，分别运行单模型基线与多引擎协同。
             本报告只使用实际跑出的数据；故障与合规日志来自同一套调度器。
           </p>
@@ -199,14 +199,14 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           </Button>
           <a
             href="/api/experiments"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-xs text-slate-300 transition hover:border-white/20 hover:text-white"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-surface-muted/60 px-3 text-xs text-foreground/80 transition hover:border-border-strong hover:text-foreground"
           >
             <Download className="h-3.5 w-3.5" />
             下载数据
           </a>
           <Link
             href="/compare"
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-cyan-300/25 bg-cyan-300/[0.07] px-3 text-xs font-medium text-cyan-100 transition hover:border-cyan-300/45 hover:bg-cyan-300/[0.12]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-info-border bg-info-soft px-3 text-xs font-medium text-info transition hover:border-info-border hover:bg-info-soft"
           >
             对比实验
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -220,14 +220,14 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           return (
             <div
               key={claim.label}
-              className="rounded-2xl border border-white/[0.07] bg-[#08111d]/70 p-4 backdrop-blur-xl"
+              className="rounded-2xl border border-border bg-card/90 p-4 backdrop-blur-xl"
             >
-              <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500">
+              <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
                 <Icon className={`h-3.5 w-3.5 ${claim.tone}`} />
                 {claim.label}
               </div>
-              <div className="mt-3 text-xl font-semibold tracking-tight text-slate-100">{claim.value}</div>
-              <p className="mt-2 text-[10px] leading-relaxed text-slate-500">{claim.note}</p>
+              <div className="mt-3 text-xl font-semibold tracking-tight text-foreground">{claim.value}</div>
+              <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">{claim.note}</p>
             </div>
           );
         })}
@@ -240,9 +240,9 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             <CardTitle className="mt-3 text-lg">执行摘要</CardTitle>
           </div>
         </CardHeader>
-        <CardContent className="space-y-3 pt-4 text-sm leading-7 text-slate-300">
+        <CardContent className="space-y-3 pt-4 text-sm leading-7 text-foreground/80">
           <p>
-            <span className="text-slate-100">正常场景：</span>
+            <span className="text-foreground">正常场景：</span>
             单模型 Pro 完成率 {formatPercent(singlePro?.completionRate)}，单模型 Flash 完成率{' '}
             {formatPercent(singleFlash?.completionRate)}，自动路由 {formatPercent(route?.completionRate)}，
             竞速并行 {formatPercent(hedge?.completionRate)}，融合评审 {formatPercent(fuse?.completionRate)}。
@@ -252,14 +252,14 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             单模型 Flash 平均延迟 {formatMs(singleFlash?.meanLatencyMs)}、p95 {formatMs(singleFlash?.p95LatencyMs)}，是正常场景的最低延迟基线；多引擎的收益主要出现在主引擎（Pro）故障或变慢时。
           </p>
           <p>
-            <span className="text-slate-100">故障场景：</span>
+            <span className="text-foreground">故障场景：</span>
             向主引擎注入 1.5s 超时后，单模型 Pro 完成率 {formatPercent(faultSingleRate)}；
             自动路由 {formatPercent(faultRoute?.completionRate)}、竞速并行 {formatPercent(faultHedge?.completionRate)}、
             融合评审 {formatPercent(faultFuse?.completionRate)}。
             单模型没有降级路径；自动路由与融合仍保持可用，竞速在个别上游网络抖动下出现失败。多引擎系统可通过候选或降级链生成结果，但并行不能消除所有网络故障。
           </p>
           <p>
-            <span className="text-slate-100">尾延迟场景：</span>
+            <span className="text-foreground">尾延迟场景：</span>
             Pro 慢响应 2.5s 时，单模型 p95 为 {formatMs(tailSingleP95)}，竞速并行 p95 为{' '}
             {formatMs(tailHedgeP95)}，{' '}
             {tailImprovement >= 0
@@ -268,15 +268,15 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             。代价是竞速会多调用一个模型，token 成本更高。
           </p>
           <p>
-            <span className="text-slate-100">合规链路：</span>
+            <span className="text-foreground">合规链路：</span>
             合规演练共 {dataset.compliance.runs} 次运行，{dataset.compliance.inputHitRuns} 次触发输入敏感词命中，
             共 {dataset.compliance.inputHits} 处，均记录改写动作；输出侧命中 {dataset.compliance.outputHits} 处。
             日志中包含完整的“命中 → 改写 → 模型调用 → 输出复检”链路。
           </p>
-          <p className="rounded-xl border border-amber-400/15 bg-amber-400/[0.04] px-3.5 py-3 text-xs text-amber-100/80">
-            <span className="font-medium text-amber-200">结论：</span>
-            在本测试集上，多引擎协同的主要收益是<span className="text-amber-100">故障注入下的任务完成率</span>
-            与<span className="text-amber-100">慢主引擎时的尾延迟</span>。正常场景的完成率与检查项得分差异较小；
+          <p className="rounded-xl border border-warning-border bg-warning-soft px-3.5 py-3 text-xs text-warning/80">
+            <span className="font-medium text-warning">结论：</span>
+            在本测试集上，多引擎协同的主要收益是<span className="text-warning">故障注入下的任务完成率</span>
+            与<span className="text-warning">慢主引擎时的尾延迟</span>。正常场景的完成率与检查项得分差异较小；
             融合评审的评委抽检分没有稳定高于单模型 Pro，且需要付出更高的 token 与延迟成本，因此不把它作为默认模式。单模型 Flash 在正常场景延迟最低；如果业务只追求最低延迟，单 Flash 是强基线。多引擎的不可替代价值是主引擎故障/变慢时的可用性，以及高风险任务中的交叉验证。这个结论与产品定位一致：
             默认用自动路由；弱网/尾延迟敏感场景用竞速并行；高风险、需要交叉验证的任务再用融合评审。
           </p>
@@ -288,7 +288,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           <div>
             <Badge variant="cyan">normal</Badge>
             <CardTitle className="mt-3 text-lg">正常场景：完成率、延迟与成本</CardTitle>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               样本：每个变体在每个用例上运行 {dataset.sampleSizes.normal} 次；完成率由固定规则判定，不依赖主观打分。
             </p>
           </div>
@@ -296,7 +296,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
         <CardContent className="pt-4">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <div className="mb-2 text-xs font-medium text-slate-300">任务完成率</div>
+              <div className="mb-2 text-xs font-medium text-foreground/80">任务完成率</div>
               <MetricBarChart
                 data={normal}
                 dataKey="completionRate"
@@ -307,7 +307,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
               />
             </div>
             <div>
-              <div className="mb-2 text-xs font-medium text-slate-300">p95 端到端延迟</div>
+              <div className="mb-2 text-xs font-medium text-foreground/80">p95 端到端延迟</div>
               <MetricBarChart
                 data={normal}
                 dataKey="p95LatencyMs"
@@ -328,7 +328,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           <div>
             <Badge variant="amber">fault injection</Badge>
             <CardTitle className="mt-3 text-lg">接口失败：自动切换是否守住完成率</CardTitle>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               向单模型 Pro 与各多引擎变体的主引擎注入 1.5s 超时；单模型基线不做重试/降级，多引擎系统走同一套容错状态机。
               故障由请求级注入触发，日志标记 injected=true。
             </p>
@@ -350,7 +350,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             {dataset.evidence.singleFaultRunId && (
               <Link
                 href={`/logs?run=${dataset.evidence.singleFaultRunId}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/20 bg-rose-400/[0.04] px-3 py-2 text-[11px] text-rose-200 transition hover:bg-rose-400/10"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-[11px] text-danger transition hover:bg-danger-soft"
               >
                 <ExternalLink className="h-3 w-3" />
                 查看单模型失败日志
@@ -359,7 +359,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             {dataset.evidence.faultSwitchRunId && (
               <Link
                 href={`/logs?run=${dataset.evidence.faultSwitchRunId}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/[0.04] px-3 py-2 text-[11px] text-emerald-200 transition hover:bg-emerald-400/10"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-success-border bg-success-soft px-3 py-2 text-[11px] text-success transition hover:bg-success-soft"
               >
                 <ExternalLink className="h-3 w-3" />
                 查看多引擎切换日志
@@ -374,7 +374,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           <div>
             <Badge variant="violet">tail latency</Badge>
             <CardTitle className="mt-3 text-lg">慢主引擎：竞速并行能否压低 p95</CardTitle>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               向 Pro 引擎注入 2.5s 慢响应；慢响应不产生错误，只增加时延。竞速并行会在 Flash 先通过校验时取消 Pro。
             </p>
           </div>
@@ -394,7 +394,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             {dataset.evidence.tailSingleRunId && (
               <Link
                 href={`/logs?run=${dataset.evidence.tailSingleRunId}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/[0.04] px-3 py-2 text-[11px] text-amber-200 transition hover:bg-amber-400/10"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-[11px] text-warning transition hover:bg-warning-soft"
               >
                 <ExternalLink className="h-3 w-3" />
                 查看单模型慢响应日志
@@ -403,7 +403,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             {dataset.evidence.tailHedgeRunId && (
               <Link
                 href={`/logs?run=${dataset.evidence.tailHedgeRunId}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-violet-400/20 bg-violet-400/[0.04] px-3 py-2 text-[11px] text-violet-200 transition hover:bg-violet-400/10"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-violet-border bg-violet-soft px-3 py-2 text-[11px] text-violet transition hover:border-violet hover:bg-violet-soft/70"
               >
                 <ExternalLink className="h-3 w-3" />
                 查看竞速胜出日志
@@ -418,7 +418,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           <div>
             <Badge variant="rose">compliance drill</Badge>
             <CardTitle className="mt-3 text-lg">敏感词触发：输入改写与输出复检日志</CardTitle>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               输入中写入“国家级 / 100%有效 / 根治 / 零风险”等广告法极限词；系统在调用模型前改写 Prompt，并在模型输出后再次检查。
             </p>
           </div>
@@ -431,34 +431,34 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
                 <Badge variant="amber">输出命中 {sample.outputHits}</Badge>
                 <Link
                   href={`/logs?run=${sample.runId}`}
-                  className="inline-flex items-center gap-1.5 text-[11px] text-cyan-200 transition hover:text-cyan-100"
+                  className="inline-flex items-center gap-1.5 text-[11px] text-info transition hover:text-info"
                 >
                   <ExternalLink className="h-3 w-3" />
                   查看完整日志
                 </Link>
               </div>
               <CompliancePanel compliance={sample.compliance} />
-              <div className="rounded-xl border border-white/[0.06] bg-black/20 p-4">
+              <div className="rounded-xl border border-border bg-surface-muted/60 p-4">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                     final output
                   </span>
                   <Badge variant="emerald">输出复检通过</Badge>
                 </div>
-                <p className="text-sm leading-7 text-slate-200">{sample.finalText}</p>
+                <p className="text-sm leading-7 text-foreground">{sample.finalText}</p>
               </div>
-              <details className="rounded-xl border border-white/[0.06] bg-white/[0.015]">
-                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-xs text-slate-400 transition hover:text-slate-200">
+              <details className="rounded-xl border border-border bg-surface-muted/60">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-xs text-muted-foreground transition hover:text-foreground">
                   <span>展开完整 trace（敏感词命中 → 改写 → 模型调用 → 复检）</span>
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </summary>
-                <div className="max-h-[460px] overflow-y-auto border-t border-white/[0.05] p-3">
+                <div className="max-h-[460px] overflow-y-auto border-t border-border p-3">
                   <TraceTimeline steps={sample.trace} />
                 </div>
               </details>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-white/[0.08] px-4 py-8 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-xs text-muted-foreground">
               没有合规演练样本。
             </div>
           )}
@@ -473,30 +473,30 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
               <CardTitle className="mt-3 text-base">测试方法</CardTitle>
             </div>
           </CardHeader>
-          <CardContent className="space-y-3 pt-3 text-xs leading-relaxed text-slate-400">
+          <CardContent className="space-y-3 pt-3 text-xs leading-relaxed text-muted-foreground">
             <p>
-              <span className="text-slate-200">用例：</span>电商上新文案（广告法合规）、合同条款抽取与风险审阅（结构化 JSON）、
+              <span className="text-foreground">用例：</span>电商上新文案（广告法合规）、合同条款抽取与风险审阅（结构化 JSON）、
               客服工单分流与安全回复（分类/优先级/政策约束）。三组用例均有固定输入、成功标准和自动检查项。
             </p>
             <p>
-              <span className="text-slate-200">变体：</span>单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审。
+              <span className="text-foreground">变体：</span>单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审。
               故障场景额外比较单模型 vs 路由/竞速/融合；尾延迟场景比较单模型 vs 竞速。
             </p>
             <p>
-              <span className="text-slate-200">样本：</span>正常场景 {dataset.sampleSizes.normal} 次/变体/用例，
+              <span className="text-foreground">样本：</span>正常场景 {dataset.sampleSizes.normal} 次/变体/用例，
               故障 {dataset.sampleSizes.fault} 次，尾延迟 {dataset.sampleSizes.tail} 次，合规 {dataset.sampleSizes.compliance} 次。
               样本量较小，结论以工程可用性为主，不宣称统计显著性。
             </p>
             <p>
-              <span className="text-slate-200">完成率：</span>由固定验收规则判定（格式、关键参数、结构化字段、合规与安全回复），
+              <span className="text-foreground">完成率：</span>由固定验收规则判定（格式、关键参数、结构化字段、合规与安全回复），
               不用主观“看起来不错”作为通过标准。检查项得分是规则通过比例。
             </p>
             <p>
-              <span className="text-slate-200">评委抽检：</span>每个用例/变体取 1 份正常样本，由同一套评委提示评分；
+              <span className="text-foreground">评委抽检：</span>每个用例/变体取 1 份正常样本，由同一套评委提示评分；
               评委与部分候选存在重叠，因此抽检分只作参考，不作为唯一证据。
             </p>
             <p>
-              <span className="text-slate-200">基础设施重试：</span>正常/尾延迟样本出现网络错误时，脚本会重跑该样本（不计入模型降级），
+              <span className="text-foreground">基础设施重试：</span>正常/尾延迟样本出现网络错误时，脚本会重跑该样本（不计入模型降级），
               避免把网络抖动误判为单模型能力差异；故障注入样本不重跑。
             </p>
           </CardContent>
@@ -510,19 +510,19 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             </div>
           </CardHeader>
           <CardContent className="pt-3">
-            <div className="rounded-xl border border-white/[0.06] bg-black/30 p-3 font-mono text-[10px] leading-5 text-slate-400">
+            <div className="rounded-xl border border-border bg-surface-muted/60 p-3 font-mono text-[10px] leading-5 text-muted-foreground">
               <div>pnpm install</div>
               <div># 配置 .env.local 中的 DEEPSEEK_API_KEY</div>
               <div>pnpm eval</div>
               <div>pnpm dev</div>
               <div># 打开 /, /compare, /logs, /report</div>
             </div>
-            <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
               实验脚本会真实调用模型、写入 SQLite，并生成 data/experiments.json；所有原始记录都在该文件中。
-              也可以直接下载 <a className="text-cyan-300/80 hover:text-cyan-200" href="/api/experiments">experiments.json</a>。
+              也可以直接下载 <a className="text-info/80 hover:text-info" href="/api/experiments">experiments.json</a>。
             </p>
-            <div className="mt-4 rounded-xl border border-amber-400/15 bg-amber-400/[0.04] p-3 text-[11px] leading-relaxed text-amber-100/75">
-              <div className="flex items-center gap-1.5 font-medium text-amber-200">
+            <div className="mt-4 rounded-xl border border-warning-border bg-warning-soft p-3 text-[11px] leading-relaxed text-warning/75">
+              <div className="flex items-center gap-1.5 font-medium text-warning">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 局限
               </div>
@@ -535,19 +535,19 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
         </Card>
       </div>
 
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-5 text-[11px] text-slate-500">
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-[11px] text-muted-foreground">
         <div className="flex items-center gap-2">
-          <FlaskConical className="h-3.5 w-3.5 text-slate-600" />
+          <FlaskConical className="h-3.5 w-3.5 text-muted-foreground/80" />
           Assignment 0324 · Multi-model orchestration workbench
         </div>
         <div className="flex items-center gap-4">
-          <Link href="/compare" className="transition hover:text-slate-300">
+          <Link href="/compare" className="transition hover:text-foreground/80">
             对比实验
           </Link>
-          <Link href="/logs" className="transition hover:text-slate-300">
+          <Link href="/logs" className="transition hover:text-foreground/80">
             调度日志
           </Link>
-          <Link href="/cases" className="transition hover:text-slate-300">
+          <Link href="/cases" className="transition hover:text-foreground/80">
             用例库
           </Link>
         </div>

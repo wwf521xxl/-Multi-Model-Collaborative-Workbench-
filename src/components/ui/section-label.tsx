@@ -10,7 +10,7 @@ export function SectionLabel({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-500',
+        'inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground',
         className,
       )}
     >

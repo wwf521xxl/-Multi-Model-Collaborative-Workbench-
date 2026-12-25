@@ -170,9 +170,9 @@ export function ResultPanel({
                 {winner}
               </Badge>
             )}
-            <span className="font-mono text-[10px] text-slate-500">{result.runId}</span>
+            <span className="font-mono text-[10px] text-muted-foreground">{result.runId}</span>
           </div>
-          <p className="mt-1.5 text-xs text-slate-400">
+          <p className="mt-1.5 text-xs text-muted-foreground">
             {result.caseName}
             {result.evaluation ? ` · 检查项 ${passedChecks}/${totalChecks}` : ''}
           </p>
@@ -198,7 +198,7 @@ export function ResultPanel({
           </Button>
           <Link
             href={`/logs?run=${result.runId}`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 text-xs text-slate-300 transition hover:border-white/15 hover:bg-white/[0.06] hover:text-white"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border bg-surface-muted/60 px-3 text-xs text-foreground/80 transition hover:border-border-strong hover:bg-surface-muted hover:text-foreground"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             日志
@@ -219,20 +219,20 @@ export function ResultPanel({
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5"
+            className="rounded-xl border border-border bg-surface-muted/60 px-3 py-2.5"
           >
-            <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-500">
+            <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
               <item.icon className="h-3 w-3" />
               {item.label}
             </div>
-            <div className="mt-1 text-base font-semibold tracking-tight text-slate-100">
+            <div className="mt-1 text-base font-semibold tracking-tight text-foreground">
               {item.value}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.06] bg-black/15 p-1">
+      <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-surface-muted/60 p-1">
         {[
           { id: 'final' as const, label: '最终结果' },
           { id: 'trace' as const, label: `调度时间线 ${result.trace.length}` },
@@ -247,8 +247,8 @@ export function ResultPanel({
             className={cn(
               'rounded-lg px-3 py-1.5 text-xs font-medium transition',
               tab === item.id
-                ? 'bg-white/[0.08] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]'
-                : 'text-slate-400 hover:text-slate-200',
+                ? 'bg-card text-foreground shadow-[inset_0_0_0_1px_var(--border)]'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {item.label}
@@ -259,11 +259,11 @@ export function ResultPanel({
       {tab === 'final' && (
         <div className="space-y-4">
           {result.status === 'blocked' && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-400/20 bg-rose-400/[0.06] px-3.5 py-3 text-xs text-rose-200">
+            <div className="flex items-start gap-2 rounded-xl border border-danger-border bg-danger-soft px-3.5 py-3 text-xs text-danger">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <div className="font-medium">合规策略已拦截本次输出</div>
-                <p className="mt-1 leading-relaxed text-rose-200/75">
+                <p className="mt-1 leading-relaxed text-danger/75">
                   {result.finalText || '命中高危内容，未向用户展示原始输出。'}
                 </p>
               </div>
@@ -271,25 +271,25 @@ export function ResultPanel({
           )}
 
           {result.error && (
-            <div className="flex items-start gap-2 rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-3.5 py-3 text-xs text-amber-200">
+            <div className="flex items-start gap-2 rounded-xl border border-warning-border bg-warning-soft px-3.5 py-3 text-xs text-warning">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <div className="font-medium">{result.error.code}</div>
-                <p className="mt-1 leading-relaxed text-amber-200/75">{result.error.message}</p>
+                <p className="mt-1 leading-relaxed text-warning/75">{result.error.message}</p>
               </div>
             </div>
           )}
 
           {result.finalText ? (
-            <div className="rounded-xl border border-white/[0.07] bg-black/25 p-4">
+            <div className="rounded-xl border border-border bg-code p-4">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                   final output
                 </span>
                 <button
                   type="button"
                   onClick={() => copyText(result.finalText)}
-                  className="inline-flex items-center gap-1 text-[11px] text-slate-500 transition hover:text-slate-200"
+                  className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition hover:text-foreground"
                 >
                   <Copy className="h-3 w-3" />
                   复制
@@ -297,7 +297,7 @@ export function ResultPanel({
               </div>
               <div
                 className={cn(
-                  'max-h-[420px] overflow-auto whitespace-pre-wrap break-words text-sm leading-7 text-slate-200',
+                  'max-h-[420px] overflow-auto whitespace-pre-wrap break-words text-sm leading-7 text-code-foreground',
                   result.finalStructured ? 'font-mono text-xs leading-6' : '',
                 )}
               >
@@ -305,20 +305,20 @@ export function ResultPanel({
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.015] px-4 py-8 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-dashed border-border bg-surface-muted/60 px-4 py-8 text-center text-xs text-muted-foreground">
               本次运行没有产生可展示的最终文本。
             </div>
           )}
 
           {result.evaluation && (
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+            <div className="rounded-xl border border-border bg-surface-muted/60 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-emerald-300" />
-                  <span className="text-xs font-medium text-slate-200">完成度检查</span>
+                  <ShieldCheck className="h-4 w-4 text-success" />
+                  <span className="text-xs font-medium text-foreground">完成度检查</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] text-slate-500">
+                  <span className="font-mono text-[10px] text-muted-foreground">
                     {passedChecks}/{totalChecks} 通过
                   </span>
                   <span className={cn('text-lg font-semibold', scoreTone(result.evaluation.score))}>
@@ -333,26 +333,26 @@ export function ResultPanel({
                     className={cn(
                       'flex items-start gap-2 rounded-lg border px-2.5 py-2 text-[11px]',
                       check.passed
-                        ? 'border-emerald-400/10 bg-emerald-400/[0.035]'
+                        ? 'border-success-border bg-success-soft'
                         : check.critical
-                          ? 'border-rose-400/15 bg-rose-400/[0.045]'
-                          : 'border-amber-400/15 bg-amber-400/[0.035]',
+                          ? 'border-danger-border bg-danger-soft'
+                          : 'border-warning-border bg-warning-soft',
                     )}
                   >
                     {check.passed ? (
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
                     ) : (
-                      <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-300" />
+                      <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger" />
                     )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className={check.passed ? 'text-slate-300' : 'text-slate-100'}>
+                        <span className={check.passed ? 'text-foreground/80' : 'text-foreground'}>
                           {check.label}
                         </span>
                         {!check.critical && <Badge variant="slate">非关键</Badge>}
                       </div>
                       {check.detail && (
-                        <p className="mt-0.5 break-words text-[10px] text-slate-500">
+                        <p className="mt-0.5 break-words text-[10px] text-muted-foreground">
                           {check.detail}
                         </p>
                       )}
@@ -364,14 +364,14 @@ export function ResultPanel({
           )}
 
           {result.notes.length > 0 && (
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3">
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
+            <div className="rounded-xl border border-border bg-surface-muted/60 px-4 py-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                 orchestration notes
               </div>
               <ul className="mt-2 space-y-1.5">
                 {result.notes.map((note) => (
-                  <li key={note} className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-400">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-cyan-300/70" />
+                  <li key={note} className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground">
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-info" />
                     {note}
                   </li>
                 ))}
@@ -390,40 +390,40 @@ export function ResultPanel({
       {tab === 'answers' && (
         <div className="space-y-2.5">
           {result.engineAnswers.length === 0 && (
-            <div className="rounded-xl border border-dashed border-white/[0.08] bg-white/[0.015] px-4 py-8 text-center text-xs text-slate-500">
+            <div className="rounded-xl border border-dashed border-border bg-surface-muted/60 px-4 py-8 text-center text-xs text-muted-foreground">
               本次运行没有模型返回记录。
             </div>
           )}
           {result.engineAnswers.map((answer, index) => (
             <div
               key={`${answer.engineId}-${answer.role || 'model'}-${index}`}
-              className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5"
+              className="rounded-xl border border-border bg-surface-muted/60 p-3.5"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-slate-200">{answer.engineName}</span>
+                <span className="text-xs font-medium text-foreground">{answer.engineName}</span>
                 <Badge variant={roleBadge(answer.role)}>{roleLabel(answer.role)}</Badge>
                 {answer.accepted && <Badge variant="emerald">已采纳</Badge>}
                 {answer.injected && <Badge variant="amber">injected</Badge>}
                 {!answer.ok && answer.status === 'cancelled' && <Badge variant="slate">已取消</Badge>}
                 {!answer.ok && answer.status !== 'cancelled' && <Badge variant="rose">失败</Badge>}
-                <span className="font-mono text-[10px] text-slate-500">{answer.model}</span>
-                <span className="ml-auto font-mono text-[10px] text-slate-500">
+                <span className="font-mono text-[10px] text-muted-foreground">{answer.model}</span>
+                <span className="ml-auto font-mono text-[10px] text-muted-foreground">
                   {answer.ok ? formatMs(answer.latencyMs) : answer.error || '—'}
                 </span>
               </div>
               {answer.ok ? (
-                <div className="mt-2.5 max-h-[320px] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-white/[0.05] bg-black/20 p-3 text-xs leading-6 text-slate-300">
+                <div className="mt-2.5 max-h-[320px] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border bg-code p-3 text-xs leading-6 text-code-foreground">
                   {answer.content}
                 </div>
               ) : (
-                <p className="mt-2 text-[11px] text-slate-500">
+                <p className="mt-2 text-[11px] text-muted-foreground">
                   {answer.status === 'cancelled'
                     ? '竞速中已被取消，未产生最终内容。'
                     : answer.error || '调用失败。'}
                 </p>
               )}
               {answer.usage && (
-                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] text-slate-600">
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] text-muted-foreground/80">
                   <span>prompt {formatNumber(answer.usage.promptTokens)}</span>
                   <span>completion {formatNumber(answer.usage.completionTokens)}</span>
                   <span>total {formatNumber(answer.usage.totalTokens)}</span>
@@ -440,16 +440,16 @@ export function ResultPanel({
       {tab === 'compliance' && <CompliancePanel compliance={result.compliance} />}
 
       {tab === 'raw' && (
-        <div className="rounded-xl border border-white/[0.06] bg-black/25 p-3">
+        <div className="rounded-xl border border-border bg-surface-muted/60 p-3">
           <div className="mb-2 flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               run payload
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => copyText(JSON.stringify(result, null, 2), 'JSON 已复制')}
-                className="inline-flex items-center gap-1 text-[11px] text-slate-500 transition hover:text-slate-200"
+                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition hover:text-foreground"
               >
                 <Copy className="h-3 w-3" />
                 复制
@@ -457,21 +457,21 @@ export function ResultPanel({
               <button
                 type="button"
                 onClick={downloadJson}
-                className="inline-flex items-center gap-1 text-[11px] text-slate-500 transition hover:text-slate-200"
+                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition hover:text-foreground"
               >
                 <Download className="h-3 w-3" />
                 下载
               </button>
             </div>
           </div>
-          <pre className="max-h-[480px] overflow-auto rounded-lg bg-black/30 p-3 text-[10px] leading-5 text-slate-400">
+          <pre className="max-h-[480px] overflow-auto rounded-lg bg-code p-3 text-[10px] leading-5 text-code-foreground">
             {JSON.stringify(result, null, 2)}
           </pre>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
           <span>本次结果对你有帮助吗？</span>
           <button
             type="button"
@@ -480,8 +480,8 @@ export function ResultPanel({
             className={cn(
               'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 transition',
               feedback === 'up'
-                ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'
-                : 'border-white/[0.06] bg-white/[0.03] text-slate-400 hover:text-slate-200',
+                ? 'border-success-border bg-success-soft text-success'
+                : 'border-border bg-surface-muted/60 text-muted-foreground hover:text-foreground',
             )}
           >
             <ThumbsUp className="h-3.5 w-3.5" />
@@ -494,15 +494,15 @@ export function ResultPanel({
             className={cn(
               'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 transition',
               feedback === 'down'
-                ? 'border-rose-400/30 bg-rose-400/10 text-rose-200'
-                : 'border-white/[0.06] bg-white/[0.03] text-slate-400 hover:text-slate-200',
+                ? 'border-danger-border bg-danger-soft text-danger'
+                : 'border-border bg-surface-muted/60 text-muted-foreground hover:text-foreground',
             )}
           >
             <ThumbsDown className="h-3.5 w-3.5" />
             需改进
           </button>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-600">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/80">
           {statusLabel(result.status)} · {result.mode}
         </span>
       </div>
