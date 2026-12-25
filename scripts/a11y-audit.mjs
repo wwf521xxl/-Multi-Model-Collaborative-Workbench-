@@ -84,7 +84,10 @@ try {
   };
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, `${JSON.stringify(summary, null, 2)}\n`);
-  console.log(`[a11y] wrote ${outFile}`);
+  const runtimeFile = path.resolve(process.cwd(), 'data', 'a11y-report.json');
+  fs.mkdirSync(path.dirname(runtimeFile), { recursive: true });
+  fs.writeFileSync(runtimeFile, `${JSON.stringify(summary, null, 2)}\n`);
+  console.log(`[a11y] wrote ${outFile} and ${runtimeFile}`);
 } finally {
   await browser.close();
 }

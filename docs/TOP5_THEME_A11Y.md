@@ -18,6 +18,7 @@
 - 增加「跳到主要内容」skip link；给 `/logs` 中的时间线滚动区域增加键盘焦点与 `role="region"`。
 - 导航当前页使用 `aria-current="page"`；结果页 tab 使用 `aria-pressed`；调度时间线使用 `role="log"` + `aria-live="polite"`。
 - 全局支持 `prefers-reduced-motion: reduce`，关闭动画/过渡。
+- Recharts 图表外层增加 `role="img"` 和可访问名称；图表下方保留等价的数值表格，避免读屏器只遇到无名称的 `application` SVG。
 
 ## 3. 自动审计
 
@@ -27,15 +28,31 @@
 - 原始结果：[`artifacts/a11y-report.json`](../artifacts/a11y-report.json)。
 - 审计脚本：`node scripts/a11y-audit.mjs`（`pnpm a11y`），脚本会先登录，再按主题设置 localStorage 后重新加载页面审计。
 
-## 4. 边界
+## 4. 人工键盘 / 无障碍语义走查（P0-3）
+
+本次实际用 Edge + 键盘操作走查，并读取 Chromium 无障碍语义；当前运行环境没有安装 NVDA/VoiceOver，音频读屏器复核仍是残余项。
+
+- 登录：`/access` 初始焦点在演示口令输入框，键盘输入后 Enter 提交；失败提示有 `role="alert"`。
+- 跳过链接：首页第一次 Tab 聚焦「跳到主要内容」，Enter 后焦点落到 `main-content`。
+- 主题按钮：Tab 可达，Enter 后按「浅色 → 深色 → 跟随系统」循环；`aria-label` 与 `html` class、localStorage 同步。
+- 运行：快捷动作「自动路由」可由键盘触发；结果出现后，5 个结果 tab 使用 `aria-pressed`，键盘可切换。
+- 时间线：`role="log"`、`aria-label="调度步骤时间线"`、`aria-live="polite"`；日志页滚动区域 `tabindex=0`、`role="region"` 可键盘访问。
+- 布局：720 与 360 CSS 宽度下首页无横向溢出；`prefers-reduced-motion` 下动画/过渡计算值接近 0。
+- 图表：4 个 Recharts SVG 原先是无名称的 `application` 角色；已加外层 `role="img"` + 可访问名称，保留数据表作为等价文本。
+
+完整结果：[`artifacts/manual-a11y-report.json`](../artifacts/manual-a11y-report.json)；脚本：`node scripts/a11y-walkthrough.mjs`（`pnpm a11y:manual`）。运行时报告同时同步到 `data/manual-a11y-report.json`，供应用内报告读取。
+
+## 5. 边界
 
 - axe 是自动化规则审计，不等于完整的人工键盘/读屏器可用性验收。
+- 已做人工键盘和 Chromium 无障碍语义走查；当前环境没有 NVDA/VoiceOver 音频读屏器，音频播报、语音节奏和真实操作系统辅助技术仍建议在验收机器上复核。
 - 数据页内容会随实验数据变化；截图与审计结果对应当前提交的 149 条全量实验数据。
-- 主题切换的 `system` 模式只验证了切换/持久化路径；操作系统层面仍建议在目标验收机器上复核一次。
+- 主题切换的 `system` 模式已验证切换/持久化，但操作系统层面的系统主题联动仍建议在目标验收机器上复核一次。
 
-## 5. 复现
+## 6. 复现
 
 ```bash
 pnpm a11y
+pnpm a11y:manual
 pnpm theme-shot
 ```

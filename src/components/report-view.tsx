@@ -28,6 +28,7 @@ import {
   formatTokens,
 } from '@/lib/format';
 import type { ExperimentAggregate, ExperimentDataset } from '@/lib/types';
+import type { ReportEvidence, ReportJudge } from '@/lib/report-types';
 
 function findRow(rows: ExperimentAggregate[], variant: string): ExperimentAggregate | undefined {
   return rows.find((row) => row.variant === variant);
@@ -86,7 +87,187 @@ function ReportTable({
   );
 }
 
-export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
+const SMOKE_LABELS: Record<string, string> = {
+  'single-qwen-copy': '单模型 Qwen（copy）',
+  'hedge-copy': '竞速并行（copy）',
+  'fuse-contract': '融合评审（contract）',
+};
+
+function ReportEvidenceSection({
+  evidence,
+  judge,
+  dataset,
+}: {
+  evidence: ReportEvidence | null;
+  judge: ReportJudge;
+  dataset: ExperimentDataset;
+}) {
+  const smokeRuns = evidence?.smoke?.runs || [];
+  const realFaultResults = evidence?.realFault?.results || [];
+  const manual = evidence?.manualA11y;
+  const judgeSamples = dataset.normal.overall
+    .map((row) => `${row.label} ${row.judgeSamples}`)
+    .join('、');
+
+  return (
+    <Card className="mt-6">
+      <CardHeader>
+        <div>
+          <Badge variant="cyan">evidence / top 3-5</Badge>
+          <CardTitle className="mt-3 text-lg">跨供应商、真实故障与无障碍证据</CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6 pt-3">
+        <section>
+          <h2 className="text-sm font-semibold text-foreground">Top 3 · 跨供应商冒烟</h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            真实调用验证 Qwen 适配器与跨供应商候选策略。
+            {smokeRuns.length > 0
+              ? ` 当前记录 ${smokeRuns.filter((run) => run.status === 'success').length}/${smokeRuns.length} 成功。`
+              : ' 尚未生成冒烟数据。'}
+          </p>
+          {smokeRuns.length > 0 && (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[620px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                    <th className="py-2 pr-3 font-normal">场景</th>
+                    <th className="py-2 pr-3 font-normal">结果</th>
+                    <th className="py-2 pr-3 font-normal">端到端</th>
+                    <th className="py-2 pr-3 font-normal">Tokens</th>
+                    <th className="py-2 pr-3 font-normal">检查项</th>
+                    <th className="py-2 font-normal">备注</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {smokeRuns.map((run) => (
+                    <tr key={run.label} className="border-b border-border text-foreground/80">
+                      <td className="py-2.5 pr-3">{SMOKE_LABELS[run.label] || run.label}</td>
+                      <td className="py-2.5 pr-3">{run.status}</td>
+                      <td className="py-2.5 pr-3">{formatMs(run.totalMs)}</td>
+                      <td className="py-2.5 pr-3">{formatTokens(run.totalTokens)}</td>
+                      <td className="py-2.5 pr-3">{run.evaluation?.score ?? '—'}</td>
+                      <td className="py-2.5">{run.notes?.join('；') || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section>
+          <h2 className="text-sm font-semibold text-foreground">Top 4 · 独立评委与真实故障 mock</h2>
+          <div
+            className={`mt-2 rounded-xl border px-3 py-2 text-xs leading-relaxed ${
+              judge?.degraded
+                ? 'border-warning-border bg-warning-soft text-warning'
+                : 'border-success-border bg-success-soft text-success'
+            }`}
+          >
+            {judge
+              ? `当前配置评委：${judge.configuredId || '—'}；实际生效：${judge.effectiveName}${
+                  judge.fallback ? '（回退）' : ''
+                }${judge.overlapsCandidates ? '（与文本融合候选重叠）' : ''}。`
+              : '当前没有可用的评委引擎。'}
+            <span className="ml-1 text-foreground/70">历史抽检样本：{judgeSamples}。</span>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            本地 mock 上游返回真实 HTTP 429/500/401 与超时，`injected=false`；记录如下。
+          </p>
+          {realFaultResults.length > 0 ? (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[620px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                    <th className="py-2 pr-3 font-normal">场景</th>
+                    <th className="py-2 pr-3 font-normal">结果</th>
+                    <th className="py-2 pr-3 font-normal">错误码</th>
+                    <th className="py-2 pr-3 font-normal">HTTP</th>
+                    <th className="py-2 pr-3 font-normal">injected</th>
+                    <th className="py-2 font-normal">延迟</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {realFaultResults.map((result) => (
+                    <tr key={result.scenario} className="border-b border-border text-foreground/80">
+                      <td className="py-2.5 pr-3">{result.scenario}</td>
+                      <td className="py-2.5 pr-3">{result.status}</td>
+                      <td className="py-2.5 pr-3 font-mono text-[10px]">{result.errorCode || '—'}</td>
+                      <td className="py-2.5 pr-3">{result.httpStatus ?? '—'}</td>
+                      <td className="py-2.5 pr-3">{result.injected ? 'true' : 'false'}</td>
+                      <td className="py-2.5">{formatMs(result.latencyMs)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="mt-2 text-xs text-muted-foreground">尚未生成真实故障 mock 数据。</p>
+          )}
+        </section>
+
+        <section>
+          <h2 className="text-sm font-semibold text-foreground">Top 5 · 主题切换与无障碍</h2>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Badge variant={evidence?.a11y?.totalViolations === 0 ? 'emerald' : 'amber'}>
+              axe {evidence?.a11y?.totalViolations ?? '—'} violations
+            </Badge>
+            <Badge variant="slate">
+              {evidence?.a11y?.pages?.length ?? 0} 次页面审计
+            </Badge>
+            {manual?.charts ? (
+              <Badge variant="cyan">
+                图表可访问名称 {manual.charts.labelled ?? 0}/{manual.charts.count ?? 0}
+              </Badge>
+            ) : null}
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            axe-core {evidence?.a11y?.axeVersion || '—'}，7 个路由 × 浅色/深色；当前 violations=
+            {evidence?.a11y?.totalViolations ?? '—'}、serious={evidence?.a11y?.seriousViolations ?? '—'}。
+          </p>
+          {manual ? (
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted-foreground">
+              <li>
+                登录：初始焦点在演示口令输入框，Enter 提交；跳过链接落到 `main-content`。
+              </li>
+              <li>
+                主题：浅色 → 深色 → 跟随系统三态循环，localStorage 与按钮可访问名称同步变化。
+              </li>
+              <li>
+                运行：快捷动作可由键盘触发，结果 tabs 使用 aria-pressed，时间线 role=log / aria-live=polite，日志滚动区可聚焦。
+              </li>
+              <li>
+                {manual.logsRegion?.exists ? '日志滚动区可键盘访问；' : '日志滚动区缺失；'}
+                {manual.reducedMotion?.prefersReducedMotion
+                  ? 'prefers-reduced-motion 下动画/过渡近似关闭；'
+                  : 'reduced-motion 未验证；'}
+                720/360 宽度下首页无横向溢出。
+              </li>
+              <li>
+                读屏语义：当前环境未安装 NVDA/VoiceOver 音频读屏器；已完成键盘与 Chromium 无障碍语义走查，真实读屏器仍需人工复核。
+              </li>
+            </ul>
+          ) : (
+            <p className="mt-2 text-xs text-muted-foreground">
+              尚未生成人工键盘/读屏语义走查记录。
+            </p>
+          )}
+        </section>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function ReportView({
+  dataset,
+  evidence = null,
+  judge = null,
+}: {
+  dataset: ExperimentDataset | null;
+  evidence?: ReportEvidence | null;
+  judge?: ReportJudge;
+}) {
   if (!dataset) {
     return (
       <div className="mx-auto max-w-5xl px-5 py-16">
@@ -223,6 +404,15 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           </Link>
         </div>
       </div>
+
+      {judge?.degraded && (
+        <div className="mt-6 rounded-2xl border border-warning-border bg-warning-soft px-4 py-3 text-xs leading-relaxed text-warning">
+          当前评委配置降级：配置 {judge.configuredId || '—'} → 实际 {judge.effectiveName}
+          {judge.fallback ? '（回退）' : ''}
+          {judge.overlapsCandidates ? '（与文本融合候选重叠）' : ''}。
+          历史抽检数据来自生成时的评委配置；当前运行不能按“独立评委”解读。
+        </div>
+      )}
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {claims.map((claim) => {
@@ -481,6 +671,8 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
         </CardContent>
       </Card>
 
+      <ReportEvidenceSection evidence={evidence} judge={judge} dataset={dataset} />
+
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <Card>
           <CardHeader>
@@ -512,8 +704,9 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
               不用主观“看起来不错”作为通过标准。检查项得分是规则通过比例。
             </p>
             <p>
-              <span className="text-foreground">评委抽检：</span>正常场景的所有独立样本由 Qwen 评委评分；
-              若 Qwen 是该次候选则跳过抽检，避免候选模型自评。评委分只作参考，不作为唯一证据。
+              <span className="text-foreground">评委抽检：</span>正常场景的所有独立样本由抽检时的独立评委评分；
+              当前配置的实际评委是 {judge?.effectiveName || '—'}。若抽检评委是该次候选则跳过抽检，避免候选模型自评。
+              评委分只作参考，不作为唯一证据。
             </p>
             <p>
               <span className="text-foreground">基础设施重试：</span>正常/尾延迟样本出现网络错误时，脚本会重跑该样本（不计入模型降级），
@@ -534,6 +727,10 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
               <div>pnpm install</div>
               <div># 配置 DEEPSEEK_API_KEY + QWEN_API_KEY, JUDGE_ENGINE=qwen</div>
               <div>pnpm eval</div>
+              <div>pnpm smoke:cross-vendor</div>
+              <div>pnpm smoke:real-fault</div>
+              <div>pnpm a11y</div>
+              <div>pnpm a11y:manual</div>
               <div>pnpm dev</div>
               <div># 打开 /, /compare, /logs, /report</div>
             </div>

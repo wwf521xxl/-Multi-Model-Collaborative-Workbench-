@@ -1,6 +1,10 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Metadata } from 'next';
 import { ReportView } from '@/components/report-view';
 import { loadExperiments } from '@/lib/experiments';
+import { getJudgeRuntimeStatus } from '@/lib/engines';
+import type { ReportEvidence, ReportJudge } from '@/lib/report-types';
 
 export const metadata: Metadata = {
   title: '对比报告',
@@ -9,6 +13,23 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
+function readJson<T>(relativePath: string): T | null {
+  try {
+    return JSON.parse(
+      fs.readFileSync(path.resolve(/*turbopackIgnore: true*/ process.cwd(), relativePath), 'utf8'),
+    ) as T;
+  } catch {
+    return null;
+  }
+}
+
 export default function ReportPage() {
-  return <ReportView dataset={loadExperiments()} />;
+  const evidence: ReportEvidence = {
+    smoke: readJson<ReportEvidence['smoke']>('data/cross-vendor-smoke.json'),
+    realFault: readJson<ReportEvidence['realFault']>('data/real-fault-smoke.json'),
+    a11y: readJson<ReportEvidence['a11y']>('data/a11y-report.json'),
+    manualA11y: readJson<ReportEvidence['manualA11y']>('data/manual-a11y-report.json'),
+  };
+  const judge: ReportJudge = getJudgeRuntimeStatus();
+  return <ReportView dataset={loadExperiments()} evidence={evidence} judge={judge} />;
 }

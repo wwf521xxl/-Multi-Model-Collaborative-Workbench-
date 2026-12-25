@@ -9,7 +9,7 @@ Caddy（自动证书、反代）
    │ HTTP 3000
 Next.js standalone 容器（node:sqlite）
    │
-DeepSeek / 可选 Qwen / 智谱 API
+DeepSeek / Qwen（默认独立评委）/ 可选智谱 API
 ```
 
 - **推荐**：香港/新加坡/东京轻量云服务器 2C2G 以上 + Docker Compose + Caddy + 域名。
@@ -22,7 +22,7 @@ DeepSeek / 可选 Qwen / 智谱 API
 ```bash
 # Node.js 24，pnpm 11.28+
 cp .env.example .env.local
-# 填入 DEEPSEEK_API_KEY
+# 填入 DEEPSEEK_API_KEY、QWEN_API_KEY（JUDGE_ENGINE=qwen 必需）
 pnpm install
 pnpm build
 pnpm start            # 监听 3000
@@ -46,7 +46,7 @@ cp .env.example .env
 # 编辑 .env：
 # DEEPSEEK_API_KEY=sk-...
 # DOMAIN=your-domain.com
-# 其他可选：QWEN_API_KEY / ZHIPU_API_KEY / MAX_INPUT_CHARS / ...
+# QWEN_API_KEY（JUDGE_ENGINE=qwen 必需）/ 可选 ZHIPU_API_KEY / MAX_INPUT_CHARS / ...
 ```
 
 把域名 A 记录指向服务器公网 IP；服务器安全组开放 80/443。
@@ -78,6 +78,15 @@ node --input-type=module -e "import {DatabaseSync} from 'node:sqlite'; const db=
 ```
 
 生产上可以只放 `experiments.json`，让日志从零开始积累；或每次发布时带上已 checkpoint 的 DB。
+
+### 3.3.1 上线验证
+
+```bash
+curl -fsS https://your-domain.com/api/health | jq '.judge, .budget, .engines'
+# 期望：judge.effectiveId=qwen、judge.fallback=false、judge.overlapsCandidates=false、judge.degraded=false
+```
+
+若 `judge.degraded=true`，先补齐/轮换 `QWEN_API_KEY` 再继续验收；不要在这种状态下生成或引用“独立评委”结论。
 
 ### 3.4 更新
 
@@ -164,3 +173,68 @@ DAILY_TOKEN_LIMIT=1000000
 - 免费层可能有延迟。
 
 因此它只作为“可用预览”，不作为长期生产链接。正式提交建议按第 2/3 节部署到 VPS 或 Zeabur，并把域名作为最终链接。
+
+## 9. 固定 HTTPS 域名（不买服务器）：域名 + Cloudflare Tunnel
+
+适合：演示期本机可以保持开机，想要一个固定的 `https://demo.example.com`，但不想买/运维 VPS。成本只有域名；不需要公网 IP 或端口映射。**域名固定 ≠ 服务永远在线**：电脑休眠、断网或应用退出时链接会打不开。
+
+### 9.1 准备域名并接入 Cloudflare
+
+1. 在 Cloudflare Registrar、Porkbun、NameSilo 等购买域名（`.top`/`.xyz` 等便宜后缀首年常见十几元，注意续费价）。只需买域名本身，HTTPS 由 Cloudflare 免费提供，不需要另买 SSL 证书或主机。
+   - Cloudflare Registrar：按成本价销售，买完自动接入 Cloudflare DNS，配 Tunnel 最省事；但结算一般需要 Visa/Mastercard 等国际信用卡（以结账页为准）。
+   - 只有支付宝/微信：在阿里云或腾讯云购买，完成实名认证后，把域名的 DNS/NS 改成 Cloudflare 给出的两个 nameserver。
+   - Porkbun / NameSilo / Spaceship：海外注册商，价格通常较低，支持卡/PayPal（以结算页为准），同样需要把 NS 改到 Cloudflare。
+2. 在 Cloudflare 控制台 Add a domain；把注册商处的 NS 改为 Cloudflare 给出的两个 nameserver，等状态变成 Active。直接在 Cloudflare 购买则自动接入。
+3. 中国大陆注册商购买域名可能需要实名认证；服务器/隧道在境外时不需要 ICP 备案。
+
+### 9.2 安装 cloudflared（Windows）
+
+```powershell
+winget install --id Cloudflare.cloudflared
+```
+
+也可以从 Cloudflare 的 GitHub Releases 下载 `cloudflared-windows-amd64.exe`，改名为 `cloudflared.exe` 并加入 PATH。
+
+### 9.3 创建隧道并绑定子域名
+
+```powershell
+cloudflared tunnel login
+cloudflared tunnel create nexus-demo
+cloudflared tunnel route dns nexus-demo demo.example.com
+```
+
+- 第一条命令会打开浏览器，让你选择要授权的域名。
+- 第二条输出 Tunnel ID 和凭据 JSON 的路径（默认在 `%USERPROFILE%\.cloudflared\`）。
+- 第三条把 `demo.example.com` 解析到隧道；请换成你自己的域名。
+
+### 9.4 配置本机入口
+
+新建 `%USERPROFILE%\.cloudflared\config.yml`：
+
+```yaml
+tunnel: <Tunnel ID>
+credentials-file: C:/Users/<Windows 用户名>/.cloudflared/<Tunnel ID>.json
+ingress:
+  - hostname: demo.example.com
+    service: http://localhost:3000
+  - service: http_status:404
+```
+
+### 9.5 启动
+
+先确保本地应用监听 3000 端口，然后：
+
+```powershell
+cloudflared tunnel run nexus-demo
+```
+
+打开 `https://demo.example.com`。如果启用了 `DEMO_ACCESS_CODE`，仍会先跳到 `/access` 输入演示口令。
+
+### 9.6 让链接保持在线
+
+- 应用和 `cloudflared` 进程都要保持运行；笔记本关闭“睡眠/休眠”。
+- 需要开机自启时：可在 Cloudflare Zero Trust 的 Tunnels 面板创建 token 管理的隧道，并用管理员终端执行 `cloudflared service install <token>` 安装为 Windows 服务；应用本身也要设成开机启动。
+- 不要把 `.cloudflared` 目录（`cert.pem`、凭据 JSON）提交进仓库或发给别人。
+- 国内访问 Cloudflare 免费节点可能不稳定；如果验收方主要在国内且对速度要求高，优先考虑香港 VPS + 域名（第 2/3 节）。
+
+> 相对隧道（第 8 节），这里的优势是**域名/HTTPS 固定**；相对 VPS，它的代价是**依赖你的电脑在线**。

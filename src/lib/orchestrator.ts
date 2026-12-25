@@ -1030,6 +1030,11 @@ async function runFuse(
       valid.forEach((candidate) => {
         if (candidate.answer) candidate.answer.accepted = true;
       });
+      if (judgeSelection.fallback) {
+        ctx.notes.push(
+          `配置的评委引擎 ${judgeSelection.configuredJudgeId || '—'} 不可用，已回退到 ${judge.name}`,
+        );
+      }
       if (judgeSelection.overlapsCandidates) {
         ctx.notes.push('融合评审模型与候选模型存在重叠，质量结论需结合客观指标判断');
       }

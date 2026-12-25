@@ -19,6 +19,7 @@
     "smoke:real-fault": "tsx scripts/real-fault-smoke.ts",
     "rejudge": "tsx scripts/rejudge.ts",
     "a11y": "node scripts/a11y-audit.mjs",
+    "a11y:manual": "node scripts/a11y-walkthrough.mjs",
     "report": "node scripts/report.mjs",
     "checkpoint": "node scripts/checkpoint.mjs",
     "tunnel": "node node_modules/tunnelmole/dist/bin/tunnelmole.js 3000",

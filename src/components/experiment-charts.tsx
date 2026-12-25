@@ -39,12 +39,16 @@ export function MetricBarChart({
 }) {
   const height = Math.max(190, data.length * 48 + 32);
   return (
-    <ResponsiveContainer width="100%" height={height}>
-      <BarChart
-        data={data}
-        layout="vertical"
-        margin={{ top: 6, right: 58, left: 4, bottom: 4 }}
-      >
+    <div
+      role="img"
+      aria-label={`${label}柱状图，${data.length} 个方案对比；详细数值见数据表。`}
+    >
+      <ResponsiveContainer width="100%" height={height}>
+        <BarChart
+          data={data}
+          layout="vertical"
+          margin={{ top: 6, right: 58, left: 4, bottom: 4 }}
+        >
         <CartesianGrid
           strokeDasharray="3 3"
           stroke="var(--chart-grid)"
@@ -91,7 +95,8 @@ export function MetricBarChart({
             fontSize={9}
           />
         </Bar>
-      </BarChart>
-    </ResponsiveContainer>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   );
 }

@@ -126,6 +126,8 @@ export function getFuseEngines(
 export interface JudgeSelection {
   engine: EngineConfig;
   overlapsCandidates: boolean;
+  fallback: boolean;
+  configuredJudgeId: string | null;
 }
 
 export function getJudgeEngine(
@@ -134,22 +136,66 @@ export function getJudgeEngine(
 ): JudgeSelection | null {
   if (engines.length === 0) return null;
   const candidateIds = new Set(candidates.map((engine) => engine.id));
-  const configuredJudgeId = process.env.JUDGE_ENGINE;
+  const configuredJudgeId = process.env.JUDGE_ENGINE || null;
   if (configuredJudgeId) {
     const configured = engines.find((engine) => engine.id === configuredJudgeId);
     if (configured) {
-      return { engine: configured, overlapsCandidates: candidateIds.has(configured.id) };
+      return {
+        engine: configured,
+        overlapsCandidates: candidateIds.has(configured.id),
+        fallback: false,
+        configuredJudgeId,
+      };
     }
   }
   const independent =
     engines.find((engine) => !candidateIds.has(engine.id) && engine.role === 'quality') ||
     engines.find((engine) => !candidateIds.has(engine.id));
-  if (independent) return { engine: independent, overlapsCandidates: false };
+  if (independent) {
+    return {
+      engine: independent,
+      overlapsCandidates: false,
+      fallback: Boolean(configuredJudgeId),
+      configuredJudgeId,
+    };
+  }
   const fallback =
     engines.find((engine) => engine.id === 'pro') ||
     engines.find((engine) => engine.role === 'quality') ||
     engines[0];
-  return { engine: fallback, overlapsCandidates: candidateIds.has(fallback.id) };
+  return {
+    engine: fallback,
+    overlapsCandidates: candidateIds.has(fallback.id),
+    fallback: Boolean(configuredJudgeId),
+    configuredJudgeId,
+  };
+}
+
+export interface JudgeRuntimeStatus {
+  configuredId: string | null;
+  effectiveId: string;
+  effectiveName: string;
+  fallback: boolean;
+  overlapsCandidates: boolean;
+  independent: boolean;
+  degraded: boolean;
+  textCandidates: string[];
+}
+
+export function getJudgeRuntimeStatus(engines = getActiveEngines()): JudgeRuntimeStatus | null {
+  const textCandidates = getFuseEngines(engines, true);
+  const selection = getJudgeEngine(textCandidates, engines);
+  if (!selection) return null;
+  return {
+    configuredId: selection.configuredJudgeId,
+    effectiveId: selection.engine.id,
+    effectiveName: selection.engine.name,
+    fallback: selection.fallback,
+    overlapsCandidates: selection.overlapsCandidates,
+    independent: !selection.overlapsCandidates,
+    degraded: selection.fallback || selection.overlapsCandidates,
+    textCandidates: textCandidates.map((engine) => engine.id),
+  };
 }
 
 export function getEngineDef(id: string) {

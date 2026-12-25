@@ -1,0 +1,600 @@
+{
+  "generatedAt": "2026-12-25T09:12:24.470Z",
+  "base": "http://localhost:3000",
+  "browser": "Microsoft Edge via playwright-core (Chromium)",
+  "screenReader": "NVDA/VoiceOver not installed in this environment; manual keyboard walkthrough plus Chromium accessibility semantics",
+  "login": {
+    "initialFocus": {
+      "tag": "input",
+      "id": "demo-access-code",
+      "name": "",
+      "outlined": "none",
+      "boxShadow": true,
+      "visible": true
+    },
+    "submittedWithEnter": true,
+    "landedPath": "/"
+  },
+  "skipLink": {
+    "focused": {
+      "tag": "a",
+      "name": "跳到主要内容",
+      "href": "#main-content",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    "result": {
+      "activeId": "main-content",
+      "mainFocused": true
+    }
+  },
+  "homeFocusOrder": [
+    {
+      "tag": "a",
+      "name": "跳到主要内容",
+      "href": "#main-content",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "NEXUS 协同调度台 MULTI-MODEL CONTROL ROOM",
+      "href": "/",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "工作台",
+      "href": "/",
+      "current": "page",
+      "outlined": "solid",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "对比实验",
+      "href": "/compare",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "用例库",
+      "href": "/cases",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "调度日志",
+      "href": "/logs",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "对比报告",
+      "href": "/report",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "管理",
+      "href": "/admin",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "切换主题，当前浅色，点击切换到深色",
+      "outlined": "none",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "进入工作台",
+      "outlined": "none",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "查看对比报告",
+      "href": "/report",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "电商文案 业务 内容生成",
+      "pressed": "true",
+      "outlined": "solid",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "合同审阅 业务 合同/法务",
+      "pressed": "false",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "客服工单 业务 客户服务",
+      "pressed": "false",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "合规演示 演示 合规演练",
+      "pressed": "false",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "自定义 自定义 通用",
+      "pressed": "false",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "自动路由 ROUTE 按任务类型选主引擎，失败按链降级",
+      "pressed": "true",
+      "outlined": "solid",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "竞速并行 HEDGE 两个模型同时作答，首个通过校验的结果胜出",
+      "pressed": "false",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "融合评审 FUSE 多个模型同时作答，结构化合并或评审融合",
+      "pressed": "false",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "单模型基线 BASELINE 只调用一个模型，用于对照实验",
+      "pressed": "false",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "select",
+      "name": "故障注入类型",
+      "outlined": "none",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "恢复默认",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "textarea",
+      "id": "task-input",
+      "name": "商品：岚声 Luma 2 开放式蓝牙耳机 核心参数：单耳 5.8g；18×11mm 发声单元；蓝牙 5.4；最长 30 小时续航；IPX5 防水；支持双设备连接 目标人群：通勤、跑步、办公人群 核心卖点：轻盈佩戴、开放式舒适、长续航 渠道：",
+      "outlined": "none",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "运行调度",
+      "outlined": "none",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "重置工作台",
+      "outlined": "none",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "自动路由 电商文案 · FLASH 首跳",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "故障切换 超时注入 → 自动降级",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "融合评审 多模型候选 + 评审",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "敏感词演示 输入改写 → 输出复检",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "单模型基线 合同审阅 · 不降级",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "业务用例",
+      "href": "/cases",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "调度日志",
+      "href": "/logs",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "对比报告",
+      "href": "/report",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "body",
+      "name": "跳到主要内容 NEXUS 协同调度台 MULTI-MODEL CONTROL ROOM 工作台 对比实验 用例库 调度日志 对比报告 管理 LIVE 0324 ASSIGNMENT 0324 MULTI-MODEL ORCHESTRATIO",
+      "outlined": "none",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "跳到主要内容",
+      "href": "#main-content",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "NEXUS 协同调度台 MULTI-MODEL CONTROL ROOM",
+      "href": "/",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "工作台",
+      "href": "/",
+      "current": "page",
+      "outlined": "solid",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "对比实验",
+      "href": "/compare",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "用例库",
+      "href": "/cases",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "调度日志",
+      "href": "/logs",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "对比报告",
+      "href": "/report",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "管理",
+      "href": "/admin",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "切换主题，当前浅色，点击切换到深色",
+      "outlined": "none",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "button",
+      "name": "进入工作台",
+      "outlined": "none",
+      "boxShadow": true,
+      "visible": true
+    },
+    {
+      "tag": "a",
+      "name": "查看对比报告",
+      "href": "/report",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    }
+  ],
+  "themeToggle": [
+    {
+      "step": 0,
+      "before": {
+        "focus": {
+          "tag": "button",
+          "name": "切换主题，当前浅色，点击切换到深色",
+          "outlined": "none",
+          "boxShadow": true,
+          "visible": true
+        },
+        "lab": "light",
+        "stored": null
+      },
+      "after": {
+        "lab": "dark",
+        "stored": "dark",
+        "focus": {
+          "tag": "button",
+          "name": "切换主题，当前深色，点击切换到跟随系统",
+          "outlined": "none",
+          "boxShadow": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "step": 1,
+      "before": {
+        "focus": {
+          "tag": "button",
+          "name": "切换主题，当前深色，点击切换到跟随系统",
+          "outlined": "none",
+          "boxShadow": true,
+          "visible": true
+        },
+        "lab": "dark",
+        "stored": "dark"
+      },
+      "after": {
+        "lab": "light",
+        "stored": "system",
+        "focus": {
+          "tag": "button",
+          "name": "切换主题，当前跟随系统，点击切换到浅色",
+          "outlined": "none",
+          "boxShadow": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "step": 2,
+      "before": {
+        "focus": {
+          "tag": "button",
+          "name": "切换主题，当前跟随系统，点击切换到浅色",
+          "outlined": "none",
+          "boxShadow": true,
+          "visible": true
+        },
+        "lab": "light",
+        "stored": "system"
+      },
+      "after": {
+        "lab": "light",
+        "stored": "light",
+        "focus": {
+          "tag": "button",
+          "name": "切换主题，当前浅色，点击切换到深色",
+          "outlined": "none",
+          "boxShadow": true,
+          "visible": true
+        }
+      }
+    },
+    {
+      "step": 3,
+      "before": {
+        "focus": {
+          "tag": "button",
+          "name": "切换主题，当前浅色，点击切换到深色",
+          "outlined": "none",
+          "boxShadow": true,
+          "visible": true
+        },
+        "lab": "light",
+        "stored": "light"
+      },
+      "after": {
+        "lab": "dark",
+        "stored": "dark",
+        "focus": {
+          "tag": "button",
+          "name": "切换主题，当前深色，点击切换到跟随系统",
+          "outlined": "none",
+          "boxShadow": true,
+          "visible": true
+        }
+      }
+    }
+  ],
+  "quickRun": {
+    "found": true,
+    "focus": {
+      "tag": "button",
+      "name": "自动路由 电商文案 · FLASH 首跳",
+      "outlined": "solid",
+      "boxShadow": false,
+      "visible": true
+    },
+    "tabs": [],
+    "resultButtons": [
+      {
+        "text": "最终结果",
+        "pressed": "true"
+      },
+      {
+        "text": "调度时间线 6",
+        "pressed": "false"
+      },
+      {
+        "text": "各模型原答 1",
+        "pressed": "false"
+      },
+      {
+        "text": "合规报告 0",
+        "pressed": "false"
+      },
+      {
+        "text": "原始 JSON",
+        "pressed": "false"
+      }
+    ],
+    "traceLogCount": 1,
+    "traceLogAriaLabel": "调度步骤时间线",
+    "traceLogAriaLive": "polite",
+    "traceTextLength": 348,
+    "traceTabAfterKeyboard": {
+      "pressed": "true",
+      "logVisible": true
+    }
+  },
+  "charts": {
+    "count": 4,
+    "labelled": 4,
+    "wrappers": 4,
+    "sampleLabels": [
+      "完成率柱状图，5 个方案对比；详细数值见数据表。",
+      "p95 延迟柱状图，5 个方案对比；详细数值见数据表。",
+      "故障下完成率柱状图，5 个方案对比；详细数值见数据表。"
+    ],
+    "samples": [
+      {
+        "role": "application",
+        "ariaLabel": null,
+        "wrapperRole": "img",
+        "wrapperLabel": "完成率柱状图，5 个方案对比；详细数值见数据表。"
+      },
+      {
+        "role": "application",
+        "ariaLabel": null,
+        "wrapperRole": "img",
+        "wrapperLabel": "p95 延迟柱状图，5 个方案对比；详细数值见数据表。"
+      },
+      {
+        "role": "application",
+        "ariaLabel": null,
+        "wrapperRole": "img",
+        "wrapperLabel": "故障下完成率柱状图，5 个方案对比；详细数值见数据表。"
+      }
+    ],
+    "hasDataTable": 5
+  },
+  "logsRegion": {
+    "exists": true,
+    "tabIndex": "0",
+    "label": "调度时间线滚动区域",
+    "overflowY": "auto"
+  },
+  "zoom": [
+    {
+      "width": 720,
+      "page": "home",
+      "clientWidth": 720,
+      "scrollWidth": 720
+    },
+    {
+      "width": 360,
+      "page": "home",
+      "clientWidth": 360,
+      "scrollWidth": 360
+    }
+  ],
+  "reducedMotion": {
+    "prefersReducedMotion": true,
+    "animationDuration": "1e-05s",
+    "buttonTransitionDuration": "1e-05s"
+  },
+  "semantic": {
+    "skipLink": 1,
+    "main": 1,
+    "nav": 1,
+    "themeButtons": 1,
+    "themeName": "切换主题，当前浅色，点击切换到深色",
+    "liveRegions": [
+      {
+        "role": null,
+        "label": "Notifications alt+T",
+        "live": "polite"
+      },
+      {
+        "role": "alert",
+        "label": null,
+        "live": "assertive"
+      }
+    ]
+  }
+}

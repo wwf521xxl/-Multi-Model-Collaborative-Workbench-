@@ -171,7 +171,12 @@ describe('orchestrator', () => {
         engines,
         callModel: fake,
         useCircuit: false,
-        judgeSelection: { engine: pro, overlapsCandidates: true },
+        judgeSelection: {
+          engine: pro,
+          overlapsCandidates: true,
+          fallback: true,
+          configuredJudgeId: 'qwen',
+        },
       },
     );
 

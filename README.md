@@ -59,7 +59,8 @@
 - **图表配色**：`src/lib/format.ts` 的 `VARIANT_COLORS` 指向 `var(--chart-*)`；`experiment-charts.tsx` 的坐标轴、网格、Tooltip 全部读取主题变量，不写死深色值。
 - **状态对比度**：成功/警告/危险/信息/合规改写等状态使用「深色文字 + 浅色底 + 同色系边框」组合；模型在线/未配置、熔断/降级、合规命中/拦截在浅色底上仍可辨。
 - **截图**：`artifacts/screenshots/` 已按浅色主题重截，包括 `/`、`/compare`、`/cases`、`/logs`、`/report`、`/admin` 与故障/合规验收现场；另附深色主题 `home-dark.png`。
-- **无障碍审计**：`pnpm a11y` 使用 axe-core 4.14.1 对 7 个路由 × 浅色/深色两套主题做 WCAG 2 A/AA 自动审计，当前 14/14 次 0 violations；另有 skip link、焦点样式、`aria-current`/`aria-live`/`aria-pressed`、可键盘访问的日志滚动区域与 `prefers-reduced-motion` 支持。详见 [`docs/TOP5_THEME_A11Y.md`](docs/TOP5_THEME_A11Y.md)。
+- **无障碍审计**：`pnpm a11y` 使用 axe-core 4.14.1 对 7 个路由 × 浅色/深色两套主题做 WCAG 2 A/AA 自动审计，当前 14/14 次 0 violations；另有 skip link、焦点样式、`aria-current`/`aria-live`/`aria-pressed`、可键盘访问的日志滚动区域、Recharts 图表可访问名称与 `prefers-reduced-motion` 支持。
+- **人工键盘/读屏语义走查**：`pnpm a11y:manual` 用键盘完成登录、主题三态、快捷运行、结果 tabs、日志滚动区、窄屏与 reduced-motion 走查，并核验 Chromium 无障碍语义；当前环境没有 NVDA/VoiceOver 音频读屏器，音频复核仍是残余项。详见 [`docs/TOP5_THEME_A11Y.md`](docs/TOP5_THEME_A11Y.md)。
 
 ---
 
@@ -130,6 +131,7 @@ pnpm public-check  # 登录后通过 BASE_URL 做一次公网实测并截图
 pnpm smoke:cross-vendor  # Qwen 单模型 / Flash+Qwen 竞速 / Pro+Flash+Qwen 融合冒烟
 pnpm smoke:real-fault    # 本地 mock 上游验证真实 HTTP 429/500/401/超时（injected=false）
 pnpm a11y                # axe-core：7 路由 × 浅色/深色 WCAG 2 A/AA 审计
+pnpm a11y:manual         # 人工键盘走查 + Chromium 无障碍语义，写 manual-a11y-report.json
 pnpm theme-shot          # 点击切换深色主题并保存 home-dark.png
 pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖本机进程）
 ```
@@ -143,8 +145,8 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `DEEPSEEK_API_KEY` | — | 必填（默认演示环境） |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | OpenAI 兼容地址 |
 | `DEEPSEEK_FLASH_MODEL` / `DEEPSEEK_PRO_MODEL` | `deepseek-flash` / `deepseek-v4-pro` | 模型名可覆盖 |
-| `QWEN_API_KEY` / `ZHIPU_API_KEY` | — | 第二供应商；当前演示已启用 Qwen Plus，ZHIPU 可选 |
-| `JUDGE_ENGINE` | `qwen` | 独立评委；当前 Qwen 同时是部分模式的候选，Open 文本融合时会从候选中剔除 |
+| `QWEN_API_KEY` / `ZHIPU_API_KEY` | Qwen | Qwen 是当前演示的第二供应商与独立评委，默认必须配置；ZHIPU/GLM 仍为可选 |
+| `JUDGE_ENGINE` | `qwen` | 独立评委；当前 Qwen 同时是部分模式的候选，Open 文本融合时会从候选中剔除；Qwen 缺失时 `/api/health` 暴露实际评委与 fallback/overlap 警告 |
 | `REASONING_EFFORT` | `low` | 演示环境降低推理 token 与延迟 |
 | `MAX_INPUT_CHARS` | `12000` | 单次输入上限 |
 | `DATABASE_PATH` | `./data/workbench.sqlite` | SQLite 路径 |
@@ -226,6 +228,7 @@ data/
 docs/                     架构、部署、报告、演示动线
 artifacts/screenshots/     验收截图（含 home-dark.png）
 artifacts/a11y-report.json  axe-core 无障碍审计结果
+artifacts/manual-a11y-report.json  人工键盘/无障碍语义走查结果
 Dockerfile / docker-compose.yml / Caddyfile
 ```
 
@@ -265,7 +268,7 @@ docker compose up -d --build
 1. 本轮实验已启用 Qwen Plus，并扩展到 5/3/3/2、加入单 Flash 基线、独立 Qwen 评委与真实故障 mock；样本量仍有限，独立评委也只有 Qwen 一个模型、没有人工盲评。正常场景所有变体完成率均为 100%，本轮竞速并行 mean/p95 低于单 Flash；故障注入下单 Pro 与单 Flash 均为 0%，多引擎均保持 100%。独立 Qwen 抽检融合 97.6（5 份）略高于单 Pro 96.9（15 份），但样本有限且融合成本更高，因此不设为默认。
 2. 故障注入为请求级合成故障；Top 4 另加 provider 级真实 HTTP 429/500/401/超时 mock，但尚未覆盖完整生产多引擎端到端上游故障。
 3. 样本量已扩展到 5/3/3/2，但仍偏小；p95 接近最大值，结论以工程可用性为主，不宣称统计显著性。
-4. 无障碍为 axe-core 自动化审计（当前 0 violations），不等同于完整人工键盘/读屏器验收；深色主题的系统模式仍建议在验收机器上复核。
+4. 无障碍已完成 axe 自动审计、人工键盘与 Chromium 无障碍语义走查；当前环境没有 NVDA/VoiceOver 音频读屏器，音频播报和真实系统辅助技术仍建议在验收机器上复核。
 5. 评委为独立 Qwen；包含 Qwen 候选的样本（hedge、结构化 fuse、个别 route fallback）跳过抽检；只有单一评委模型，质量结论仍需结合规则指标与更多样本判断。
 6. 当前未配置计价，Token 是成本代理；生产需接入预算与计费。
 7. 合规词表为演示级，生产建议接入云内容安全 API 并加人工复核。

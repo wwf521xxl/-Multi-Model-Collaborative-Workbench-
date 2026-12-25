@@ -1,6 +1,6 @@
 import { getCircuitSnapshot } from '@/lib/circuit';
 import { getBudgetStatus } from '@/lib/budget';
-import { getEngineStatuses } from '@/lib/engines';
+import { getEngineStatuses, getJudgeRuntimeStatus } from '@/lib/engines';
 import { jsonResponse } from '@/lib/http';
 
 export const runtime = 'nodejs';
@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(): Promise<Response> {
   const engines = getEngineStatuses();
+  const judge = getJudgeRuntimeStatus();
   return jsonResponse({
     status: 'ok',
     time: new Date().toISOString(),
@@ -19,6 +20,7 @@ export async function GET(): Promise<Response> {
       configured: engine.configured,
       role: engine.role,
     })),
+    judge,
     circuits: getCircuitSnapshot(),
     budget: getBudgetStatus(),
   });

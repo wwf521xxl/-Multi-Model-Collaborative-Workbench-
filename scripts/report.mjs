@@ -13,6 +13,11 @@ const baseUrl = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/
 const judgeId = process.env.JUDGE_ENGINE || 'pro';
 const judgeLabel =
   { qwen: 'Qwen', pro: 'Pro', flash: 'Flash', glm: 'GLM' }[judgeId] || judgeId;
+if (judgeId === 'qwen' && !process.env.QWEN_API_KEY?.trim()) {
+  throw new Error(
+    'JUDGE_ENGINE=qwen requires QWEN_API_KEY. Refusing to generate a report that could silently use a fallback judge.',
+  );
+}
 const dataset = JSON.parse(fs.readFileSync(datasetPath, 'utf8'));
 const smoke = fs.existsSync(smokePath) ? JSON.parse(fs.readFileSync(smokePath, 'utf8')) : null;
 const realFault = fs.existsSync(realFaultPath) ? JSON.parse(fs.readFileSync(realFaultPath, 'utf8')) : null;
@@ -237,6 +242,7 @@ ${smokeTable}
 ## 6.6 独立评委与真实故障 mock（Top 4）
 
 - **独立评委**：\`JUDGE_ENGINE=${judgeId}\`。被抽检样本先检查 \`engineAnswers\`；如果评委模型是本次候选，则不记录抽检分。当前 hedge 各样本与结构化 fuse 因包含 Qwen 而不抽检；开放文本 fuse 以 Qwen 为独立评委。记录下来的抽检分不由候选模型自评。
+- **防配置回退**：\`/api/health\` 返回配置评委、实际生效评委以及 fallback/overlap 警告；\`pnpm report\` 在 \`JUDGE_ENGINE=qwen\` 但缺少 \`QWEN_API_KEY\` 时直接失败，避免生成误导性独立评委结论。
 - **单 Flash 基线**：故障与尾延迟场景新增 \`single_flash\`，与 \`single_pro\` 并列展示，避免只以 Pro 作为单模型基线。
 - **样本扩展**：正常 ${dataset.sampleSizes.normal} 次/变体/用例、故障 ${dataset.sampleSizes.fault} 次、尾延迟 ${dataset.sampleSizes.tail} 次、合规 ${dataset.sampleSizes.compliance} 次；原始记录 ${dataset.raw.length} 条。独立评委覆盖：${judgeCoverage}。
 
@@ -251,8 +257,10 @@ ${realFaultTable}
 - 默认浅色；导航栏主题按钮在「浅色 → 深色 → 跟随系统」间循环，使用 next-themes，localStorage key 为 nexus-theme。Toast 与 meta[name="theme-color"] 随主题动态更新。
 - 深色主题截图：[home-dark.png](../artifacts/screenshots/home-dark.png)。
 - axe-core ${a11y?.axeVersion || '—'} 对 7 个路由 × 浅色/深色两套主题做 WCAG 2 A/AA 自动审计，共 ${a11y?.pages?.length ?? 0} 次页面审计，当前 total violations=${a11y?.totalViolations ?? '—'}、serious=${a11y?.seriousViolations ?? '—'}。
-- 无障碍补强包括：跳转主内容链接、focus-visible 焦点样式、aria-current/aria-live/aria-pressed、可键盘访问的时间线滚动区域、prefers-reduced-motion 支持。
+- 无障碍补强包括：跳转主内容链接、focus-visible 焦点样式、aria-current/aria-live/aria-pressed、可键盘访问的时间线滚动区域、prefers-reduced-motion 支持；Recharts 图表增加 role=img 与可访问名称，数据表保持等价信息。
+- 人工键盘走查见 [manual-a11y-report.json](../artifacts/manual-a11y-report.json)：演示口令登录、skip link、三态主题、结果 tabs、时间线 live region、日志滚动区、720/360 宽度与 reduced-motion 均通过。
 - 原始结果见 [a11y-report.json](../artifacts/a11y-report.json)，详细记录见 [TOP5_THEME_A11Y.md](TOP5_THEME_A11Y.md)。
+- 边界：当前环境没有 NVDA/VoiceOver 音频读屏器，因此读屏语义用 Chromium 无障碍树/ARIA 属性核验；真实音频读屏器仍建议在验收机器上完成最终人工复核。
 
 ## 7. 证据日志
 
@@ -276,7 +284,7 @@ ${screenshots.map(([label, file]) => `### ${label}\n\n![${label}](../${file})\n`
 - 评委使用独立 Qwen；包含 Qwen 候选的样本跳过抽检；只有单一评委模型，没有人工盲评。评委抽检分不作为唯一证据。
 - 未配置计价，Token 是成本代理指标。
 - 本地合规词表为演示级；生产建议接入云内容安全 API 与人工复核。
-- 无障碍审计为 axe-core 自动化 WCAG 2 A/AA 检查（当前 0 violations）；未做完整人工读屏器/键盘走查，深色系统模式仍建议在验收机器复核。
+- 无障碍审计为 axe-core 自动化 WCAG 2 A/AA 检查（当前 0 violations）；已完成人工键盘与 Chromium 无障碍语义走查，但当前环境没有 NVDA/VoiceOver 音频读屏器，深色系统模式和音频读屏器仍建议在验收机器复核。
 
 ## 10. 复现
 

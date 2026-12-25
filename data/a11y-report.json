@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-25T09:22:26.046Z",
+  "base": "http://localhost:3000",
+  "axeVersion": "4.14.1",
+  "totalViolations": 0,
+  "seriousViolations": 0,
+  "pages": [
+    {
+      "page": "home",
+      "route": "/",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "page": "cases",
+      "route": "/cases",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "page": "compare",
+      "route": "/compare",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "page": "report",
+      "route": "/report",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "page": "logs",
+      "route": "/logs",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "page": "admin",
+      "route": "/admin",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "page": "access",
+      "route": "/access",
+      "theme": "light",
+      "violations": []
+    },
+    {
+      "page": "home",
+      "route": "/",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "page": "cases",
+      "route": "/cases",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "page": "compare",
+      "route": "/compare",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "page": "report",
+      "route": "/report",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "page": "logs",
+      "route": "/logs",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "page": "admin",
+      "route": "/admin",
+      "theme": "dark",
+      "violations": []
+    },
+    {
+      "page": "access",
+      "route": "/access",
+      "theme": "dark",
+      "violations": []
+    }
+  ]
+}
