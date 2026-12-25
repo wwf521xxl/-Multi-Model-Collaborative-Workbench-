@@ -55,14 +55,16 @@ function findRow(rows: ExperimentAggregate[], variant: string): ExperimentAggreg
 function headline(scenario: ScenarioKey, rows: ExperimentAggregate[]): string {
   const single = findRow(rows, 'single_pro');
   if (scenario === 'fault') {
+    const flash = findRow(rows, 'single_flash');
     const route = findRow(rows, 'route');
     const hedge = findRow(rows, 'hedge');
     const fuse = findRow(rows, 'fuse');
-    return `单模型 Pro 完成率 ${formatPercent(single?.completionRate)}；自动路由 ${formatPercent(route?.completionRate)}，竞速并行 ${formatPercent(hedge?.completionRate)}，融合评审 ${formatPercent(fuse?.completionRate)}。`;
+    return `单模型 Pro 完成率 ${formatPercent(single?.completionRate)}、单 Flash ${formatPercent(flash?.completionRate)}；自动路由 ${formatPercent(route?.completionRate)}，竞速并行 ${formatPercent(hedge?.completionRate)}，融合评审 ${formatPercent(fuse?.completionRate)}。`;
   }
   if (scenario === 'tail') {
+    const flash = findRow(rows, 'single_flash');
     const hedge = findRow(rows, 'hedge');
-    return `单模型 Pro p95 ${formatMs(single?.p95LatencyMs)}；竞速并行 p95 ${formatMs(hedge?.p95LatencyMs)}。`;
+    return `单模型 Pro p95 ${formatMs(single?.p95LatencyMs)}；单 Flash p95 ${formatMs(flash?.p95LatencyMs)}；竞速并行 p95 ${formatMs(hedge?.p95LatencyMs)}。`;
   }
   const route = findRow(rows, 'route');
   const fuse = findRow(rows, 'fuse');
@@ -108,7 +110,7 @@ export function CompareDashboard({ dataset }: { dataset: ExperimentDataset | nul
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="max-w-3xl">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-            <GitCompareArrows className="h-3.5 w-3.5 text-violet/80" />
+            <GitCompareArrows className="h-3.5 w-3.5 text-violet" />
             comparison lab / single vs multi
           </div>
           <h1 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
@@ -189,7 +191,7 @@ export function CompareDashboard({ dataset }: { dataset: ExperimentDataset | nul
               <Badge variant="outline">{sampleSize} runs / variant / case</Badge>
             </div>
             <div className="mt-4 rounded-xl border border-info-border bg-info-soft px-3.5 py-3 text-xs leading-relaxed text-foreground/80">
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-info/70">finding </span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-info">finding </span>
               <span className="ml-2">{headline(scenario, sortedRows)}</span>
             </div>
             <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">{meta.evaluationNote}</p>
@@ -291,7 +293,7 @@ export function CompareDashboard({ dataset }: { dataset: ExperimentDataset | nul
                 </div>
                 <div className="mt-1 text-sm font-medium text-foreground">跨用例汇总</div>
               </div>
-              <ShieldAlert className="h-4 w-4 text-muted-foreground/80" />
+              <ShieldAlert className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[680px] border-collapse text-left text-xs">
@@ -383,10 +385,10 @@ export function CompareDashboard({ dataset }: { dataset: ExperimentDataset | nul
             <h2 className="mt-2 text-base font-semibold tracking-tight text-foreground">如何解读这组对比</h2>
             <div className="mt-4 space-y-3 text-xs leading-relaxed text-muted-foreground">
               <p>
-                <span className="text-foreground">正常场景</span>：先看完成率是否不低于最强单模型，再看评委抽检分是否带来可验证的质量增益。单 Flash 在正常场景本身已很快；本次数据中融合评审并未稳定提升质量，且 token 与延迟更高；默认模式仍是自动路由。
+                <span className="text-foreground">正常场景</span>：先看完成率是否不低于最强单模型，再看独立评委抽检分与规则得分是否带来可验证的质量增益。单 Flash 在正常场景本身已很快；融合评审需要更高 token 与延迟，因此默认模式仍是自动路由。
               </p>
               <p>
-                <span className="text-foreground">故障注入</span>：单模型 Pro 在主引擎超时时没有降级路径，完成率会掉到 0；自动路由与融合仍保持可用；竞速在个别上游网络抖动下可能失败，说明并行不能消除所有网络故障。
+                <span className="text-foreground">故障注入</span>：单模型 Pro 与单 Flash 基线在超时时没有降级路径，完成率会掉到 0；自动路由与融合仍保持可用；竞速在个别上游网络抖动下可能失败，说明并行不能消除所有网络故障。
               </p>
               <p>
                 <span className="text-foreground">尾延迟</span>：竞速并行在 Pro 变慢时可由 Flash 先通过校验；代价是更多 token 消耗与更复杂的判别逻辑。
@@ -408,7 +410,7 @@ export function CompareDashboard({ dataset }: { dataset: ExperimentDataset | nul
                     />
                     {row.label}
                   </span>
-                  <span className="font-mono text-[10px] text-muted-foreground/80">{row.variant}</span>
+                  <span className="font-mono text-[10px] text-muted-foreground">{row.variant}</span>
                 </div>
               ))}
             </div>
@@ -416,13 +418,13 @@ export function CompareDashboard({ dataset }: { dataset: ExperimentDataset | nul
 
           <div className="rounded-2xl border border-warning-border bg-warning-soft p-5">
             <div className="flex items-center gap-2">
-              <ShieldAlert className="h-4 w-4 text-warning/80" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-warning/80">
+              <ShieldAlert className="h-4 w-4 text-warning" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-warning">
                 limitation
               </span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              样本量较小，结论以工程可用性为主；评委模型与部分候选存在重叠，抽检分只作参考。
+              样本量为 5/3/3/2，仍以工程可用性为主；评委为独立 Qwen，若 Qwen 是该次候选则跳过抽检，抽检分只作参考。
               完整原始数据、失败样本与复现步骤见对比报告。
             </p>
             <Link

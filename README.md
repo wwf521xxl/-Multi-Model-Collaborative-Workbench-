@@ -9,8 +9,10 @@
 ![pnpm](https://img.shields.io/badge/pnpm-11.28-F69220?logo=pnpm&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-**在线预览**：当前临时隧道 <https://tadm9z-ip-111-79-187-31.tunnelmole.net>（已启用演示口令，口令由项目维护者提供；免费预览链接，随本机隧道进程存活；长期验收请使用 [部署说明](#部署) 部署到 VPS / 容器平台）。  
+**在线预览**：当前临时隧道 <https://vq9vmc-ip-111-79-187-31.tunnelmole.net>（已启用演示口令，口令由项目维护者提供；免费预览链接，随本机隧道进程存活；长期验收请使用 [部署说明](#部署) 部署到 VPS / 容器平台）。  
 **对比报告**：[`docs/REPORT.md`](docs/REPORT.md) · 应用内 `/report`  
+**Top 4 证据**：[`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)  
+**Top 5 主题与无障碍**：[`docs/TOP5_THEME_A11Y.md`](docs/TOP5_THEME_A11Y.md)  
 **演示动线**：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)  
 **架构说明**：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **部署说明**：[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
 
@@ -27,7 +29,7 @@
 - **1 条 trace**：输入 → 路由/竞速/融合 → 模型调用 → 输出复检 → 结果判定，每一步都有时间、耗时、token 与原因。
 - **可复现实验**：3 组业务用例 × 5 个变体 × 正常/故障/尾延迟/合规场景，原始记录与聚合结果都在 `data/experiments.json`。
 
-原始 83 次对比实验在仅配置 DeepSeek 两个模型时采集；当前演示环境已额外启用 Qwen Plus，竞速/融合会优先覆盖不同供应商，跨供应商冒烟结果见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。GLM 适配器仍保留在 `src/lib/engine-defs.ts`，加 `ZHIPU_API_KEY` 即可扩展。
+本轮对比实验已启用 DeepSeek 双模型 + Qwen Plus，并将样本扩展到正常 5 / 故障 3 / 尾延迟 3 / 合规 2；竞速/融合优先覆盖不同供应商，独立评委与真实故障 mock 结果见 [`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)，跨供应商冒烟见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。GLM 适配器仍保留在 `src/lib/engine-defs.ts`，加 `ZHIPU_API_KEY` 即可扩展。
 
 ---
 
@@ -52,11 +54,12 @@
 
 ### 主题与设计系统
 
-- **默认浅色**：`src/app/globals.css` 的 `:root` 定义浅色值，`.dark` 覆盖为深色值；给 `<html>` 加 `className="dark"` 即可切回深色，无需改组件。
+- **默认浅色，可切换**：`src/app/globals.css` 的 `:root` 定义浅色值，`.dark` 覆盖为深色值；导航栏主题按钮在「浅色 → 深色 → 跟随系统」间循环，使用 `next-themes`，localStorage key 为 `nexus-theme`。Toaster 与 `meta[name="theme-color"]` 随 `resolvedTheme` 动态更新。
 - **语义 token**：`background` / `foreground` / `card` / `surface` / `surface-muted` / `border` / `info` / `success` / `warning` / `danger` / `violet` / `code` 等通过 `@theme inline` 映射为 Tailwind 类（如 `bg-card`、`text-muted-foreground`、`bg-success-soft`、`border-danger-border`）。
 - **图表配色**：`src/lib/format.ts` 的 `VARIANT_COLORS` 指向 `var(--chart-*)`；`experiment-charts.tsx` 的坐标轴、网格、Tooltip 全部读取主题变量，不写死深色值。
 - **状态对比度**：成功/警告/危险/信息/合规改写等状态使用「深色文字 + 浅色底 + 同色系边框」组合；模型在线/未配置、熔断/降级、合规命中/拦截在浅色底上仍可辨。
-- **截图**：`artifacts/screenshots/` 已按浅色主题重截，包括 `/`、`/compare`、`/cases`、`/logs`、`/report`、`/admin` 与故障/合规验收现场。
+- **截图**：`artifacts/screenshots/` 已按浅色主题重截，包括 `/`、`/compare`、`/cases`、`/logs`、`/report`、`/admin` 与故障/合规验收现场；另附深色主题 `home-dark.png`。
+- **无障碍审计**：`pnpm a11y` 使用 axe-core 4.14.1 对 7 个路由 × 浅色/深色两套主题做 WCAG 2 A/AA 自动审计，当前 14/14 次 0 violations；另有 skip link、焦点样式、`aria-current`/`aria-live`/`aria-pressed`、可键盘访问的日志滚动区域与 `prefers-reduced-motion` 支持。详见 [`docs/TOP5_THEME_A11Y.md`](docs/TOP5_THEME_A11Y.md)。
 
 ---
 
@@ -125,10 +128,13 @@ pnpm screenshots   # 用本机 Edge 截取全页截图（需要 playwright-core�
 pnpm evidence      # 重新截取故障切换/合规/日志证据截图
 pnpm public-check  # 登录后通过 BASE_URL 做一次公网实测并截图
 pnpm smoke:cross-vendor  # Qwen 单模型 / Flash+Qwen 竞速 / Pro+Flash+Qwen 融合冒烟
+pnpm smoke:real-fault    # 本地 mock 上游验证真实 HTTP 429/500/401/超时（injected=false）
+pnpm a11y                # axe-core：7 路由 × 浅色/深色 WCAG 2 A/AA 审计
+pnpm theme-shot          # 点击切换深色主题并保存 home-dark.png
 pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖本机进程）
 ```
 
-> 首次运行 `pnpm eval` 会真实消耗 token；当前实验规模为正常 3 次/变体/用例、故障 2 次、尾延迟 2 次、合规 2 次，共约 83 次运行，视网络情况约 20—40 分钟。可通过 `EVAL_SCENARIOS=compliance` 只跑某个场景做快速验证。
+> 首次运行 `pnpm eval` 会真实消耗 token；当前实验规模为正常 5 次/变体/用例、故障 3 次、尾延迟 3 次、合规 2 次，共约 149 次运行，视网络情况约 30—70 分钟。可通过 `EVAL_SCENARIOS=compliance` 只跑某个场景做快速验证。
 
 ### 环境变量
 
@@ -138,14 +144,14 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | OpenAI 兼容地址 |
 | `DEEPSEEK_FLASH_MODEL` / `DEEPSEEK_PRO_MODEL` | `deepseek-flash` / `deepseek-v4-pro` | 模型名可覆盖 |
 | `QWEN_API_KEY` / `ZHIPU_API_KEY` | — | 第二供应商；当前演示已启用 Qwen Plus，ZHIPU 可选 |
-| `JUDGE_ENGINE` | `pro` | 融合评委引擎；当前与候选存在重叠，报告中已声明 |
+| `JUDGE_ENGINE` | `qwen` | 独立评委；当前 Qwen 同时是部分模式的候选，Open 文本融合时会从候选中剔除 |
 | `REASONING_EFFORT` | `low` | 演示环境降低推理 token 与延迟 |
 | `MAX_INPUT_CHARS` | `12000` | 单次输入上限 |
 | `DATABASE_PATH` | `./data/workbench.sqlite` | SQLite 路径 |
 | `CIRCUIT_FAILURE_THRESHOLD` / `CIRCUIT_OPEN_MS` | `3` / `30000` | 熔断参数 |
 | `RUN_RATE_LIMIT` / `RUN_RATE_WINDOW_MS` | `30` / `60000` | 单 IP 请求限流 |
 | `DEMO_ACCESS_CODE` | — | 设置后启用 `/access` 演示口令门禁；留空关闭 |
-| `DAILY_RUN_LIMIT` / `DAILY_TOKEN_LIMIT` | `200` / `600000` | 最近 24h 全局运行次数 / Token 预算上限，`0` 为不限 |
+| `DAILY_RUN_LIMIT` / `DAILY_TOKEN_LIMIT` | `300` / `1000000` | 最近 24h 全局运行次数 / Token 预算上限，`0` 为不限 |
 | `*_INPUT_PRICE_PER_M` / `*_OUTPUT_PRICE_PER_M` | — | 可选：配置后显示估算成本 |
 
 ---
@@ -156,12 +162,13 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 - **5 个变体**：单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审。
 - **场景**：正常、故障注入（主引擎 1.5s 超时）、尾延迟（Pro 2.5s 慢响应）、合规演练（输入极限词）。
 - **客观指标**：完成率由规则判定；检查项得分是规则通过比例；延迟为端到端；token 为成本代理。
-- **评委抽检**：每个用例/变体抽 1 份正常样本评分；评委模型为 Pro，与候选存在重叠，报告已声明局限。
+- **评委抽检**：对正常场景的所有独立样本评分；当前 `JUDGE_ENGINE=qwen`，若 Qwen 是该次候选则跳过抽检，避免候选重叠。只有单一评委模型，没有人工盲评。
 - **基础设施重试**：正常/尾延迟样本遇网络错误会重跑该样本（不计作模型降级），故障注入样本不重跑。
 - **跨供应商冒烟**：当前部署额外启用 Qwen Plus；`pnpm smoke:cross-vendor` 会验证单模型 Qwen、Flash+Qwen 竞速、Pro+Flash+Qwen 融合，记录见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。
+- **真实上游故障 mock**：`pnpm smoke:real-fault` 用本地 HTTP 上游返回真实 429/500/401 与超时（`injected=false`），验证 provider 的错误识别；记录见 [`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)。
 
 完整结果、失败样本、证据日志与局限见 [`docs/REPORT.md`](docs/REPORT.md)。  
-`/report` 页面读取 `data/experiments.json`，可打印/保存 PDF；`/api/experiments` 可直接下载原始数据。跨供应商冒烟是单独的 `data/cross-vendor-smoke.json`，不混入原始 83 次实验数据集。
+`/report` 页面读取 `data/experiments.json`，可打印/保存 PDF；`/api/experiments` 可直接下载原始数据。跨供应商冒烟与真实故障 mock 是单独的 `data/cross-vendor-smoke.json`、`data/real-fault-smoke.json`，不混入本轮全量实验数据集。
 
 ---
 
@@ -212,11 +219,13 @@ src/
   scripts/eval.ts          对比实验 CLI
   scripts/                 screenshots 等开发脚本
 data/
-  experiments.json         原始双模型实验结果（提交物）
+  experiments.json         本轮三模型实验结果（5/3/3/2，提交物）
   cross-vendor-smoke.json  跨供应商冒烟记录（Qwen / Flash+Qwen / Pro+Flash+Qwen）
+  real-fault-smoke.json    真实 HTTP 429/500/401/超时的 mock 上游记录
   workbench.sqlite         运行日志（演示种子；已包含本次实验记录，可清空重跑）
 docs/                     架构、部署、报告、演示动线
-artifacts/screenshots/     验收截图
+artifacts/screenshots/     验收截图（含 home-dark.png）
+artifacts/a11y-report.json  axe-core 无障碍审计结果
 Dockerfile / docker-compose.yml / Caddyfile
 ```
 
@@ -245,7 +254,7 @@ docker compose up -d --build
 ## 9. 工程与安全
 
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` 全部通过；GitHub Actions 配置在 `.github/workflows/ci.yml`。
-- 单元测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截。
+- 单元测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截、访问口令、预算上限、跨供应商候选选择。
 - API 入参使用 zod；输入长度限制；单 IP 限流（默认 30 次/分钟）；模型 Key 只存在服务端环境变量，不写入日志。
 - 已实现 `/access` 演示口令门禁（设置 `DEMO_ACCESS_CODE` 后生效，覆盖页面与 `/api/*`，`/api/health` 与 `/api/access` 除外）和最近 24h 全局运行次数/Token 预算；预算状态见 `/api/health` 的 `budget` 字段。
 - 高风险输出在落库前替换为占位符；公开日志中 PII 已脱敏。
@@ -253,12 +262,13 @@ docker compose up -d --build
 
 **已知局限**（详见报告）：
 
-1. 原始 83 次对比实验只配置了 DeepSeek 两个模型；当前已启用 Qwen Plus 并补了跨供应商冒烟，但全量实验尚未在跨供应商配置下重跑。正常场景下单模型 Flash 延迟最低；多引擎的收益主要发生在主引擎（Pro）故障/变慢与高风险任务交叉验证时，不是无条件比单 Flash 更快。
-2. 故障为请求级注入，用于稳定验收；不是真实上游故障；真实网络错误日志同样被记录。
-3. 样本量小（3/2/2/2），结论以工程可用性为主，不宣称统计显著性。
-4. 评委模型与部分候选重叠；正常场景质量结论需结合规则指标判断。
-5. 当前未配置计价，Token 是成本代理；生产需接入预算与计费。
-6. 合规词表为演示级，生产建议接入云内容安全 API 并加人工复核。
+1. 本轮实验已启用 Qwen Plus，并扩展到 5/3/3/2、加入单 Flash 基线、独立 Qwen 评委与真实故障 mock；样本量仍有限，独立评委也只有 Qwen 一个模型、没有人工盲评。正常场景所有变体完成率均为 100%，本轮竞速并行 mean/p95 低于单 Flash；故障注入下单 Pro 与单 Flash 均为 0%，多引擎均保持 100%。独立 Qwen 抽检融合 97.6（5 份）略高于单 Pro 96.9（15 份），但样本有限且融合成本更高，因此不设为默认。
+2. 故障注入为请求级合成故障；Top 4 另加 provider 级真实 HTTP 429/500/401/超时 mock，但尚未覆盖完整生产多引擎端到端上游故障。
+3. 样本量已扩展到 5/3/3/2，但仍偏小；p95 接近最大值，结论以工程可用性为主，不宣称统计显著性。
+4. 无障碍为 axe-core 自动化审计（当前 0 violations），不等同于完整人工键盘/读屏器验收；深色主题的系统模式仍建议在验收机器上复核。
+5. 评委为独立 Qwen；包含 Qwen 候选的样本（hedge、结构化 fuse、个别 route fallback）跳过抽检；只有单一评委模型，质量结论仍需结合规则指标与更多样本判断。
+6. 当前未配置计价，Token 是成本代理；生产需接入预算与计费。
+7. 合规词表为演示级，生产建议接入云内容安全 API 并加人工复核。
 
 ---
 

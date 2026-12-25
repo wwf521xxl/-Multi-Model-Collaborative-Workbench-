@@ -64,8 +64,8 @@
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
   --input: #ffffff;
-  --muted: #64748b;
-  --muted-foreground: #64748b;
+  --muted: #475569;
+  --muted-foreground: #475569;
 
   --primary: #0f766e;
   --primary-foreground: #ffffff;
@@ -278,6 +278,29 @@
   code,
   pre {
     font-family: var(--font-mono);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--info);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

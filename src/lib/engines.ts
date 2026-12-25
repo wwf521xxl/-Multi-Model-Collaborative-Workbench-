@@ -112,8 +112,15 @@ export function getHedgeEngines(engines = getActiveEngines()): EngineConfig[] {
   return selectHedgeEngines(engines);
 }
 
-export function getFuseEngines(engines = getActiveEngines()): EngineConfig[] {
-  return selectFuseEngines(engines);
+export function getFuseEngines(
+  engines = getActiveEngines(),
+  excludeJudge = false,
+): EngineConfig[] {
+  const judgeId = excludeJudge ? process.env.JUDGE_ENGINE : undefined;
+  // Keep at least two candidates; if the judge is one of two remaining engines,
+  // leave the overlap for a later evidence note rather than collapsing to one candidate.
+  const effectiveExclusion = judgeId && engines.length >= 3 ? judgeId : undefined;
+  return selectFuseEngines(engines, effectiveExclusion);
 }
 
 export interface JudgeSelection {

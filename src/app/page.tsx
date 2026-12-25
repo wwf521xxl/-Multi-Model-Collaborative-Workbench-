@@ -18,6 +18,7 @@ export default async function HomePage({
       cases={[...ALL_CASES, CUSTOM_CASE]}
       initialCaseId={caseParam}
       initialStats={getStats()}
+      judgeEngineId={process.env.JUDGE_ENGINE || 'pro'}
     />
   );
 }

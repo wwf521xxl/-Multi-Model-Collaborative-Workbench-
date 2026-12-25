@@ -216,7 +216,7 @@ export function LogsExplorer({
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="max-w-3xl">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-            <ScrollText className="h-3.5 w-3.5 text-info/80" />
+            <ScrollText className="h-3.5 w-3.5 text-info" />
             audit trail / every decision
           </div>
           <h1 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
@@ -257,14 +257,14 @@ export function LogsExplorer({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-[11px] text-info/80 transition hover:text-info"
+                  className="text-[11px] text-info transition hover:text-info"
                 >
                   清除筛选
                 </button>
               )}
             </div>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/80" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -365,7 +365,7 @@ export function LogsExplorer({
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="truncate text-xs font-medium text-foreground">{run.caseName}</div>
-                        <div className="mt-1 truncate font-mono text-[9px] text-muted-foreground/80">
+                        <div className="mt-1 truncate font-mono text-[9px] text-muted-foreground">
                           {run.id} · {formatDateTime(run.createdAt)}
                         </div>
                       </div>
@@ -388,7 +388,7 @@ export function LogsExplorer({
                         <Badge variant="rose">未通过 {run.score ?? ''}</Badge>
                       )}
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground/80">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.08em] text-muted-foreground">
                       <span>{formatMs(run.durationMs)}</span>
                       <span>{formatTokens(run.tokens)} tokens</span>
                       <span>胜出 {winnerText(engines, run.winner)}</span>
@@ -438,7 +438,7 @@ export function LogsExplorer({
                     <h2 className="mt-2 text-lg font-semibold tracking-tight text-foreground">
                       {detail.caseName}
                     </h2>
-                    <div className="mt-1 font-mono text-[10px] text-muted-foreground/80">
+                    <div className="mt-1 font-mono text-[10px] text-muted-foreground">
                       {detail.runId} · {formatDateTime(detail.createdAt)}
                     </div>
                   </div>
@@ -476,7 +476,7 @@ export function LogsExplorer({
 
           {selectedId && !detailLoading && !detail && !detailError && (
             <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-muted/60 px-6 text-center text-xs text-muted-foreground">
-              <XCircle className="h-6 w-6 text-muted-foreground/80" />
+              <XCircle className="h-6 w-6 text-muted-foreground" />
               <div className="mt-3">未找到这条运行记录，可能已被清理。</div>
             </div>
           )}

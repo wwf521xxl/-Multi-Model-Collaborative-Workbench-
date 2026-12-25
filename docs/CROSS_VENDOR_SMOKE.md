@@ -41,6 +41,6 @@
 
 - Qwen 适配器使用 DashScope 的 OpenAI 兼容端点（`qwen-plus`），真实调用成功；单模型、竞速、融合三种路径都实际走到了 Qwen。
 - 竞速中 Flash 的状态是 `cancelled`，这是 Qwen 先通过校验后主动取消的**预期行为**，不是调用失败；该样本不能用来判断 Qwen 与 Flash 的质量高低。
-- 融合评审的 `contract` 是结构化任务，走 JSON 字段合并，没有调用文本评审模型；`JUDGE_ENGINE=pro` 的候选重叠问题仍留给 Top 4 的独立评委改造。
-- 原始 83 次对比实验是在仅 DeepSeek 双模型配置下采集的；本冒烟只验证跨供应商连通与候选策略，不替代全量对照实验。报告中的历史对比结论仍按原实验口径陈述。
+- 融合评审的 `contract` 是结构化任务，走 JSON 字段合并，没有调用文本评审模型；Top 4 已把 `JUDGE_ENGINE` 改为 `qwen`，开放文本融合会从候选中剔除 Qwen，避免评委重叠（结构化任务无评委）。
+- 本冒烟只验证跨供应商连通与候选策略；Top 4 已另外把全量实验扩展到 5/3/3/2 并启用 Qwen 独立评委，详见 `docs/REPORT.md` 与 `docs/TOP4_EVIDENCE.md`。
 - Qwen Key 曾在对话中出现，当前仅用于本机 `.env.local`；建议在验收后与 DeepSeek Key 一起轮换。

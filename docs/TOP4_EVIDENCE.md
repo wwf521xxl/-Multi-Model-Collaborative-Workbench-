@@ -1,0 +1,64 @@
+# Top 4 证据补强记录
+
+本轮围绕四个可信度缺口做补强：
+
+1. **样本扩展**：正常 5 次/变体/用例、故障 3 次/变体/用例、尾延迟 3 次/变体/用例、合规 2 次；
+2. **单 Flash 基线**：故障与尾延迟场景新增 `single_flash`；
+3. **独立评委**：`JUDGE_ENGINE=qwen`，并避免评委模型同时作为被评候选；
+4. **真实上游故障 mock**：本地 HTTP 上游返回真实 429/500/401 与超时，`injected=false`。
+
+数据文件：
+
+- 全量实验：[`data/experiments.json`](../data/experiments.json)
+- 真实故障 mock：[`data/real-fault-smoke.json`](../data/real-fault-smoke.json)
+- 跨供应商冒烟：[`data/cross-vendor-smoke.json`](../data/cross-vendor-smoke.json)
+
+## 1. 样本与基线
+
+- 本轮生成记录：**149 条** = 正常 75（3 用例 × 5 变体 × 5 次）+ 故障 45（3 × 5 × 3）+ 尾延迟 27（3 × 3 × 3）+ 合规 2。
+- 故障新增 `single_flash`；故障表现与单 Pro 一样没有降级路径（注入超时后会失败），表中作为并列基线展示。
+- 尾延迟新增 `single_flash`（向 Flash 注入慢响应），避免只用 Pro 作为单模型速度基线。
+- 关键结果：正常场景所有变体 100%，竞速 mean 5.86s / p95 11.63s，低于单 Flash 的 6.37s / 12.72s；故障注入下单 Pro、单 Flash 均为 0%，路由/竞速/融合均为 100%；尾延迟单 Pro p95 31.73s、单 Flash 16.58s、竞速 11.53s。
+
+## 2. 独立评委
+
+- `.env.local` 设置 `JUDGE_ENGINE=qwen`；正常场景所有独立样本由 Qwen 抽检。
+- 抽检前会检查该次运行的候选列表：如果 Qwen 是该次候选，则**跳过抽检**，不记录评分。
+  - 当前 `hedge` 候选是 Flash + Qwen，因此 hedge 不做评委抽检；
+  - 结构化 `fuse` 候选是 Pro + Flash + Qwen，但结构化任务不走文本评委，抽检同样跳过；
+  - 开放文本 `fuse` 以 Qwen 为独立评委，并主动把 Qwen 从候选中剔除（候选为 Flash + Pro）。
+- 本轮共产生 **50 个独立评委样本**：单 Pro 15、单 Flash 15、路由 15、融合 5；hedge 与结构化融合为 0。融合评审 97.6（5 份）略高于单模型 Pro 96.9（15 份），但样本仍少，且融合成本明显更高。
+- 因此，报告里实际出现的评委分数不再来自候选模型自评；但只有 Qwen 一个评委模型，没有人工盲评。
+
+## 3. 真实上游故障 mock
+
+`pnpm smoke:real-fault` 启动一个只监听本机的 HTTP 上游，`callEngine` 使用 `injected=false` 发起请求：
+
+| 场景 | 模拟行为 | 结果 | 错误码 | HTTP | injected |
+|---|---|---|---|---:|---|
+| real-http-429 | 上游直接返回 429 | 失败 | RATE_LIMITED | 429 | false |
+| real-http-500 | 上游直接返回 500 | 失败 | UPSTREAM_500 | 500 | false |
+| real-timeout | 上游延迟 600ms，客户端超时 150ms | 超时 | TIMEOUT | — | false |
+| real-http-401 | 上游直接返回 401 | 失败 | UNAUTHORIZED | 401 | false |
+
+原始记录见 [`data/real-fault-smoke.json`](../data/real-fault-smoke.json)。
+
+> 这是 provider 级真实 HTTP 故障验证，不是完整“多引擎 + 生产上游故障”端到端实验；它的最小价值是证明 429/500/401/超时在 `injected=false` 时能被正确分类，而不是只能靠注入。
+
+## 4. 当前仍存在的证据边界
+
+- 149 条仍是小样本；p95 接近最大值，不足以宣称统计显著性。
+- 独立评委只有 Qwen 一个模型；没有人工盲评或第二种评委模型。
+- 真实故障 mock 只覆盖 provider 调用层；没有覆盖真实多供应商同时故障的生产场景。
+- GLM 适配器仍保留但未配置。
+
+## 5. 复现
+
+```bash
+pnpm eval
+pnpm smoke:cross-vendor
+pnpm smoke:real-fault
+pnpm report
+```
+
+完整实验描述与图表见 [`docs/REPORT.md`](REPORT.md)。

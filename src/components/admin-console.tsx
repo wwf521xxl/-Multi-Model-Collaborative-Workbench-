@@ -106,7 +106,7 @@ export function AdminConsole({
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="max-w-3xl">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-info/80" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-info" />
             control room / runtime
           </div>
           <h1 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
@@ -197,7 +197,7 @@ export function AdminConsole({
                       <tr key={circuit.engineId} className="border-b border-border text-foreground/80">
                         <td className="py-2.5 pr-3">
                           {engineName(circuit.engineId)}
-                          <span className="ml-2 font-mono text-[9px] text-muted-foreground/80">{circuit.engineId}</span>
+                          <span className="ml-2 font-mono text-[9px] text-muted-foreground">{circuit.engineId}</span>
                         </td>
                         <td className="py-2.5 pr-3">
                           <Badge variant={circuitBadge[circuit.status]}>{circuitLabel[circuit.status]}</Badge>
@@ -225,7 +225,7 @@ export function AdminConsole({
                   </tbody>
                 </table>
               </div>
-              <p className="mt-3 font-mono text-[9px] text-muted-foreground/80">
+              <p className="mt-3 font-mono text-[9px] text-muted-foreground">
                 threshold {runtime.circuitFailureThreshold} · open {runtime.circuitOpenMs}ms · last failure {' '}
                 {circuits.find((item) => item.lastFailureAt)?.lastFailureAt
                   ? formatDateTime(
@@ -264,7 +264,7 @@ export function AdminConsole({
                   <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">pii + injection</div>
                   <div className="mt-1 text-2xl font-semibold text-info">
                     {lexicon.piiRules.length}
-                    <span className="mx-1 text-base text-muted-foreground/80">/</span>
+                    <span className="mx-1 text-base text-muted-foreground">/</span>
                     {lexicon.injectionPatterns}
                   </div>
                   <div className="mt-1 text-[10px] text-muted-foreground">PII 规则 / 注入模式</div>
@@ -279,7 +279,7 @@ export function AdminConsole({
                   {lexicon.adExtreme.map((term) => (
                     <span
                       key={term}
-                      className="rounded-md border border-warning-border bg-warning-soft px-1.5 py-0.5 font-mono text-[10px] text-warning/80"
+                      className="rounded-md border border-warning-border bg-warning-soft px-1.5 py-0.5 font-mono text-[10px] text-warning"
                     >
                       {term}
                     </span>
@@ -322,7 +322,7 @@ export function AdminConsole({
                   <span className="truncate font-mono text-[10px] text-foreground/80">{item.value}</span>
                 </div>
               ))}
-              <div className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2.5 text-[10px] leading-relaxed text-warning/70">
+              <div className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2.5 text-[10px] leading-relaxed text-warning">
                 <AlertTriangle className="mr-1 inline h-3 w-3 text-warning" />
                 当前为公开演示配置，未启用管理鉴权；上线前请加管理员登录、限流与密钥轮换。
               </div>
@@ -376,9 +376,9 @@ export function AdminConsole({
                 </div>
               ) : (
                 <div className="rounded-xl border border-dashed border-border px-4 py-6 text-center">
-                  <CircleSlash2 className="mx-auto h-5 w-5 text-muted-foreground/80" />
+                  <CircleSlash2 className="mx-auto h-5 w-5 text-muted-foreground" />
                   <div className="mt-2 text-xs text-muted-foreground">尚未生成实验数据</div>
-                  <div className="mt-1 font-mono text-[10px] text-muted-foreground/80">pnpm eval</div>
+                  <div className="mt-1 font-mono text-[10px] text-muted-foreground">pnpm eval</div>
                 </div>
               )}
             </CardContent>

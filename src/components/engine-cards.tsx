@@ -30,7 +30,7 @@ export function EngineCards({
             key={engine.id}
             className={cn(
               'relative overflow-hidden rounded-xl border bg-surface-muted/60 p-3.5 transition',
-              engine.configured ? accent.border : 'border-border opacity-60',
+              engine.configured ? accent.border : 'border-dashed border-border',
             )}
           >
             <div

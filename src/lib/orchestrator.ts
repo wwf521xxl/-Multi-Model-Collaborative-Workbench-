@@ -1261,7 +1261,10 @@ export async function runOrchestration(
     options.mode === 'single' ? getSingleEngine(options.engineId, engines) : null;
   const routePlan = options.mode === 'route' ? getRoutePlan(options.caseDef, engines) : null;
   const hedgeEngines = options.mode === 'hedge' ? getHedgeEngines(engines) : [];
-  const fuseEngines = options.mode === 'fuse' ? getFuseEngines(engines) : [];
+  const fuseEngines =
+    options.mode === 'fuse'
+      ? getFuseEngines(engines, !options.caseDef.requiresJson)
+      : [];
   const candidateEngineIds = new Set(
     [
       ...(singleEngine ? [singleEngine.id] : []),

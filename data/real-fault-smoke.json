@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-12-25T07:35:57.836Z",
+  "note": "Local mock upstream returns real HTTP 429/500/401 and a slow response; no orchestrator fault was injected.",
+  "baseUrl": "http://127.0.0.1:59552/v1",
+  "results": [
+    {
+      "scenario": "real-http-429",
+      "ok": false,
+      "status": "error",
+      "errorCode": "RATE_LIMITED",
+      "httpStatus": 429,
+      "injected": false,
+      "latencyMs": 28,
+      "attempts": 1,
+      "message": "mock upstream: 429 rate limit"
+    },
+    {
+      "scenario": "real-http-500",
+      "ok": false,
+      "status": "error",
+      "errorCode": "UPSTREAM_500",
+      "httpStatus": 500,
+      "injected": false,
+      "latencyMs": 3,
+      "attempts": 1,
+      "message": "mock upstream: 500 server error"
+    },
+    {
+      "scenario": "real-timeout",
+      "ok": false,
+      "status": "timeout",
+      "errorCode": "TIMEOUT",
+      "httpStatus": null,
+      "injected": false,
+      "latencyMs": 163,
+      "attempts": 1,
+      "message": "调用超过 150ms 超时"
+    },
+    {
+      "scenario": "real-http-401",
+      "ok": false,
+      "status": "error",
+      "errorCode": "UNAUTHORIZED",
+      "httpStatus": 401,
+      "injected": false,
+      "latencyMs": 3,
+      "attempts": 1,
+      "message": "mock upstream: 401 unauthorized"
+    }
+  ]
+}

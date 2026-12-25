@@ -55,7 +55,7 @@ export default function CasesPage() {
     <div className="mx-auto max-w-7xl px-5 py-12">
       <div className="max-w-3xl">
         <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-          <FlaskConical className="h-3.5 w-3.5 text-info/80" />
+          <FlaskConical className="h-3.5 w-3.5 text-info" />
           evaluation set / 0324
         </div>
         <h1 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
@@ -103,13 +103,13 @@ export default function CasesPage() {
                 </div>
                 <div className="mt-4">
                   <div className="mb-2 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-                    <Target className="h-3 w-3 text-success/70" />
+                    <Target className="h-3 w-3 text-success" />
                     success criteria
                   </div>
                   <ul className="space-y-1.5">
                     {item.successCriteria.map((criterion) => (
                       <li key={criterion} className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
-                        <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-success/70" />
+                        <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-success" />
                         {criterion}
                       </li>
                     ))}
@@ -140,7 +140,7 @@ export default function CasesPage() {
                     <Icon className="h-5 w-5" />
                   </span>
                   <div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-warning/70">
+                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-warning">
                       compliance drill
                     </div>
                     <CardTitle className="mt-1 text-sm">{item.name}</CardTitle>

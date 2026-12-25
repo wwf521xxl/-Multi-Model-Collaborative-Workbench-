@@ -47,7 +47,7 @@ function PhaseBlock({
           <ShieldAlert className="h-3.5 w-3.5" />
           {title}
         </div>
-        <p className="mt-2 text-xs text-muted-foreground/80">尚未产生输出。</p>
+        <p className="mt-2 text-xs text-muted-foreground">尚未产生输出。</p>
       </div>
     );
   }
@@ -102,7 +102,7 @@ function PhaseBlock({
               </span>
               {hit.replacement && hit.replacement !== hit.term && (
                 <>
-                  <ArrowRight className="h-3 w-3 text-muted-foreground/80" />
+                  <ArrowRight className="h-3 w-3 text-muted-foreground" />
                   <span className="rounded bg-success-soft px-1.5 py-0.5 font-mono text-success">
                     {hit.replacement}
                   </span>

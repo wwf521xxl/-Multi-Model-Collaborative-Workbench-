@@ -97,7 +97,7 @@ tar czf backup-$(date +%F).tgz data/
 ## 4. Zeabur / Railway（无服务器方案）
 
 1. 连接 GitHub 仓库。
-2. 设置环境变量：`DEEPSEEK_API_KEY`、`JUDGE_ENGINE=pro`、`REASONING_EFFORT=low`、`DATABASE_PATH=/app/data/workbench.sqlite`。
+2. 设置环境变量：`DEEPSEEK_API_KEY`、`QWEN_API_KEY`、`JUDGE_ENGINE=qwen`、`REASONING_EFFORT=low`、`DATABASE_PATH=/app/data/workbench.sqlite`。
 3. 挂载持久化卷到 `/app/data`，放入 `experiments.json` 与可选 `workbench.sqlite`。
 4. 启动命令使用 `node .next/standalone/server.js` 或 `pnpm start`（取决于平台构建方式）。
 5. 绑定平台子域名（自带 HTTPS），或绑定自定义域名。
@@ -113,7 +113,7 @@ DEEPSEEK_API_KEY=sk-...
 DEEPSEEK_BASE_URL=https://api.deepseek.com
 DEEPSEEK_FLASH_MODEL=deepseek-flash
 DEEPSEEK_PRO_MODEL=deepseek-v4-pro
-JUDGE_ENGINE=pro
+JUDGE_ENGINE=qwen
 REASONING_EFFORT=low
 ```
 
@@ -133,14 +133,15 @@ CIRCUIT_OPEN_MS=30000
 RUN_RATE_LIMIT=30
 RUN_RATE_WINDOW_MS=60000
 DEMO_ACCESS_CODE=change-me
-DAILY_RUN_LIMIT=200
-DAILY_TOKEN_LIMIT=600000
+DAILY_RUN_LIMIT=300
+DAILY_TOKEN_LIMIT=1000000
 ```
 
 ## 6. 域名与 HTTPS
 
 - Caddyfile 使用 `{$DOMAIN}` 环境变量；Compose 会从 `.env` 注入。
-- 如果暂时没有域名：可先在本地/服务器用 `http://IP:3000` 做功能验收，但不建议把 3000 端口裸露在公网。
+- 如果暂时没有域名：可先在本地/服务器用 `http://IP:3000` 做功能验收，但不建议把 3000 端口裸露在公网。也可以用 DuckDNS 等免费二级域名（如 `xxx.duckdns.org`）解析到服务器 IP，同样能被 Caddy 自动申请证书；这类免费域名稳定性一般，适合临时验收。
+- 服务器在大陆境外时域名无需 ICP 备案；解析生效后把 `DOMAIN=xxx` 写进 `.env` 再启动 Compose 即可。
 - 免费临时预览：本次交付使用 `tunnelmole` 临时隧道；免费隧道会限速、随机地址在会话到期后变化，仅用于演示，长期验收请按本文部署。
 - 当前演示环境已通过 `DEMO_ACCESS_CODE` 启用 `/access` 口令门禁；部署到新环境时请设置自己的口令并重新生成授权 Cookie。
 

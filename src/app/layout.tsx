@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
-import { Toaster } from 'sonner';
 import { SiteNav } from '@/components/site-nav';
+import { ThemeProvider } from '@/components/theme-provider';
+import { ThemedToaster } from '@/components/themed-toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -26,44 +27,49 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
-      {/* 默认浅色主题；给 html 加 className="dark" 即可切回深色。 */}
+    <html lang="zh-CN" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        <SiteNav />
-        <main className="min-h-[calc(100vh-8rem)]">{children}</main>
-        <footer className="mt-16 border-t border-border">
-          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
-              <span className="h-1.5 w-1.5 rounded-full bg-info" />
-              NEXUS / multi-model control room
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          disableTransitionOnChange
+          storageKey="nexus-theme"
+        >
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:border focus:border-info focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:text-foreground"
+          >
+            跳到主要内容
+          </a>
+          <SiteNav />
+          <main id="main-content" tabIndex={-1} className="min-h-[calc(100vh-8rem)]">
+            {children}
+          </main>
+          <footer className="mt-16 border-t border-border">
+            <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+                <span className="h-1.5 w-1.5 rounded-full bg-info" />
+                NEXUS / multi-model control room
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <Link href="/cases" className="transition hover:text-foreground">
+                  业务用例
+                </Link>
+                <Link href="/logs" className="transition hover:text-foreground">
+                  调度日志
+                </Link>
+                <Link href="/report" className="transition hover:text-foreground">
+                  对比报告
+                </Link>
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  assignment 0324
+                </span>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link href="/cases" className="transition hover:text-foreground">
-                业务用例
-              </Link>
-              <Link href="/logs" className="transition hover:text-foreground">
-                调度日志
-              </Link>
-              <Link href="/report" className="transition hover:text-foreground">
-                对比报告
-              </Link>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground/70">
-                assignment 0324
-              </span>
-            </div>
-          </div>
-        </footer>
-        <Toaster
-          theme="light"
-          position="bottom-right"
-          toastOptions={{
-            style: {
-              background: 'var(--card)',
-              border: '1px solid var(--border)',
-              color: 'var(--foreground)',
-            },
-          }}
-        />
+          </footer>
+          <ThemedToaster />
+        </ThemeProvider>
       </body>
     </html>
   );

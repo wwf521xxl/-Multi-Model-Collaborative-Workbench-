@@ -104,7 +104,8 @@ feedback(id, run_id, created_at, rating, comment)
 
 ## 4. 前端与交互
 
-- Next.js 16 App Router + React 19 + Tailwind 4；默认浅色“任务控制台”视觉，语义色 token 支持通过 `.dark` 切回深色。
+- Next.js 16 App Router + React 19 + Tailwind 4；默认浅色“任务控制台”视觉，语义色 token 支持通过 `.dark` 切换深色。next-themes 提供导航栏「浅色 / 深色 / 跟随系统」三态切换与 localStorage 持久化；Toaster 与 meta theme-color 随 `resolvedTheme` 更新。
+- 无障碍：skip link、focus-visible、aria-current/aria-live/aria-pressed、可键盘访问的日志滚动区域、reduced-motion；`scripts/a11y-audit.mjs` 使用 axe-core 对 7 个路由 × 2 主题做自动审计。
 - 工作台左侧配置、右侧“评审快速演示 + 实时时间线 + 结果”。结果面板有 5 个 tab：最终结果、调度时间线、各模型原答、合规报告、原始 JSON。
 - SSE 客户端用 `fetch` + `ReadableStream`，没有额外 WebSocket 依赖。
 - 失败/取消/限流都有明确的 UI 状态；结果面板支持复制、下载 JSON、查看日志、点赞/点踩反馈。
@@ -112,12 +113,12 @@ feedback(id, run_id, created_at, rating, comment)
 
 ## 5. 实验设计
 
-- 原始对比实验在仅配置 DeepSeek V4.1 Flash / V4 Pro 时采集；当前部署已启用 Qwen Plus，跨供应商冒烟见 `docs/CROSS_VENDOR_SMOKE.md`，全量对比数据暂未在跨供应商配置下重跑。
-- 正常：3 用例 × 5 变体 × 3 次。
-- 故障：3 用例 × 4 变体 × 2 次（单模型 Pro、路由、竞速、融合；故障为 1.5s 超时注入）。
-- 尾延迟：3 用例 × 2 变体 × 2 次（单模型 Pro、竞速；Pro 注入 2.5s 慢响应）。
+- 本轮实验已启用 DeepSeek V4.1 Flash / V4 Pro + Qwen Plus；跨供应商冒烟见 `docs/CROSS_VENDOR_SMOKE.md`，真实故障 mock 见 `docs/TOP4_EVIDENCE.md`。
+- 正常：3 用例 × 5 变体 × 5 次。
+- 故障：3 用例 × 5 变体 × 3 次（单模型 Pro、单模型 Flash、路由、竞速、融合；故障为 1.5s 超时注入）。
+- 尾延迟：3 用例 × 3 变体 × 3 次（单模型 Pro、单 Flash、竞速；注入 2.5s 慢响应）。
 - 合规：合规演练用例 × 2 次。
-- 评委抽检：每个用例/变体的正常样本第 1 次由 Pro 评委评分。
+- 评委抽检：正常场景所有独立样本由配置的评委（当前 Qwen）评分；若 Qwen 出现在该次候选里则跳过，避免候选重叠。
 - 基础设施重试：正常/尾延迟/合规样本遇网络错误会重跑，避免网络抖动误判为模型能力差异；故障场景不重跑。
 - 完成率由规则判定；p95 为 nearest-rank（小样本时接近最大值），报告中明确样本量。
 

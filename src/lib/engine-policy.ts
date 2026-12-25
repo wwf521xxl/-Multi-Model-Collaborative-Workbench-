@@ -33,6 +33,10 @@ export function selectHedgeEngines<T extends { id: string; vendor: string }>(eng
   return chooseVendorDiverse(engines, ['flash', 'qwen', 'pro', 'glm'], 2);
 }
 
-export function selectFuseEngines<T extends { id: string; vendor: string }>(engines: T[]): T[] {
-  return chooseVendorDiverse(engines, ['pro', 'qwen', 'flash', 'glm'], 3);
+export function selectFuseEngines<T extends { id: string; vendor: string }>(
+  engines: T[],
+  excludeEngineId?: string,
+): T[] {
+  const pool = excludeEngineId ? engines.filter((engine) => engine.id !== excludeEngineId) : engines;
+  return chooseVendorDiverse(pool, ['pro', 'qwen', 'flash', 'glm'], 3);
 }

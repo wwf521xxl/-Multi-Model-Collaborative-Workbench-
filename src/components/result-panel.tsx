@@ -243,6 +243,7 @@ export function ResultPanel({
           <button
             key={item.id}
             type="button"
+            aria-pressed={tab === item.id}
             onClick={() => setTab(item.id)}
             className={cn(
               'rounded-lg px-3 py-1.5 text-xs font-medium transition',
@@ -263,7 +264,7 @@ export function ResultPanel({
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <div className="font-medium">合规策略已拦截本次输出</div>
-                <p className="mt-1 leading-relaxed text-danger/75">
+                <p className="mt-1 leading-relaxed text-danger">
                   {result.finalText || '命中高危内容，未向用户展示原始输出。'}
                 </p>
               </div>
@@ -275,7 +276,7 @@ export function ResultPanel({
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <div className="font-medium">{result.error.code}</div>
-                <p className="mt-1 leading-relaxed text-warning/75">{result.error.message}</p>
+                <p className="mt-1 leading-relaxed text-warning">{result.error.message}</p>
               </div>
             </div>
           )}
@@ -382,7 +383,12 @@ export function ResultPanel({
       )}
 
       {tab === 'trace' && (
-        <div className="max-h-[560px] overflow-y-auto scrollbar-thin pr-1">
+        <div
+          className="max-h-[560px] overflow-y-auto scrollbar-thin pr-1"
+          tabIndex={0}
+          role="region"
+          aria-label="调度时间线滚动区域"
+        >
           <TraceTimeline steps={result.trace} />
         </div>
       )}
@@ -423,7 +429,7 @@ export function ResultPanel({
                 </p>
               )}
               {answer.usage && (
-                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] text-muted-foreground/80">
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] text-muted-foreground">
                   <span>prompt {formatNumber(answer.usage.promptTokens)}</span>
                   <span>completion {formatNumber(answer.usage.completionTokens)}</span>
                   <span>total {formatNumber(answer.usage.totalTokens)}</span>
@@ -502,7 +508,7 @@ export function ResultPanel({
             需改进
           </button>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/80">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
           {statusLabel(result.status)} · {result.mode}
         </span>
       </div>

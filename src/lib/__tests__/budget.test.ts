@@ -9,8 +9,8 @@ afterEach(() => {
 describe('budget config', () => {
   it('uses safe defaults when env variables are absent', () => {
     const config = budgetConfig();
-    expect(config.maxRuns).toBe(200);
-    expect(config.maxTokens).toBe(600000);
+    expect(config.maxRuns).toBe(300);
+    expect(config.maxTokens).toBe(1000000);
     expect(config.windowMs).toBe(24 * 60 * 60 * 1000);
   });
 
@@ -26,8 +26,8 @@ describe('budget config', () => {
     process.env.DAILY_RUN_LIMIT = 'not-a-number';
     process.env.DAILY_TOKEN_LIMIT = '-5';
     const config = budgetConfig();
-    expect(config.maxRuns).toBe(200);
-    expect(config.maxTokens).toBe(600000);
+    expect(config.maxRuns).toBe(300);
+    expect(config.maxTokens).toBe(1000000);
   });
 
   it('builds a readable denial message', () => {

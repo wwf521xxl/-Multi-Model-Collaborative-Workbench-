@@ -4,6 +4,7 @@
 
 - `experiments.json`：由 `pnpm eval` 生成的对比实验聚合与原始记录；`/compare`、`/report` 与 `/api/experiments` 读取它。
 - `cross-vendor-smoke.json`：`pnpm smoke:cross-vendor` 生成的跨供应商冒烟记录（Qwen 单模型 / Flash+Qwen 竞速 / Pro+Flash+Qwen 融合）。
+- `real-fault-smoke.json`：`pnpm smoke:real-fault` 生成的本地 mock 上游记录，覆盖真实 HTTP 429/500/401 与超时（`injected=false`）。
 - `workbench.sqlite`：由应用运行时写入的 SQLite 运行记录；`/logs` 与 `/api/runs` 读取它。为了验收现场可直接看到日志，仓库中保留了一份由本次实验生成的演示库。
 
 ## 重新生成
@@ -15,8 +16,9 @@
 # 2) 运行对比实验（真实调用模型，耗时较长）
 pnpm eval
 
-# 3) 跨供应商冒烟（需要 QWEN_API_KEY 与可用的本地/公网服务）
+# 3) 跨供应商冒烟与真实上游 mock（需要 QWEN_API_KEY 与可用的本地/公网服务）
 pnpm smoke:cross-vendor
+pnpm smoke:real-fault
 
 # 4) 合并 WAL 到主库，方便复制/提交
 pnpm checkpoint
@@ -27,4 +29,4 @@ pnpm checkpoint
 1. 三组业务用例是**高仿真脱敏样例**，不是真实客户数据；接入真实数据时请替换 `src/lib/cases.ts` 中的输入与验收规则，并完成隐私/合规评审。
 2. 仓库中的 SQLite 是演示种子；生产环境应挂载持久卷，并定期 checkpoint/备份。
 3. `experiments.json` 由脚本覆盖写入；如需保留多组实验结果，请自行复制改名。
-4. 默认实验样本量：正常 3 次/变体/用例、故障 2 次、尾延迟 2 次、合规 2 次；调整 `SAMPLE_SIZES` 可改变规模，但请同步更新报告中的样本量描述。
+4. 当前实验样本量：正常 5 次/变体/用例、故障 3 次、尾延迟 3 次、合规 2 次；调整 `SAMPLE_SIZES` 可改变规模，但请同步更新报告中的样本量描述。

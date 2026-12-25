@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { GitMerge, Route, Target, Zap, type LucideIcon } from 'lucide-react';
 import { ACCENT_CLASSES, MODE_META } from '@/lib/format';
@@ -58,7 +58,7 @@ export function ModeSelector({
                   <span className="text-xs font-medium text-foreground">{meta.label}</span>
                   {active && <span className={cn('h-1 w-1 rounded-full', accent.dot)} />}
                 </div>
-                <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground/80">
+                <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
                   {meta.short}
                 </div>
               </div>

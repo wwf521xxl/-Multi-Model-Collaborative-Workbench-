@@ -90,7 +90,12 @@ export function TraceTimeline({
   }
 
   return (
-    <div className={cn('space-y-0', className)}>
+    <div
+      className={cn('space-y-0', className)}
+      role="log"
+      aria-live="polite"
+      aria-label="调度步骤时间线"
+    >
       {steps.map((step, index) => {
         const Icon = stepIcon[step.type] || CircleDot;
         const accent = ACCENT_CLASSES[engineAccentById(step.engineId)];
@@ -146,7 +151,7 @@ export function TraceTimeline({
                   {step.detail}
                 </p>
               )}
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground/80">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <Clock className="h-2.5 w-2.5" />
                   {formatTime(step.timestamp)}

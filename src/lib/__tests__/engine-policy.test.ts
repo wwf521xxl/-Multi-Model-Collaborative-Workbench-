@@ -21,6 +21,13 @@ describe('cross-vendor engine policy', () => {
     expect(selectFuseEngines([flash, pro, qwen, glm]).map((engine) => engine.id)).toEqual(['pro', 'qwen', 'glm']);
   });
 
+  it('can exclude the independent judge from text fusion candidates', () => {
+    expect(selectFuseEngines([flash, pro, qwen], 'qwen').map((engine) => engine.id)).toEqual([
+      'flash',
+      'pro',
+    ]);
+  });
+
   it('handles an empty engine pool', () => {
     expect(selectHedgeEngines([])).toEqual([]);
     expect(selectFuseEngines([])).toEqual([]);

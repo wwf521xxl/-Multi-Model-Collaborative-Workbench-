@@ -113,22 +113,32 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
   const hedge = findRow(normal, 'hedge');
   const fuse = findRow(normal, 'fuse');
   const faultSingle = findRow(fault, 'single_pro');
+  const faultFlash = findRow(fault, 'single_flash');
   const faultRoute = findRow(fault, 'route');
   const faultHedge = findRow(fault, 'hedge');
   const faultFuse = findRow(fault, 'fuse');
   const tailSingle = findRow(tail, 'single_pro');
+  const tailFlash = findRow(tail, 'single_flash');
   const tailHedge = findRow(tail, 'hedge');
   const sample = dataset.compliance.samples[0];
 
   const faultSingleRate = faultSingle?.completionRate ?? 0;
+  const faultFlashRate = faultFlash?.completionRate ?? 0;
   const faultBestRate = Math.max(
     faultRoute?.completionRate ?? 0,
     faultHedge?.completionRate ?? 0,
     faultFuse?.completionRate ?? 0,
   );
   const tailSingleP95 = tailSingle?.p95LatencyMs ?? 0;
+  const tailFlashP95 = tailFlash?.p95LatencyMs ?? 0;
   const tailHedgeP95 = tailHedge?.p95LatencyMs ?? 0;
   const tailImprovement = tailSingleP95 ? (tailSingleP95 - tailHedgeP95) / tailSingleP95 : 0;
+  const fastestNormal = [...normal]
+    .filter((row) => row.runs > 0)
+    .sort((a, b) => a.meanLatencyMs - b.meanLatencyMs)[0];
+  const fastestP95 = [...normal]
+    .filter((row) => row.runs > 0)
+    .sort((a, b) => a.p95LatencyMs - b.p95LatencyMs)[0];
   const normalJudgeGap =
     fuse?.judgeScore !== null && fuse?.judgeScore !== undefined && singlePro?.judgeScore !== null && singlePro?.judgeScore !== undefined
       ? (fuse.judgeScore || 0) - (singlePro.judgeScore || 0)
@@ -140,14 +150,14 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
       icon: ShieldCheck,
       label: '任务完成率（故障注入）',
       value: `${formatPercent(faultSingleRate)} → ${formatPercent(faultBestRate)}`,
-      note: '单模型 Pro 无降级；自动路由/融合保持可用；竞速在个别网络抖动下仍可能失败。',
+      note: `单模型 Pro 与单 Flash 基线均无降级（${formatPercent(faultFlashRate)}）；自动路由/融合保持可用，竞速在个别网络抖动下仍可能失败。`,
       tone: 'text-success',
     },
     {
       icon: Clock,
       label: 'p95 延迟（尾延迟）',
       value: `${formatMs(tailSingleP95)} → ${formatMs(tailHedgeP95)}`,
-      note: `相对 Pro 基线；竞速并行在 Pro 慢响应时由 Flash 先通过校验，p95 ${tailImprovement >= 0 ? '下降' : '上升'} ${Math.abs(Math.round(tailImprovement * 100))}%。单 Flash 仍是正常场景最低延迟基线。`,
+      note: `相对 Pro 基线；单 Flash 基线 p95 为 ${formatMs(tailFlashP95)}；竞速并行在 Pro 慢响应时由 Flash 先通过校验，p95 ${tailImprovement >= 0 ? '下降' : '上升'} ${Math.abs(Math.round(tailImprovement * 100))}%。单 Flash 是强单模型快基线；本轮 mean/p95 最低为 ${fastestNormal?.label || '—'}。`,
       tone: 'text-warning',
     },
     {
@@ -157,7 +167,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
         normalJudgeGap === null
           ? '—'
           : `${Math.round(singlePro?.judgeScore || 0)} → ${Math.round(fuse?.judgeScore || 0)}`,
-      note: normalJudgeGap === null ? '本数据集没有足够的评委抽检样本。' : `融合评审与单模型 Pro 的差值：${normalJudgeGap >= 0 ? '+' : ''}${Math.round(normalJudgeGap)} 分（样本量小，仅作参考）。`,
+      note: normalJudgeGap === null ? '本数据集没有足够的评委抽检样本。' : `融合评审与单模型 Pro 的差值：${normalJudgeGap >= 0 ? '+' : ''}${Math.round(normalJudgeGap)} 分（融合 ${fuse?.judgeSamples ?? 0} 份 vs 单模型 Pro ${singlePro?.judgeSamples ?? 0} 份，仅作方向性参考）。`,
       tone: normalJudgeGap !== null && normalJudgeGap < 0 ? 'text-warning' : 'text-violet',
     },
     {
@@ -174,7 +184,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="max-w-3xl">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-            <FileText className="h-3.5 w-3.5 text-info/80" />
+            <FileText className="h-3.5 w-3.5 text-info" />
             comparison report / 0324
           </div>
           <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl">
@@ -249,22 +259,25 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             融合评审的平均 Token 消耗约为单模型 Pro 的 {fuseTokenRatio ? fuseTokenRatio.toFixed(1) : '—'} 倍；
             评委抽检分为 {fuse?.judgeScore !== null && fuse?.judgeScore !== undefined ? Math.round(fuse.judgeScore) : '—'}，
             单模型 Pro 为 {singlePro?.judgeScore !== null && singlePro?.judgeScore !== undefined ? Math.round(singlePro.judgeScore) : '—'}。
-            单模型 Flash 平均延迟 {formatMs(singleFlash?.meanLatencyMs)}、p95 {formatMs(singleFlash?.p95LatencyMs)}，是正常场景的最低延迟基线；多引擎的收益主要出现在主引擎（Pro）故障或变慢时。
+            单模型 Flash 平均延迟 {formatMs(singleFlash?.meanLatencyMs)}、p95 {formatMs(singleFlash?.p95LatencyMs)}；本轮 mean 最低为 {fastestNormal?.label || '—'}（{formatMs(fastestNormal?.meanLatencyMs)}），p95 最低为 {fastestP95?.label || '—'}（{formatMs(fastestP95?.p95LatencyMs)}）。竞速并行在正常场景也出现了更低的 mean/p95，但需结合调用数与成本判断。
           </p>
           <p>
             <span className="text-foreground">故障场景：</span>
-            向主引擎注入 1.5s 超时后，单模型 Pro 完成率 {formatPercent(faultSingleRate)}；
+            向主引擎注入 1.5s 超时后，单模型 Pro 完成率 {formatPercent(faultSingleRate)}，单 Flash 基线 {formatPercent(faultFlashRate)}；
             自动路由 {formatPercent(faultRoute?.completionRate)}、竞速并行 {formatPercent(faultHedge?.completionRate)}、
             融合评审 {formatPercent(faultFuse?.completionRate)}。
-            单模型没有降级路径；自动路由与融合仍保持可用，竞速在个别上游网络抖动下出现失败。多引擎系统可通过候选或降级链生成结果，但并行不能消除所有网络故障。
+            {faultHedge && faultHedge.completionRate < 1
+              ? '单模型没有降级路径；自动路由与融合仍保持可用，竞速在个别上游网络抖动下出现失败。'
+              : '单模型没有降级路径；自动路由、竞速与融合均保持可用。'}
+            多引擎系统可通过候选或降级链生成结果，但并行不能消除所有网络故障。
           </p>
           <p>
             <span className="text-foreground">尾延迟场景：</span>
-            Pro 慢响应 2.5s 时，单模型 p95 为 {formatMs(tailSingleP95)}，竞速并行 p95 为{' '}
-            {formatMs(tailHedgeP95)}，{' '}
+            Pro 慢响应 2.5s 时，单模型 Pro p95 为 {formatMs(tailSingleP95)}，单 Flash 基线 p95 为 {formatMs(tailFlashP95)}，
+            竞速并行 p95 为 {formatMs(tailHedgeP95)}，{' '}
             {tailImprovement >= 0
-              ? `下降约 ${Math.round(tailImprovement * 100)}%`
-              : `上升约 ${Math.round(Math.abs(tailImprovement) * 100)}%`}
+              ? `相对 Pro 下降约 ${Math.round(tailImprovement * 100)}%`
+              : `相对 Pro 上升约 ${Math.round(Math.abs(tailImprovement) * 100)}%`}
             。代价是竞速会多调用一个模型，token 成本更高。
           </p>
           <p>
@@ -273,11 +286,14 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             共 {dataset.compliance.inputHits} 处，均记录改写动作；输出侧命中 {dataset.compliance.outputHits} 处。
             日志中包含完整的“命中 → 改写 → 模型调用 → 输出复检”链路。
           </p>
-          <p className="rounded-xl border border-warning-border bg-warning-soft px-3.5 py-3 text-xs text-warning/80">
+          <p className="rounded-xl border border-warning-border bg-warning-soft px-3.5 py-3 text-xs text-warning">
             <span className="font-medium text-warning">结论：</span>
             在本测试集上，多引擎协同的主要收益是<span className="text-warning">故障注入下的任务完成率</span>
             与<span className="text-warning">慢主引擎时的尾延迟</span>。正常场景的完成率与检查项得分差异较小；
-            融合评审的评委抽检分没有稳定高于单模型 Pro，且需要付出更高的 token 与延迟成本，因此不把它作为默认模式。单模型 Flash 在正常场景延迟最低；如果业务只追求最低延迟，单 Flash 是强基线。多引擎的不可替代价值是主引擎故障/变慢时的可用性，以及高风险任务中的交叉验证。这个结论与产品定位一致：
+            {normalJudgeGap === null
+              ? '本轮评委抽检样本不足；'
+              : `本轮独立评委抽检中，融合评审相对单模型 Pro ${normalJudgeGap >= 0 ? '高' : '低'} ${Math.abs(Math.round(normalJudgeGap))} 分；`}
+            考虑到样本量仍小，且融合需要付出更高的 token 与延迟成本，因此不把它作为默认模式。若只看单模型，单 Flash 是强基线；本轮竞速并行 mean/p95 低于单 Flash，但多调用一个模型，是否采用需结合成本与稳定性。多引擎的不可替代价值还包括主引擎故障/变慢时的可用性，以及高风险任务中的交叉验证。这个结论与产品定位一致：
             默认用自动路由；弱网/尾延迟敏感场景用竞速并行；高风险、需要交叉验证的任务再用融合评审。
           </p>
         </CardContent>
@@ -480,24 +496,24 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
             </p>
             <p>
               <span className="text-foreground">变体：</span>单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审。
-              故障场景额外比较单模型 vs 路由/竞速/融合；尾延迟场景比较单模型 vs 竞速。
+              故障场景额外比较单模型 Pro / 单 Flash / 路由 / 竞速 / 融合；尾延迟场景比较单模型 Pro / 单 Flash / 竞速。
             </p>
             <p>
               <span className="text-foreground">当前模型池：</span>DeepSeek V4.1 Flash / V4 Pro + Qwen Plus（GLM 可选）。
-              原始实验数据在仅 DeepSeek 双模型时采集；跨供应商候选与冒烟结果单独记录。
+              本轮实验已扩展到 5/3/3/2，并加入单 Flash 基线、独立 Qwen 评委与真实故障 mock。
             </p>
             <p>
               <span className="text-foreground">样本：</span>正常场景 {dataset.sampleSizes.normal} 次/变体/用例，
               故障 {dataset.sampleSizes.fault} 次，尾延迟 {dataset.sampleSizes.tail} 次，合规 {dataset.sampleSizes.compliance} 次。
-              样本量较小，结论以工程可用性为主，不宣称统计显著性。
+              样本量为 5/3/3/2，仍偏小；结论以工程可用性为主，不宣称统计显著性。
             </p>
             <p>
               <span className="text-foreground">完成率：</span>由固定验收规则判定（格式、关键参数、结构化字段、合规与安全回复），
               不用主观“看起来不错”作为通过标准。检查项得分是规则通过比例。
             </p>
             <p>
-              <span className="text-foreground">评委抽检：</span>每个用例/变体取 1 份正常样本，由同一套评委提示评分；
-              评委与部分候选存在重叠，因此抽检分只作参考，不作为唯一证据。
+              <span className="text-foreground">评委抽检：</span>正常场景的所有独立样本由 Qwen 评委评分；
+              若 Qwen 是该次候选则跳过抽检，避免候选模型自评。评委分只作参考，不作为唯一证据。
             </p>
             <p>
               <span className="text-foreground">基础设施重试：</span>正常/尾延迟样本出现网络错误时，脚本会重跑该样本（不计入模型降级），
@@ -516,23 +532,23 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           <CardContent className="pt-3">
             <div className="rounded-xl border border-border bg-surface-muted/60 p-3 font-mono text-[10px] leading-5 text-muted-foreground">
               <div>pnpm install</div>
-              <div># 配置 .env.local 中的 DEEPSEEK_API_KEY / 可选 QWEN_API_KEY</div>
+              <div># 配置 DEEPSEEK_API_KEY + QWEN_API_KEY, JUDGE_ENGINE=qwen</div>
               <div>pnpm eval</div>
               <div>pnpm dev</div>
               <div># 打开 /, /compare, /logs, /report</div>
             </div>
             <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
               实验脚本会真实调用模型、写入 SQLite，并生成 data/experiments.json；所有原始记录都在该文件中。
-              也可以直接下载 <a className="text-info/80 hover:text-info" href="/api/experiments">experiments.json</a>。
+              也可以直接下载 <a className="text-info underline underline-offset-2 hover:text-info" href="/api/experiments">experiments.json</a>。
             </p>
-            <div className="mt-4 rounded-xl border border-warning-border bg-warning-soft p-3 text-[11px] leading-relaxed text-warning/75">
+            <div className="mt-4 rounded-xl border border-warning-border bg-warning-soft p-3 text-[11px] leading-relaxed text-warning">
               <div className="flex items-center gap-1.5 font-medium text-warning">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 局限
               </div>
               <p className="mt-1.5">
-                1）原始 83 次对比实验只配置了 DeepSeek 两个模型；当前演示环境已额外启用 Qwen Plus，跨供应商冒烟另见 docs/CROSS_VENDOR_SMOKE.md；2）故障为请求级注入，并非真实上游故障；
-                3）样本量小、评委模型存在候选重叠；4）当前未配置计价，Token 是成本代理指标；5）生产使用需要更完整的内容安全审核。
+                1）本轮实验已启用 DeepSeek 双模型 + Qwen Plus，样本已扩展到 5/3/3/2，并加入单 Flash 基线、独立 Qwen 评委与真实故障 mock（详见 docs/TOP4_EVIDENCE.md）；2）故障注入仍为请求级合成故障，真实故障 mock 只覆盖 provider 层；
+                3）样本量仍偏小，且只有单一评委模型；4）当前未配置计价，Token 是成本代理指标；5）生产使用需要更完整的内容安全审核。
               </p>
             </div>
           </CardContent>
@@ -541,7 +557,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-[11px] text-muted-foreground">
         <div className="flex items-center gap-2">
-          <FlaskConical className="h-3.5 w-3.5 text-muted-foreground/80" />
+          <FlaskConical className="h-3.5 w-3.5 text-muted-foreground" />
           Assignment 0324 · Multi-model orchestration workbench
         </div>
         <div className="flex items-center gap-4">

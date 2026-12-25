@@ -21,7 +21,8 @@ import type {
   Scenario,
 } from '../lib/types';
 
-const SAMPLE_SIZES = { normal: 3, fault: 2, tail: 2, compliance: 2 };
+// Top 4 evidence hardening: expand samples and add the single-Flash baseline.
+const SAMPLE_SIZES = { normal: 5, fault: 3, tail: 3, compliance: 2 };
 
 const VARIANTS: ExperimentVariantMeta[] = [
   { id: 'single_pro', label: '单模型 Pro', color: 'var(--chart-pro)' },
@@ -60,6 +61,15 @@ const FAULT_CONFIGS: RunConfig[] = [
     judge: false,
   },
   {
+    variant: 'single_flash',
+    mode: 'single',
+    engineId: 'flash',
+    fault: { type: 'timeout', engineId: 'flash' },
+    scenario: 'fault',
+    allowHarnessRetry: false,
+    judge: false,
+  },
+  {
     variant: 'route',
     mode: 'route',
     fault: { type: 'timeout' },
@@ -91,6 +101,15 @@ const TAIL_CONFIGS: RunConfig[] = [
     mode: 'single',
     engineId: 'pro',
     fault: { type: 'slow', engineId: 'pro' },
+    scenario: 'tail',
+    allowHarnessRetry: true,
+    judge: false,
+  },
+  {
+    variant: 'single_flash',
+    mode: 'single',
+    engineId: 'flash',
+    fault: { type: 'slow', engineId: 'flash' },
     scenario: 'tail',
     allowHarnessRetry: true,
     judge: false,
@@ -200,7 +219,10 @@ async function executeRun(
   saveRun(result, runConfig.scenario);
   const record = toRecord(result, caseDef, runConfig.variant, runConfig.scenario);
 
-  if (runConfig.judge && runIndex === 0) {
+  const judgeIsCandidate = result.engineAnswers.some(
+    (answer) => answer.role !== 'integrator' && answer.engineId === judgeEngine?.id,
+  );
+  if (runConfig.judge && judgeEngine && !judgeIsCandidate) {
     const judged = await judgeOne(result, caseDef, judgeEngine);
     if (judged) {
       record.judgeScore = judged.score;
@@ -289,7 +311,11 @@ async function main() {
   if (activeEngines.length === 0) {
     throw new Error('No configured engines. Set DEEPSEEK_API_KEY in .env.local first.');
   }
-  const judgeEngine = activeEngines.find((engine) => engine.id === 'pro') || activeEngines[0];
+  const configuredJudgeId = process.env.JUDGE_ENGINE || 'pro';
+  const judgeEngine =
+    activeEngines.find((engine) => engine.id === configuredJudgeId) ||
+    activeEngines.find((engine) => engine.id === 'pro') ||
+    activeEngines[0];
   const normalRecords: EvalRecord[] = [];
   const faultRecords: EvalRecord[] = [];
   const tailRecords: EvalRecord[] = [];

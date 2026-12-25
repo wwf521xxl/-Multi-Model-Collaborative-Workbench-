@@ -1,8 +1,8 @@
 import { getDb } from './db';
 
 const BUDGET_WINDOW_MS = 24 * 60 * 60 * 1000;
-const DEFAULT_RUN_LIMIT = 200;
-const DEFAULT_TOKEN_LIMIT = 600_000;
+const DEFAULT_RUN_LIMIT = 300;
+const DEFAULT_TOKEN_LIMIT = 1_000_000;
 
 export interface BudgetConfig {
   maxRuns: number;

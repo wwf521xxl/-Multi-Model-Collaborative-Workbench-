@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { LogoMark } from '@/components/logo';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { cn } from '@/lib/utils';
 
 const links = [
@@ -40,6 +41,7 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
           <Link
             key={link.href}
             href={link.href}
+            aria-current={active ? 'page' : undefined}
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium transition',
               active
@@ -78,6 +80,7 @@ export function SiteNav() {
         <NavLinks />
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <span className="hidden items-center gap-2 rounded-full border border-success-border bg-success-soft px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-success sm:inline-flex">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" />

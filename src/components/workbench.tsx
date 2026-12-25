@@ -171,11 +171,13 @@ export function Workbench({
   cases,
   initialCaseId,
   initialStats,
+  judgeEngineId,
 }: {
   engines: EnginePublic[];
   cases: BusinessCase[];
   initialCaseId?: string;
   initialStats: WorkbenchStats;
+  judgeEngineId?: string;
 }) {
   const initialCase = useMemo(
     () => cases.find((item) => item.id === initialCaseId) || cases.find((item) => item.id === 'copy') || cases[0],
@@ -218,9 +220,12 @@ export function Workbench({
   const routeFallbacks = activeEngines.filter((engine) => engine.id !== routePrimary?.id);
   const parallelEngines = useMemo(() => {
     if (mode === 'hedge') return selectHedgeEngines(activeEngines);
-    if (mode === 'fuse') return selectFuseEngines(activeEngines);
+    if (mode === 'fuse') {
+      const excludeJudge = selectedCase && !selectedCase.requiresJson && activeEngines.length >= 3;
+      return selectFuseEngines(activeEngines, excludeJudge ? judgeEngineId : undefined);
+    }
     return [];
-  }, [activeEngines, mode]);
+  }, [activeEngines, judgeEngineId, mode, selectedCase]);
 
   useEffect(() => {
     return () => {
@@ -497,17 +502,17 @@ export function Workbench({
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground/80">
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               <span className="inline-flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 text-success/70" />
+                <ShieldCheck className="h-3.5 w-3.5 text-success" />
                 input + output guard
               </span>
               <span className="inline-flex items-center gap-2">
-                <Zap className="h-3.5 w-3.5 text-warning/70" />
+                <Zap className="h-3.5 w-3.5 text-warning" />
                 timeout / 429 / 5xx failover
               </span>
               <span className="inline-flex items-center gap-2">
-                <GitMerge className="h-3.5 w-3.5 text-violet/70" />
+                <GitMerge className="h-3.5 w-3.5 text-violet" />
                 hedge + fuse modes
               </span>
             </div>
@@ -561,11 +566,11 @@ export function Workbench({
               </div>
               <div className="relative mt-4 grid grid-cols-2 gap-2 text-[10px] text-muted-foreground">
                 <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted/60 px-2.5 py-2">
-                  <ShieldCheck className="h-3.5 w-3.5 text-success/80" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-success" />
                   输入 / 输出合规
                 </div>
                 <div className="flex items-center gap-1.5 rounded-lg border border-border bg-surface-muted/60 px-2.5 py-2">
-                  <Zap className="h-3.5 w-3.5 text-warning/80" />
+                  <Zap className="h-3.5 w-3.5 text-warning" />
                   超时 / 限流切换
                 </div>
               </div>
@@ -636,7 +641,7 @@ export function Workbench({
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                       业务用例
                     </span>
-                    <span className="text-[10px] text-muted-foreground/80">{cases.length} 个用例</span>
+                    <span className="text-[10px] text-muted-foreground">{cases.length} 个用例</span>
                   </div>
                   <CaseSelector
                     cases={cases}
@@ -651,7 +656,7 @@ export function Workbench({
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                       调度模式
                     </span>
-                    <span className="text-[10px] text-muted-foreground/80">真实模型调用</span>
+                    <span className="text-[10px] text-muted-foreground">真实模型调用</span>
                   </div>
                   <ModeSelector mode={mode} onChange={handleModeChange} disabled={isRunning} />
                 </div>
@@ -661,7 +666,7 @@ export function Workbench({
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                       调度链
                     </span>
-                    <span className="text-[10px] text-muted-foreground/80">
+                    <span className="text-[10px] text-muted-foreground">
                       {mode === 'route' ? '自动路由' : mode === 'single' ? '基线' : mode === 'hedge' ? '竞速' : '融合'}
                     </span>
                   </div>
@@ -688,7 +693,7 @@ export function Workbench({
                       <div className="flex flex-wrap items-center gap-1.5">
                         {routePrimary ? <EngineChip engine={routePrimary} label="主" /> : null}
                         {routePrimary && routeFallbacks.length > 0 && (
-                          <ArrowRight className="h-3 w-3 text-muted-foreground/80" />
+                          <ArrowRight className="h-3 w-3 text-muted-foreground" />
                         )}
                         {routeFallbacks.map((engine) => (
                           <EngineChip key={engine.id} engine={engine} label="备" />
@@ -721,7 +726,7 @@ export function Workbench({
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                       故障注入
                     </span>
-                    <span className="text-[10px] text-muted-foreground/80">仅本次请求</span>
+                    <span className="text-[10px] text-muted-foreground">仅本次请求</span>
                   </div>
                   <div className={cn('grid gap-2', faultType === 'none' ? 'grid-cols-1' : 'grid-cols-2')}>
                     <Select
@@ -765,7 +770,7 @@ export function Workbench({
                     >
                       {selectedCase?.inputLabel || '任务输入'}
                     </label>
-                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground/80">
+                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                       <span>{input.length} 字符</span>
                       <button
                         type="button"
@@ -792,7 +797,7 @@ export function Workbench({
                         : '输入任务内容'
                     }
                   />
-                  <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground/80">
+                  <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
                     Ctrl / ⌘ + Enter 运行。故障注入会以 injected=true 写入日志，不会触发真实的外部计费错误。
                   </p>
                 </div>
@@ -836,7 +841,7 @@ export function Workbench({
                 </div>
 
                 <div className="rounded-lg border border-border bg-surface-muted/60 px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
-                  当前演示环境接入 {activeEngines.map((engine) => engine.name).join(' + ') || '未检测到模型'}。Qwen / GLM 适配器已内置，配置对应 API Key 后会自动进入调度链。
+                  当前演示环境接入 {activeEngines.map((engine) => engine.name).join(' + ') || '未检测到模型'}。更多供应商适配器已内置，配置对应 API Key 后会自动进入调度链。
                 </div>
               </CardContent>
             </Card>
@@ -897,7 +902,7 @@ export function Workbench({
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">调度未完成</div>
-                  <p className="mt-1 break-words leading-relaxed text-danger/80">{error}</p>
+                  <p className="mt-1 break-words leading-relaxed text-danger">{error}</p>
                 </div>
                 <button
                   type="button"
