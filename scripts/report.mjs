@@ -8,6 +8,7 @@ const datasetPath = path.resolve(process.cwd(), 'data', 'experiments.json');
 const smokePath = path.resolve(process.cwd(), 'data', 'cross-vendor-smoke.json');
 const realFaultPath = path.resolve(process.cwd(), 'data', 'real-fault-smoke.json');
 const a11yPath = path.resolve(process.cwd(), 'artifacts', 'a11y-report.json');
+const manifestPath = path.resolve(process.cwd(), 'artifacts', 'EVIDENCE_MANIFEST.json');
 const outputPath = path.resolve(process.cwd(), 'docs', 'REPORT.md');
 const baseUrl = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const judgeId = process.env.JUDGE_ENGINE || 'pro';
@@ -22,6 +23,9 @@ const dataset = JSON.parse(fs.readFileSync(datasetPath, 'utf8'));
 const smoke = fs.existsSync(smokePath) ? JSON.parse(fs.readFileSync(smokePath, 'utf8')) : null;
 const realFault = fs.existsSync(realFaultPath) ? JSON.parse(fs.readFileSync(realFaultPath, 'utf8')) : null;
 const a11y = fs.existsSync(a11yPath) ? JSON.parse(fs.readFileSync(a11yPath, 'utf8')) : null;
+const manifest = fs.existsSync(manifestPath)
+  ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  : null;
 
 const fmtPercent = (value) => `${Math.round((value || 0) * 100)}%`;
 const fmtMs = (value) => {
@@ -180,6 +184,7 @@ const report = `# 多模型协同调度台：对比报告
 > Assignment 0324 · 生成时间：${new Date(dataset.generatedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })}  
 > 在线应用：${baseUrl}  
 > 原始数据：[data/experiments.json](../data/experiments.json)  
+> 证据清单：commit \`${manifest?.currentCommit?.slice(0, 12) || '—'}\` · dataset \`${manifest?.dataset?.sha256?.slice(0, 12) || '—'}\` · records ${manifest?.dataset?.records ?? '—'}  
 > 应用内报告：${baseUrl}/report${accessNote ? `  \n${accessNote.trimEnd()}` : ''}
 
 ## 1. 结论先行

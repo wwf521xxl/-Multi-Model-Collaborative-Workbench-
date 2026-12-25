@@ -57,6 +57,32 @@ function initialize(db: DatabaseSync): void {
       rating TEXT NOT NULL,
       comment TEXT
     );
+
+    CREATE TABLE IF NOT EXISTS budget_reservations (
+      id TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      estimated_tokens INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_budget_reservations_expires
+      ON budget_reservations(expires_at);
+
+    CREATE TABLE IF NOT EXISTS judge_scores (
+      run_id TEXT NOT NULL,
+      judge_engine_id TEXT NOT NULL,
+      judge_model TEXT,
+      score REAL NOT NULL,
+      rationale TEXT,
+      dimensions TEXT,
+      policy_version TEXT NOT NULL,
+      source TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (run_id, judge_engine_id, policy_version)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_judge_scores_created_at
+      ON judge_scores(created_at DESC);
   `);
 }
 
@@ -312,6 +338,38 @@ export function getStats(): WorkbenchStats {
   };
 }
 
+export interface JudgeScoreRecord {
+  runId: string;
+  judgeEngineId: string;
+  judgeModel?: string;
+  score: number;
+  rationale?: string;
+  dimensions?: Record<string, number>;
+  policyVersion: string;
+  source: 'eval' | 'rejudge';
+  createdAt?: string;
+}
+
+export function saveJudgeScore(record: JudgeScoreRecord): void {
+  getDb()
+    .prepare(
+      `INSERT OR REPLACE INTO judge_scores
+        (run_id, judge_engine_id, judge_model, score, rationale, dimensions, policy_version, source, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      record.runId,
+      record.judgeEngineId,
+      record.judgeModel || null,
+      record.score,
+      record.rationale || null,
+      record.dimensions ? JSON.stringify(record.dimensions) : null,
+      record.policyVersion,
+      record.source,
+      record.createdAt || new Date().toISOString(),
+    );
+}
+
 export function saveFeedback(runId: string, rating: 'up' | 'down', comment?: string): void {
   const db = getDb();
   db.prepare('INSERT INTO feedback (run_id, created_at, rating, comment) VALUES (?, ?, ?, ?)').run(
@@ -322,11 +380,18 @@ export function saveFeedback(runId: string, rating: 'up' | 'down', comment?: str
   );
 }
 
-export function countRuntimeRows(): { runs: number; feedback: number } {
+export function countRuntimeRows(): { runs: number; feedback: number; judgeScores: number } {
   const db = getDb();
   const runs = db.prepare('SELECT COUNT(*) AS count FROM runs').get() as { count?: number } | undefined;
   const feedback = db.prepare('SELECT COUNT(*) AS count FROM feedback').get() as
     | { count?: number }
     | undefined;
-  return { runs: Number(runs?.count || 0), feedback: Number(feedback?.count || 0) };
+  const judgeScores = db.prepare('SELECT COUNT(*) AS count FROM judge_scores').get() as
+    | { count?: number }
+    | undefined;
+  return {
+    runs: Number(runs?.count || 0),
+    feedback: Number(feedback?.count || 0),
+    judgeScores: Number(judgeScores?.count || 0),
+  };
 }

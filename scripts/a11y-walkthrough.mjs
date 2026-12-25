@@ -1,15 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
-import { chromium } from 'playwright-core';
+import { launchBrowser } from './browser.mjs';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local'), quiet: true });
 
 const base = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const outFile = path.resolve(process.cwd(), 'artifacts', 'manual-a11y-report.json');
-const edgePath =
-  process.env.EDGE_PATH ||
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const accessCode = (process.env.DEMO_ACCESS_CODE || '').trim();
 
 async function activeDescription(page) {
@@ -56,11 +53,7 @@ async function findFocusBy(page, predicate, limit = 160) {
   return { active: await activeDescription(page), tabs: limit };
 }
 
-const browser = await chromium.launch({
-  executablePath: edgePath,
-  headless: true,
-  args: ['--no-sandbox', '--disable-gpu'],
-});
+const browser = await launchBrowser();
 
 try {
   const context = await browser.newContext({
@@ -250,7 +243,7 @@ try {
   const report = {
     generatedAt: new Date().toISOString(),
     base,
-    browser: 'Microsoft Edge via playwright-core (Chromium)',
+    browser: 'Microsoft Edge or Playwright Chromium via Playwright',
     screenReader: 'NVDA/VoiceOver not installed in this environment; manual keyboard walkthrough plus Chromium accessibility semantics',
     login,
     skipLink: { focused: skip, result: skipResult },

@@ -3,10 +3,10 @@ config({ path: '.env.local' });
 
 import { BUSINESS_CASES, getCaseById } from '../lib/cases';
 import { resetCircuit } from '../lib/circuit';
-import { saveRun } from '../lib/db';
+import { saveJudgeScore, saveRun } from '../lib/db';
 import { getActiveEngines } from '../lib/engines';
 import { saveExperiments } from '../lib/experiments';
-import { judgeQuality } from '../lib/judge';
+import { JUDGE_POLICY_VERSION, judgeQuality } from '../lib/judge';
 import { runOrchestration } from '../lib/orchestrator';
 import type {
   BusinessCase,
@@ -173,7 +173,7 @@ async function judgeOne(
   result: RunResult,
   caseDef: BusinessCase,
   judgeEngine: ReturnType<typeof getActiveEngines>[number] | undefined,
-): Promise<{ score: number; rationale: string } | null> {
+) {
   if (!judgeEngine || result.status !== 'success' || !result.finalText) return null;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const judged = await judgeQuality({
@@ -182,7 +182,7 @@ async function judgeOne(
       finalText: result.finalText,
       engine: judgeEngine,
     });
-    if (judged) return { score: judged.score, rationale: judged.rationale };
+    if (judged) return judged;
     await sleep(600);
   }
   return null;
@@ -227,6 +227,19 @@ async function executeRun(
     if (judged) {
       record.judgeScore = judged.score;
       record.judgeRationale = judged.rationale;
+      record.judgeEngineId = judged.engineId;
+      record.judgeModel = judgeEngine?.model;
+      record.judgeDimensions = judged.dimensions;
+      saveJudgeScore({
+        runId: result.runId,
+        judgeEngineId: judged.engineId,
+        judgeModel: judgeEngine?.model,
+        score: judged.score,
+        rationale: judged.rationale,
+        dimensions: judged.dimensions,
+        policyVersion: JUDGE_POLICY_VERSION,
+        source: 'eval',
+      });
     }
   }
   return record;

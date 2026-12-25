@@ -1,6 +1,13 @@
 import type { JudgeRuntimeStatus } from './engines';
 
 export interface ReportEvidence {
+  manifest: {
+    generatedAt?: string;
+    currentCommit?: string;
+    datasetCommit?: string;
+    dirtyWorktree?: boolean;
+    dataset?: { sha256?: string; records?: number } | null;
+  } | null;
   smoke: {
     generatedAt?: string;
     runs?: Array<{

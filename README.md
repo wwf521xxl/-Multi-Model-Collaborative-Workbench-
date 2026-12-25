@@ -101,7 +101,7 @@ Next.js Route Handlers（Node Runtime）
 
 ```bash
 cp .env.example .env.local
-# 编辑 .env.local，填写 DEEPSEEK_API_KEY
+# 编辑 .env.local，填写 DEEPSEEK_API_KEY、QWEN_API_KEY（JUDGE_ENGINE=qwen 必需）
 pnpm install
 pnpm dev
 # http://localhost:3000
@@ -132,6 +132,8 @@ pnpm smoke:cross-vendor  # Qwen 单模型 / Flash+Qwen 竞速 / Pro+Flash+Qwen �
 pnpm smoke:real-fault    # 本地 mock 上游验证真实 HTTP 429/500/401/超时（injected=false）
 pnpm a11y                # axe-core：7 路由 × 浅色/深色 WCAG 2 A/AA 审计
 pnpm a11y:manual         # 人工键盘走查 + Chromium 无障碍语义，写 manual-a11y-report.json
+pnpm e2e                 # Playwright E2E：登录、主题、运行、结果 tabs、报告与日志
+pnpm evidence:manifest   # 生成 EVIDENCE_MANIFEST.json（commit/dataset hash/评委元数据）
 pnpm theme-shot          # 点击切换深色主题并保存 home-dark.png
 pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖本机进程）
 ```
@@ -154,6 +156,7 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `RUN_RATE_LIMIT` / `RUN_RATE_WINDOW_MS` | `30` / `60000` | 单 IP 请求限流 |
 | `DEMO_ACCESS_CODE` | — | 设置后启用 `/access` 演示口令门禁；留空关闭 |
 | `DAILY_RUN_LIMIT` / `DAILY_TOKEN_LIMIT` | `300` / `1000000` | 最近 24h 全局运行次数 / Token 预算上限，`0` 为不限 |
+| `BUDGET_RESERVATION_TTL_MS` | `600000` | 并发预算预留的超时清理时间；应大于单次运行 maxDuration |
 | `*_INPUT_PRICE_PER_M` / `*_OUTPUT_PRICE_PER_M` | — | 可选：配置后显示估算成本 |
 
 ---
@@ -241,7 +244,7 @@ Dockerfile / docker-compose.yml / Caddyfile
 ```bash
 # 服务器上
 cp .env.example .env
-# 编辑 .env，填入 DEEPSEEK_API_KEY 与 DOMAIN
+# 编辑 .env，填入 DEEPSEEK_API_KEY、QWEN_API_KEY、DEMO_ACCESS_CODE 与 DOMAIN
 docker compose up -d --build
 ```
 
@@ -257,7 +260,8 @@ docker compose up -d --build
 ## 9. 工程与安全
 
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` 全部通过；GitHub Actions 配置在 `.github/workflows/ci.yml`。
-- 单元测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截、访问口令、预算上限、跨供应商候选选择。
+- CI 的 `quality` job 运行 lint/typecheck/test/build；`browser` job 用 mock provider 启动生产构建，运行 axe 无障碍审计与 Playwright E2E。
+- 单元/集成测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截、访问口令、预算上限与并发预留、SSE 断线取消、真实 HTTP 500/429/超时、跨供应商候选选择与 judge 回退诊断。
 - API 入参使用 zod；输入长度限制；单 IP 限流（默认 30 次/分钟）；模型 Key 只存在服务端环境变量，不写入日志。
 - 已实现 `/access` 演示口令门禁（设置 `DEMO_ACCESS_CODE` 后生效，覆盖页面与 `/api/*`，`/api/health` 与 `/api/access` 除外）和最近 24h 全局运行次数/Token 预算；预算状态见 `/api/health` 的 `budget` 字段。
 - 高风险输出在落库前替换为占位符；公开日志中 PII 已脱敏。
@@ -265,7 +269,7 @@ docker compose up -d --build
 
 **已知局限**（详见报告）：
 
-1. 本轮实验已启用 Qwen Plus，并扩展到 5/3/3/2、加入单 Flash 基线、独立 Qwen 评委与真实故障 mock；样本量仍有限，独立评委也只有 Qwen 一个模型、没有人工盲评。正常场景所有变体完成率均为 100%，本轮竞速并行 mean/p95 低于单 Flash；故障注入下单 Pro 与单 Flash 均为 0%，多引擎均保持 100%。独立 Qwen 抽检融合 97.6（5 份）略高于单 Pro 96.9（15 份），但样本有限且融合成本更高，因此不设为默认。
+1. 本轮实验已启用 Qwen Plus，并扩展到 5/3/3/2、加入单 Flash 基线、独立 Qwen 评委与真实故障 mock；样本量仍有限，独立评委也只有 Qwen 一个模型、没有人工盲评。正常场景所有变体完成率均为 100%，本轮竞速并行 mean/p95 低于单 Flash；故障注入下单 Pro 与单 Flash 均为 0%，多引擎均保持 100%。独立 Qwen 抽检融合 97.6（5 份）略高于单 Pro 97.1（15 份），但样本有限且融合成本更高，因此不设为默认。
 2. 故障注入为请求级合成故障；Top 4 另加 provider 级真实 HTTP 429/500/401/超时 mock，但尚未覆盖完整生产多引擎端到端上游故障。
 3. 样本量已扩展到 5/3/3/2，但仍偏小；p95 接近最大值，结论以工程可用性为主，不宣称统计显著性。
 4. 无障碍已完成 axe 自动审计、人工键盘与 Chromium 无障碍语义走查；当前环境没有 NVDA/VoiceOver 音频读屏器，音频播报和真实系统辅助技术仍建议在验收机器上复核。

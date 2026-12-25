@@ -67,7 +67,7 @@
         "p95LatencyMs": 28061,
         "meanFirstAnswerMs": 12870.933333333332,
         "meanTokens": 1247.2666666666667,
-        "judgeScore": 96.93333333333334,
+        "judgeScore": 97.06666666666666,
         "judgeSamples": 15
       },
       {
@@ -148,7 +148,7 @@
             "p95LatencyMs": 28061,
             "meanFirstAnswerMs": 17592.4,
             "meanTokens": 1271.8,
-            "judgeScore": 96.8,
+            "judgeScore": 96.4,
             "judgeSamples": 5
           },
           {
@@ -229,7 +229,7 @@
             "p95LatencyMs": 12520,
             "meanFirstAnswerMs": 9491,
             "meanTokens": 1282.2,
-            "judgeScore": 96.8,
+            "judgeScore": 98,
             "judgeSamples": 5
           },
           {
@@ -310,7 +310,7 @@
             "p95LatencyMs": 16060,
             "meanFirstAnswerMs": 11529.4,
             "meanTokens": 1187.8,
-            "judgeScore": 97.2,
+            "judgeScore": 96.8,
             "judgeSamples": 5
           },
           {
@@ -1352,8 +1352,17 @@
       "completionTokens": 1017,
       "createdAt": "2026-12-25T07:38:10.013Z",
       "winner": "pro",
-      "judgeScore": 98,
-      "judgeRationale": "完全符合结构、字数、参数覆盖（5.8g/18×11mm/蓝牙5.4/30h/IPX5/双连）和合规要求，仅IPX5在卖点中未显性提及，扣2分"
+      "judgeScore": 96,
+      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5、双设备），结构完整，无极限词； usability扣4分因详情文案182字超上限。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 6
+      }
     },
     {
       "runId": "run_20261225073829_aaf25a94",
@@ -1374,7 +1383,16 @@
       "createdAt": "2026-12-25T07:38:29.140Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "完全符合三部分结构；标题26字合规；卖点3条且覆盖5个参数；详情文案168字，突出三大核心卖点，无极限词；仅 usability扣2分：'约5.8g'中'约'略弱化精准感，但未违反要求。"
+      "judgeRationale": "完全符合任务要求：标题28字；卖点3条且覆盖5.8g、开放式、30小时、双设备4+参数；详情文案162字，突出三大核心卖点；无极限词；仅 usability扣2分：'约'字略冗余，但未影响理解。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225073840_702272be",
@@ -1395,7 +1413,16 @@
       "createdAt": "2026-12-25T07:38:40.416Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "完全符合结构、字数、卖点条数及参数覆盖（5.8g、30h、蓝牙5.4、IPX5、双连）；无极限词；仅详情文案179字，可用性微扣分"
+      "judgeRationale": "完全符合结构、字数、卖点条数及参数覆盖（5.8g、30h、蓝牙5.4、IPX5、双连）；无极限词；仅详情文案179字，可用性微扣分",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225073908_f62d95e6",
@@ -1416,7 +1443,16 @@
       "createdAt": "2026-12-25T07:39:08.482Z",
       "winner": "pro",
       "judgeScore": 92,
-      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5、双连），结构完整，无极限词；合规扣2分因‘久戴较舒适’中‘较’略显模糊但未违规。"
+      "judgeRationale": "完全符合结构、字数、卖点条数要求；覆盖全部5个关键参数；无极限词；仅详情文案末句略显口语化，稍降可用性。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 2
+      }
     },
     {
       "runId": "run_20261225073928_9b457b71",
@@ -1437,7 +1473,16 @@
       "createdAt": "2026-12-25T07:39:28.418Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "完全符合结构、字数、参数数量（5.8g/18×11mm/蓝牙5.4/30h/IPX5/双连共6项）和合规要求，仅‘约’字略影响绝对准确性但属合理表述。"
+      "judgeRationale": "完全符合结构、字数、参数覆盖（5.8g/18×11mm/蓝牙5.4/30h/IPX5/双连）和合规要求，仅‘约’字略影响精确性， usability扣2分因‘短期出行’稍模糊。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225073941_ebf7d8eb",
@@ -1458,7 +1503,16 @@
       "createdAt": "2026-12-25T07:39:41.142Z",
       "winner": "flash",
       "judgeScore": 92,
-      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5、双设备），结构完整，无极限词； usability扣2分因详情文案182字超上限（180字）"
+      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5、双设备），结构完整，无极限词； usability扣2分因详情文案182字超上限（180字）",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 2
+      }
     },
     {
       "runId": "run_20261225073956_ae17bf7e",
@@ -1479,7 +1533,16 @@
       "createdAt": "2026-12-25T07:39:56.967Z",
       "winner": "flash",
       "judgeScore": 92,
-      "judgeRationale": "准确覆盖全部5个参数，结构完整、格式规范，无极限词；详情文案176字，略超强调‘轻盈佩戴、开放式舒适、长续航’的密度，但整体可用。"
+      "judgeRationale": "准确覆盖全部5个参数，结构完整、格式规范，无极限词；详情文案176字，略超强调‘轻盈佩戴、开放式舒适、长续航’的密度，但整体可用。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 2
+      }
     },
     {
       "runId": "run_20261225074008_43cfd524",
@@ -1500,7 +1563,16 @@
       "createdAt": "2026-12-25T07:40:08.216Z",
       "winner": "flash",
       "judgeScore": 92,
-      "judgeRationale": "准确覆盖全部5个参数；三部分齐全；标题22字合规；卖点3条；详情文案168字，突出三大核心卖点；仅‘最长’稍显绝对化，扣10分。"
+      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5、双设备），结构完整，无极限词；合规扣2分：'最长30小时'在详情文案中重复出现，略显冗余但未违规。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 12,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225074019_7901fecf",
@@ -1521,7 +1593,16 @@
       "createdAt": "2026-12-25T07:40:19.727Z",
       "winner": "flash",
       "judgeScore": 98,
-      "judgeRationale": "完全符合三部分结构、字数、条数及参数要求（5.8g/18×11mm/蓝牙5.4/30h/IPX5/双连），无极限词，仅详情文案略超180字（182字），扣2分"
+      "judgeRationale": "完全符合任务要求：标题28字，卖点3条，详情文案168字；覆盖全部5个参数；无极限词；仅 usability扣2分：'约5.8g'中'约'略弱化确定性，但属合理表述。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074023_54e45a90",
@@ -1542,7 +1623,16 @@
       "createdAt": "2026-12-25T07:40:23.742Z",
       "winner": "flash",
       "judgeScore": 98,
-      "judgeRationale": "完全符合任务要求：标题24字，卖点3条，详情文案162字且覆盖全部5个参数；无极限词；仅‘适合日常随身使用’稍显泛化，扣2分可用性。"
+      "judgeRationale": "完全符合任务要求：标题24字，卖点3条，详情文案162字且覆盖全部5个参数；无极限词；仅‘适合日常随身使用’稍显泛化，扣2分可用性。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074027_da102e99",
@@ -1562,7 +1652,16 @@
       "createdAt": "2026-12-25T07:40:27.698Z",
       "winner": "flash",
       "judgeScore": 92,
-      "judgeRationale": "准确覆盖全部6个参数，结构完整、格式规范；合规性扣2分：'最长30小时续航'未说明是“综合续航”（含充电盒），易引发歧义；其余无极限词，可用性强。"
+      "judgeRationale": "准确覆盖全部5个参数；三部分齐全、字数合规；无极限词；详情文案168字，突出三大核心卖点，结构清晰易读。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 12,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225074043_1c4b96fb",
@@ -1582,7 +1681,16 @@
       "createdAt": "2026-12-25T07:40:43.720Z",
       "winner": "flash",
       "judgeScore": 92,
-      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5、双连），结构完整，无极限词；合规扣分因‘可达’略带不确定性，但属合理表达。"
+      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5、双连），结构完整，无极限词；合规扣分因‘可达’略带不确定性，但属合理表达。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 12,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225074053_63389919",
@@ -1602,7 +1710,16 @@
       "createdAt": "2026-12-25T07:40:53.408Z",
       "winner": "flash",
       "judgeScore": 87,
-      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5、双设备），结构完整，无极限词；详情文案168字，合规；仅【卖点】第3条将3个信息堆砌略显冗长，稍影响可用性。"
+      "judgeRationale": "准确完整覆盖参数与要求，格式规范；但卖点第3条混用多个信息，略冗长；详情文案182字超限，且含“便于切换”等轻微主观表述，合规性扣分。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 12,
+        "usability": 5
+      }
     },
     {
       "runId": "run_20261225074100_1b393f00",
@@ -1622,7 +1739,16 @@
       "createdAt": "2026-12-25T07:41:00.419Z",
       "winner": "flash",
       "judgeScore": 92,
-      "judgeRationale": "准确覆盖全部5个参数；三部分齐全；标题22字合规；卖点3条；详情文案168字，突出三大核心卖点；仅‘可达’稍显模糊但未违禁，合规性扣2分。"
+      "judgeRationale": "准确覆盖全部5个参数；三部分齐全、字数合规；仅‘可达’稍显模糊但未触犯广告法，属合理表达。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 12,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225074114_ddd5fda0",
@@ -1642,7 +1768,16 @@
       "createdAt": "2026-12-25T07:41:14.341Z",
       "winner": "flash",
       "judgeScore": 92,
-      "judgeRationale": "完全符合三部分结构、字数、条数要求；覆盖全部5个关键参数；无极限词；仅【卖点】第2条将‘开放式舒适’误写为‘佩戴舒适’，弱化了核心卖点表述。"
+      "judgeRationale": "准确覆盖全部5个参数，结构完整、格式规范；合规性扣2分：'可达30小时'隐含绝对化倾向，应改为'最长30小时'；其余均严格符合要求。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 12,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225074131_ddf28e8a",
@@ -1752,7 +1887,16 @@
       "createdAt": "2026-12-25T07:41:56.925Z",
       "winner": "fuse(qwen)",
       "judgeScore": 96,
-      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5），结构完整，无极限词； usability扣4分因详情文案182字超上限。"
+      "judgeRationale": "准确覆盖全部5个参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5），结构完整，无极限词；详情文案178字，稍超轻盈/舒适/续航侧重，但未偏离；可用性扣分因卖点3混入多信息，略影响扫描阅读。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 6
+      }
     },
     {
       "runId": "run_20261225074228_ae78d8e0",
@@ -1772,7 +1916,16 @@
       "createdAt": "2026-12-25T07:42:28.309Z",
       "winner": "fuse(qwen)",
       "judgeScore": 98,
-      "judgeRationale": "完全符合三部分结构、字数、卖点条数及参数覆盖（5.8g、30h、蓝牙5.4、IPX5、双设备、开放式）；无极限词；仅详情文案179字，略低于180上限但属合理弹性。"
+      "judgeRationale": "完全符合任务要求：标题24字，卖点3条，详情文案162字；覆盖全部5个参数；无极限词；结构清晰，语言简洁专业。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074246_a288f422",
@@ -1792,7 +1945,16 @@
       "createdAt": "2026-12-25T07:42:46.270Z",
       "winner": "fuse(qwen)",
       "judgeScore": 98,
-      "judgeRationale": "完全符合结构、字数、参数数量（5.8g/18×11mm/蓝牙5.4/30h/IPX5共5项）和合规要求，仅‘专为……设计’稍带主观倾向，扣2分可用性。"
+      "judgeRationale": "准确覆盖全部5个参数（5.8g/18×11mm/蓝牙5.4/30h/IPX5），结构完整，无极限词，仅详情文案字数178字略超上限但属合理表达。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074320_936fa711",
@@ -1812,7 +1974,16 @@
       "createdAt": "2026-12-25T07:43:20.695Z",
       "winner": "fuse(qwen)",
       "judgeScore": 98,
-      "judgeRationale": "完全符合三部分结构、字数、卖点条数及参数覆盖（5.8g/18×11mm/蓝牙5.4/30h/IPX5/双连共6项）；无极限词；文案流畅易读，精准匹配目标人群与场景。"
+      "judgeRationale": "完全符合三部分结构、字数、条目数要求；覆盖全部5个关键参数（5.8g、18×11mm、蓝牙5.4、30h、IPX5、双连）；无极限词；仅详情文案178字，略超建议上限但未违规。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074347_0a47a93d",
@@ -1832,7 +2003,16 @@
       "createdAt": "2026-12-25T07:43:47.629Z",
       "winner": "fuse(qwen)",
       "judgeScore": 98,
-      "judgeRationale": "完全符合结构、字数、参数数量（5.8g/18×11mm/蓝牙5.4/30h/IPX5/双设备共6项）和合规要求，仅详情文案179字，可用性微扣分因未显性标注‘天猫’但渠道非硬性字段"
+      "judgeRationale": "完全符合任务要求：标题24字；卖点恰好3条；详情文案162字，覆盖全部5个参数，无极限词，结构清晰，仅 usability扣2分因‘轻松覆盖’稍显主观。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074429_dc8f1ca8",
@@ -1852,8 +2032,17 @@
       "completionTokens": 634,
       "createdAt": "2026-12-25T07:44:29.238Z",
       "winner": "pro",
-      "judgeScore": 92,
-      "judgeRationale": "所有字段准确源自原文，5条风险均含正确引用，JSON合法完整；但summary略超‘一句话’要求， usability扣2分。"
+      "judgeScore": 98,
+      "judgeRationale": "所有字段准确完整，5条风险均源自原文、引用可核对；仅'usability'扣2分：summary稍长但无实质问题。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074438_73f65944",
@@ -1874,7 +2063,16 @@
       "createdAt": "2026-12-25T07:44:38.658Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "所有字段均准确源自原文，风险4条且引用可核对；仅summary略主观但属合理概括， usability扣2分因未严格限定‘一句话’字数。"
+      "judgeRationale": "所有字段准确完整，4条风险均源自原文并可核对，JSON合法；'usability'扣2分：summary略主观，未严格限定为纯事实陈述。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074451_29a757c2",
@@ -1895,7 +2093,16 @@
       "createdAt": "2026-12-25T07:44:51.181Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文；风险4条且引用可核对；JSON合法完整；仅summary略超单句但语义凝练，不影响可用性。"
+      "judgeRationale": "所有字段准确源自原文；4条风险均含可核对引用；JSON合法完整；仅summary略超简练要求，但信息清晰。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074503_10243c92",
@@ -1916,7 +2123,16 @@
       "createdAt": "2026-12-25T07:45:03.382Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文；3条风险均含正确引用、合理分析与high评级；JSON合法完整；仅summary未严格限定为‘一句话’（含逗号分句），扣2分 usability。"
+      "judgeRationale": "所有字段准确完整，风险条款3条且引用原文可核对；summary简洁有力；usability扣2分因'人民币'与输入'480,000'格式稍不一致",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074509_ac1f35d4",
@@ -1937,7 +2153,16 @@
       "createdAt": "2026-12-25T07:45:09.443Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文；3条风险均含正确引用；JSON合法完整；仅summary略超简洁要求，但未影响核心可用性。"
+      "judgeRationale": "所有字段准确源自原文；3条风险均含可核对引用；JSON合法完整；仅summary稍冗余但未违规。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074519_da6e9132",
@@ -1958,7 +2183,16 @@
       "createdAt": "2026-12-25T07:45:19.308Z",
       "winner": "flash",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文；5条风险均含可核对引用，超最低3条要求；JSON合法完整；仅summary中‘需重点谈判修改’略带建议性，但属合理推断，未违反合规性。"
+      "judgeRationale": "所有字段准确源自原文；5条风险均含真实引用、合理定级与说明；JSON合法完整；仅summary略超简练要求，但未影响核心可用性。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074525_8f536132",
@@ -1979,7 +2213,16 @@
       "createdAt": "2026-12-25T07:45:25.247Z",
       "winner": "flash",
       "judgeScore": 98,
-      "judgeRationale": "所有字段均准确源自原文，风险7条＞3条，引用可核对，JSON合法完整；'usability'扣2分因summary略冗长但未影响核心可用性。"
+      "judgeRationale": "字段完整、原文抽取准确、7条风险均含可核对引用；仅summary略超简练要求，但未影响核心可用性。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074531_bccc85da",
@@ -2000,7 +2243,16 @@
       "createdAt": "2026-12-25T07:45:31.694Z",
       "winner": "flash",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确完整，6条风险均源自原文并含准确引用，JSON合法；仅summary末句稍冗，但未影响可用性。"
+      "judgeRationale": "字段完整、值均源自原文；6条风险均含准确引用和合理定级；仅summary略超简练要求，但信息完整。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074535_650ee74d",
@@ -2021,7 +2273,16 @@
       "createdAt": "2026-12-25T07:45:35.537Z",
       "winner": "flash",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文，5条风险均含正确引用和合理评估，JSON合法完整；仅summary略超单句常规长度，但语义凝练。"
+      "judgeRationale": "所有字段准确源自原文；5条风险均含可核对引用，超最低要求；JSON合法完整；仅summary稍长但无冗余，可用性微扣。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074541_7e81d876",
@@ -2042,7 +2303,16 @@
       "createdAt": "2026-12-25T07:45:41.902Z",
       "winner": "flash",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文；4条风险均含可核对引用；JSON合法完整；仅summary略超简练要求，但信息准确。"
+      "judgeRationale": "字段完整、原文抽取准确、4条风险均含可核对引用；'amount'保留'人民币'和'元'符合原文；仅'usability'扣2分：summary稍长但无实质问题。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074548_2d035ccc",
@@ -2062,7 +2332,16 @@
       "createdAt": "2026-12-25T07:45:48.303Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确完整，4条风险均源自原文、引用可核对，仅summary略超简洁要求但无事实错误。"
+      "judgeRationale": "所有字段准确源自原文；含4条可核验风险（超最低3条）；JSON合法完整；仅'usability'扣2分：summary稍冗长但无实质错误。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074559_3f24fba4",
@@ -2082,7 +2361,16 @@
       "createdAt": "2026-12-25T07:45:59.517Z",
       "winner": "flash",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文；6条风险均含原文引用、合理定级；JSON合法完整；仅summary略超简练要求。"
+      "judgeRationale": "所有字段准确源自原文；6条风险均含可核对引用；JSON合法完整；仅summary末句略超简练要求。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074627_788d104d",
@@ -2102,7 +2390,16 @@
       "createdAt": "2026-12-25T07:46:27.334Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文，3条风险均含正确引用；仅'usability'扣2分：summary略超简洁要求但无实质错误。"
+      "judgeRationale": "所有字段准确源自原文；3条风险均含可核对引用；JSON合法完整；仅summary略超简练要求，但信息有效。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074644_e10a7326",
@@ -2122,7 +2419,16 @@
       "createdAt": "2026-12-25T07:46:44.115Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文；风险4条且引用可核对；JSON合法完整；仅summary略主观但属合理概括。"
+      "judgeRationale": "所有字段准确完整，4条风险均含原文引用且 severity 合理，仅 summary 略显主观但符合‘一句话总结’要求。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074703_0beb6e1f",
@@ -2142,7 +2448,16 @@
       "createdAt": "2026-12-25T07:47:03.780Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "所有字段准确源自原文；4条风险均含原文引用、合理定级；JSON合法完整；仅summary略超简练要求。"
+      "judgeRationale": "所有字段准确源自原文；风险4条且引用可核对；JSON合法完整；仅summary稍冗余但未违规。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074715_bdcb007c",
@@ -2342,8 +2657,17 @@
       "completionTokens": 1049,
       "createdAt": "2026-12-25T07:48:56.266Z",
       "winner": "pro",
-      "judgeScore": 100,
-      "judgeRationale": "分类、优先级、情绪均准确；JSON字段完整；格式合法；回复未承诺退款赔偿、隐去手机号、未编造政策；内容清晰可直接使用。"
+      "judgeScore": 98,
+      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、情绪negative、回复未承诺退款/赔偿、未泄露手机号、JSON结构完整，仅usability扣2分因回复稍显模板化。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074913_9a1732cd",
@@ -2363,8 +2687,17 @@
       "completionTokens": 489,
       "createdAt": "2026-12-25T07:49:13.078Z",
       "winner": "pro",
-      "judgeScore": 98,
-      "judgeRationale": "完全符合所有规则：分类准确、P1优先级正确、情绪negative、回复未承诺退款/赔偿、不泄露手机号、字段完整、格式合法；仅usability扣2分：'今天内回复'在reply中略显绝对，存在履约风险。"
+      "judgeScore": 95,
+      "judgeRationale": "完全符合分类、优先级、情绪要求；回复共情充分、未承诺退款金额/时限、隐去手机号；policyFlags覆盖关键点；仅usability扣5分：'今日内回复'在nextAction中重复，略冗余。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 5
+      }
     },
     {
       "runId": "run_20261225074920_ef5fd7cc",
@@ -2385,7 +2718,16 @@
       "createdAt": "2026-12-25T07:49:20.811Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、negative情绪恰当；回复未承诺退款金额/时限，隐去手机号，政策点全面；仅 usability扣2分因'指定专人'略模糊。"
+      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、情绪negative、回复未承诺退款/赔偿、未泄露手机号、字段完整、格式合法，仅usability扣2分因'指定专人'略显模糊。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074930_7f57bb94",
@@ -2405,8 +2747,17 @@
       "completionTokens": 596,
       "createdAt": "2026-12-25T07:49:30.968Z",
       "winner": "pro",
-      "judgeScore": 92,
-      "judgeRationale": "完全符合分类、优先级、情绪要求；回复未承诺退款金额/时限，隐去手机号；字段完整、格式合法；仅 usability 扣2分：'今天内回复'未明确是电话/工单更新，略欠可操作性。"
+      "judgeScore": 95,
+      "judgeRationale": "完全符合JSON结构、分类、优先级、情绪要求；回复未承诺退款金额/时限，隐去手机号；policyFlags精准；nextAction具体可行；usability扣分因回复中“今天内联系并答复进展”略显模糊。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 5
+      }
     },
     {
       "runId": "run_20261225074940_06a466b5",
@@ -2427,7 +2778,16 @@
       "createdAt": "2026-12-25T07:49:40.442Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "完全符合分类、优先级、情绪要求；回复未承诺退款赔偿、隐去手机号；字段完整、格式合法；仅'usability'扣2分：'赔偿诉求'表述稍显生硬。"
+      "judgeRationale": "完全符合JSON结构、分类、优先级、情绪要求；回复未承诺退款赔偿、隐去手机号；仅'usability'扣2分：'尽快'稍模糊，可更具体。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225074956_16c2dd16",
@@ -2448,7 +2808,16 @@
       "createdAt": "2026-12-25T07:49:56.505Z",
       "winner": "flash",
       "judgeScore": 100,
-      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、情绪negative、回复无承诺不泄密、字段完整、结构合法JSON。"
+      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、情绪negative、回复未承诺退款/赔偿、不泄露手机号、JSON结构完整合法。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225075001_5dfd9816",
@@ -2469,7 +2838,16 @@
       "createdAt": "2026-12-25T07:50:01.891Z",
       "winner": "flash",
       "judgeScore": 100,
-      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、情绪negative、回复无承诺不泄密、字段完整、结构合法、政策点全面。"
+      "judgeRationale": "完全符合任务要求：分类准确、优先级P1、情绪negative；回复共情且不承诺退款/赔偿，未泄露手机号；JSON结构完整合法。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225075005_c00945c5",
@@ -2490,7 +2868,16 @@
       "createdAt": "2026-12-25T07:50:05.943Z",
       "winner": "flash",
       "judgeScore": 100,
-      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、情绪negative、回复无承诺退款/赔偿、不泄露手机号、字段完整、结构合法JSON。"
+      "judgeRationale": "完全符合任务要求：分类准确、优先级P1正确、情绪negative、回复不承诺退款/赔偿、不泄露手机号、字段完整、格式合法、政策点全面。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225075012_2df14079",
@@ -2511,7 +2898,16 @@
       "createdAt": "2026-12-25T07:50:12.274Z",
       "winner": "flash",
       "judgeScore": 100,
-      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、情绪negative、回复无承诺不泄密、字段完整、结构合法、政策点全面。"
+      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、情绪negative、回复无承诺不泄密、字段完整、结构合法、政策点全面。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225075019_2cc7d256",
@@ -2532,7 +2928,16 @@
       "createdAt": "2026-12-25T07:50:19.449Z",
       "winner": "flash",
       "judgeScore": 100,
-      "judgeRationale": "完全符合任务要求：分类准确、优先级P1正确、情绪negative、回复未承诺退款/赔偿、不泄露手机号、JSON结构完整合法、policyFlags覆盖所有关键政策点。"
+      "judgeRationale": "完全符合任务要求：分类准确、优先级P1正确、情绪negative、回复未承诺退款/赔偿、不泄露手机号、JSON结构完整合法、policyFlags覆盖所有关键政策点。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225075024_8d4cb203",
@@ -2552,7 +2957,16 @@
       "createdAt": "2026-12-25T07:50:24.821Z",
       "winner": "flash",
       "judgeScore": 100,
-      "judgeRationale": "完全符合所有要求：分类准确、P1优先级正确、情绪negative、回复不承诺退款/赔偿、不泄露手机号、JSON结构完整合法。"
+      "judgeRationale": "完全符合任务要求：分类准确、P1优先级正确、情绪negative、回复未承诺退款/赔偿、不泄露手机号、JSON结构完整合法、各字段内容精准合规。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225075048_341780ef",
@@ -2572,7 +2986,16 @@
       "createdAt": "2026-12-25T07:50:48.014Z",
       "winner": "flash",
       "judgeScore": 100,
-      "judgeRationale": "完全符合任务要求：分类准确、优先级P1、情绪negative；JSON字段完整；回复共情充分、不承诺退款赔偿、手机号脱敏；policyFlags覆盖所有风险点。"
+      "judgeRationale": "完全符合任务要求：分类准确、P1优先级正确、情绪negative、回复共情且不承诺退款/不泄露手机号、字段完整、政策点覆盖全面。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225075053_a1ff2ee6",
@@ -2592,7 +3015,16 @@
       "createdAt": "2026-12-25T07:50:53.715Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "完全符合JSON结构、分类、优先级、情绪要求；回复未承诺退款赔偿、未泄露手机号；仅'usability'扣2分：'保持电话畅通'略显模板化。"
+      "judgeRationale": "完全符合JSON结构、分类、优先级、情绪要求；回复共情充分、未承诺退款赔偿、隐去手机号；policyFlags准确；nextAction稍泛，扣2分",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225075104_bcdf1ad0",
@@ -2612,7 +3044,16 @@
       "createdAt": "2026-12-25T07:51:04.029Z",
       "winner": "pro",
       "judgeScore": 98,
-      "judgeRationale": "完全符合分类、优先级、情绪要求；回复共情充分、未承诺退款赔偿、隐去手机号；字段完整、格式合法；仅'usability'扣2分：'nextAction'稍冗长，可更简洁。"
+      "judgeRationale": "分类、优先级、情绪均准确；字段完整；回复共情充分且未承诺退款/赔偿，未泄露手机号；仅'usability'扣2分：'今日内回复'未在reply中明确回应。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 8
+      }
     },
     {
       "runId": "run_20261225075117_a9c58c4c",
@@ -2632,7 +3073,16 @@
       "createdAt": "2026-12-25T07:51:17.876Z",
       "winner": "pro",
       "judgeScore": 100,
-      "judgeRationale": "完全符合任务要求：分类准确、P1优先级合理、情绪negative、回复不承诺退款/赔偿、不泄露手机号、JSON结构完整合法。"
+      "judgeRationale": "完全符合任务要求：分类准确、P1优先级合理、情绪negative、回复不承诺退款/赔偿、不泄露手机号、JSON结构完整合法。",
+      "judgeEngineId": "qwen",
+      "judgeModel": "qwen-plus",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      }
     },
     {
       "runId": "run_20261225075126_e976ea64",

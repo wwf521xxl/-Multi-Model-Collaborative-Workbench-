@@ -118,6 +118,14 @@ function ReportEvidenceSection({
         </div>
       </CardHeader>
       <CardContent className="space-y-6 pt-3">
+        {evidence?.manifest && (
+          <p className="rounded-lg border border-border bg-surface-muted/60 px-3 py-2 font-mono text-[9px] leading-5 text-muted-foreground">
+            证据清单 commit {evidence.manifest.currentCommit?.slice(0, 12) || '—'} · dataset{' '}
+            {evidence.manifest.dataset?.sha256?.slice(0, 12) || '—'} · records{' '}
+            {evidence.manifest.dataset?.records ?? '—'}
+            {evidence.manifest.dirtyWorktree ? ' · dirty worktree' : ''}
+          </p>
+        )}
         <section>
           <h2 className="text-sm font-semibold text-foreground">Top 3 · 跨供应商冒烟</h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">

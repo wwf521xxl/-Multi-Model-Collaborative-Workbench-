@@ -37,6 +37,8 @@ describe('budget config', () => {
       maxTokens: 600000,
       usedRuns: 200,
       usedTokens: 12345,
+      reservedRuns: 0,
+      reservedTokens: 0,
       remainingRuns: 0,
       remainingTokens: 587655,
       allowed: false,

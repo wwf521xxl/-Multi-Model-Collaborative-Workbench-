@@ -1,16 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { chromium } from 'playwright-core';
 import { loginIfNeeded } from './auth.mjs';
+import { launchBrowser } from './browser.mjs';
 
 const require = createRequire(import.meta.url);
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const base = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const outFile = path.resolve(process.cwd(), 'artifacts', 'a11y-report.json');
-const edgePath =
-  process.env.EDGE_PATH ||
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 
 const routes = [
   ['home', '/'],
@@ -22,11 +19,7 @@ const routes = [
   ['access', '/access'],
 ];
 
-const browser = await chromium.launch({
-  executablePath: edgePath,
-  headless: true,
-  args: ['--no-sandbox', '--disable-gpu'],
-});
+const browser = await launchBrowser();
 
 try {
   const context = await browser.newContext({

@@ -14,6 +14,7 @@
     "screenshots": "node scripts/screenshots.mjs",
     "theme-shot": "node scripts/theme-screenshot.mjs",
     "evidence": "node scripts/evidence-screenshots.mjs",
+    "e2e": "node scripts/e2e-smoke.mjs",
     "public-check": "node scripts/public-check.mjs",
     "smoke:cross-vendor": "node scripts/cross-vendor-smoke.mjs",
     "smoke:real-fault": "tsx scripts/real-fault-smoke.ts",
@@ -21,6 +22,7 @@
     "a11y": "node scripts/a11y-audit.mjs",
     "a11y:manual": "node scripts/a11y-walkthrough.mjs",
     "report": "node scripts/report.mjs",
+    "evidence:manifest": "tsx scripts/evidence-manifest.ts",
     "checkpoint": "node scripts/checkpoint.mjs",
     "tunnel": "node node_modules/tunnelmole/dist/bin/tunnelmole.js 3000",
     "start:standalone": "node scripts/start-standalone.mjs"
@@ -52,6 +54,7 @@
     "esbuild": "0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
+    "playwright": "^1.66.1",
     "playwright-core": "^1.66.1",
     "tsx": "^4.23.16",
     "tunnelmole": "^2.4.4",

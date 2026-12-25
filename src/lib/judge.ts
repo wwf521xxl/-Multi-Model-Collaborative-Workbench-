@@ -2,6 +2,8 @@ import { callEngine } from './providers';
 import { parseJsonObject } from './validators';
 import type { BusinessCase, EngineConfig, JudgeResult } from './types';
 
+export const JUDGE_POLICY_VERSION = 'judge-v1';
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

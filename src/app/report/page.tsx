@@ -25,6 +25,7 @@ function readJson<T>(relativePath: string): T | null {
 
 export default function ReportPage() {
   const evidence: ReportEvidence = {
+    manifest: readJson<ReportEvidence['manifest']>('data/EVIDENCE_MANIFEST.json'),
     smoke: readJson<ReportEvidence['smoke']>('data/cross-vendor-smoke.json'),
     realFault: readJson<ReportEvidence['realFault']>('data/real-fault-smoke.json'),
     a11y: readJson<ReportEvidence['a11y']>('data/a11y-report.json'),

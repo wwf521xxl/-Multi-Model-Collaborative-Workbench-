@@ -272,6 +272,9 @@ export interface EvalRecord {
   error?: string;
   judgeScore?: number;
   judgeRationale?: string;
+  judgeEngineId?: string;
+  judgeModel?: string;
+  judgeDimensions?: Record<string, number>;
 }
 
 export interface ExperimentVariantMeta {

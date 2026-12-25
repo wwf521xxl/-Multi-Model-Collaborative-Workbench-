@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { analyzeCompliance } from '@/lib/compliance';
-import { budgetDeniedMessage, getBudgetStatus } from '@/lib/budget';
+import {
+  budgetDeniedMessage,
+  estimateBudgetTokens,
+  releaseReservation,
+  reserveBudget,
+} from '@/lib/budget';
 import { CUSTOM_CASE, getCaseById } from '@/lib/cases';
 import { saveRun } from '@/lib/db';
 import { jsonResponse } from '@/lib/http';
@@ -148,11 +153,15 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  let budget: ReturnType<typeof getBudgetStatus>;
+  const runId = `run_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
+  let budget: ReturnType<typeof reserveBudget>;
   try {
-    budget = getBudgetStatus();
+    budget = reserveBudget(
+      runId,
+      estimateBudgetTokens(input.length, caseDef.maxTokens, parsedBody.mode),
+    );
   } catch (error) {
-    console.error('[api/run] budget check failed', error);
+    console.error('[api/run] budget reservation failed', error);
     return jsonResponse(
       { error: 'BUDGET_CHECK_FAILED', message: '预算检查暂时不可用，请稍后重试。' },
       { status: 503 },
@@ -168,8 +177,6 @@ export async function POST(request: Request): Promise<Response> {
       { status: 429 },
     );
   }
-
-  const runId = `run_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
   const scenario: Scenario =
     parsedBody.faultType !== 'none'
       ? 'fault'
@@ -180,6 +187,12 @@ export async function POST(request: Request): Promise<Response> {
   const encoder = new TextEncoder();
   let closed = false;
   let heartbeat: ReturnType<typeof setInterval> | undefined;
+  const runAbort = new AbortController();
+  const abortRun = () => {
+    if (!runAbort.signal.aborted) runAbort.abort();
+  };
+  if (request.signal.aborted) abortRun();
+  else request.signal.addEventListener('abort', abortRun, { once: true });
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -222,7 +235,7 @@ export async function POST(request: Request): Promise<Response> {
               ? undefined
               : { type: parsedBody.faultType, engineId: parsedBody.faultEngineId || undefined },
           runId,
-          signal: request.signal,
+          signal: runAbort.signal,
           onStep: (step) => send({ type: 'step', step }),
         });
 
@@ -261,6 +274,8 @@ export async function POST(request: Request): Promise<Response> {
         send({ type: 'done', runId, status: 'failed' });
       } finally {
         if (heartbeat) clearInterval(heartbeat);
+        request.signal.removeEventListener('abort', abortRun);
+        releaseReservation(runId);
         closed = true;
         try {
           controller.close();
@@ -272,6 +287,8 @@ export async function POST(request: Request): Promise<Response> {
     cancel() {
       closed = true;
       if (heartbeat) clearInterval(heartbeat);
+      request.signal.removeEventListener('abort', abortRun);
+      abortRun();
     },
   });
 

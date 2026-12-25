@@ -2,10 +2,10 @@ import { config } from 'dotenv';
 config({ path: '.env.local' });
 
 import { getCaseById } from '../src/lib/cases';
-import { getRun } from '../src/lib/db';
+import { getRun, saveJudgeScore } from '../src/lib/db';
 import { getActiveEngines } from '../src/lib/engines';
 import { loadExperiments, saveExperiments } from '../src/lib/experiments';
-import { judgeQuality } from '../src/lib/judge';
+import { JUDGE_POLICY_VERSION, judgeQuality } from '../src/lib/judge';
 
 async function main() {
   const dataset = loadExperiments();
@@ -60,6 +60,19 @@ async function main() {
     }
     record.judgeScore = judgedResult.score;
     record.judgeRationale = judgedResult.rationale;
+    record.judgeEngineId = judgedResult.engineId;
+    record.judgeModel = judgeEngine.model;
+    record.judgeDimensions = judgedResult.dimensions;
+    saveJudgeScore({
+      runId: record.runId,
+      judgeEngineId: judgedResult.engineId,
+      judgeModel: judgeEngine.model,
+      score: judgedResult.score,
+      rationale: judgedResult.rationale,
+      dimensions: judgedResult.dimensions,
+      policyVersion: JUDGE_POLICY_VERSION,
+      source: 'rejudge',
+    });
     judged += 1;
     console.log(
       `[rejudge] ${record.caseId.padEnd(8)} ${(record.variant || 'unknown').padEnd(12)} ${record.runId} judge=${judgedResult.score}`,
