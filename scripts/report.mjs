@@ -1,5 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import dotenv from 'dotenv';
+
+dotenv.config({ path: path.resolve(process.cwd(), '.env.local'), quiet: true });
 
 const datasetPath = path.resolve(process.cwd(), 'data', 'experiments.json');
 const outputPath = path.resolve(process.cwd(), 'docs', 'REPORT.md');
@@ -103,14 +106,19 @@ const screenshots = [
   ['敏感词合规现场（验收截图）', 'artifacts/screenshots/compliance-run.png'],
   ['故障切换日志（验收截图）', 'artifacts/screenshots/logs-failover.png'],
   ['公网链接实测', 'artifacts/screenshots/public-tunnelmole-run.png'],
+  ['访问控制门禁', 'artifacts/screenshots/access-gate.png'],
 ].filter(([, file]) => fs.existsSync(path.resolve(process.cwd(), file)));
+
+const accessNote = process.env.DEMO_ACCESS_CODE?.trim()
+  ? '> 访问控制：当前入口启用演示口令，口令请向维护者获取。  \n'
+  : '';
 
 const report = `# 多模型协同调度台：对比报告
 
 > Assignment 0324 · 生成时间：${new Date(dataset.generatedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })}  
 > 在线应用：${baseUrl}  
 > 原始数据：[data/experiments.json](../data/experiments.json)  
-> 应用内报告：${baseUrl}/report
+> 应用内报告：${baseUrl}/report${accessNote ? `  \n${accessNote.trimEnd()}` : ''}
 
 ## 1. 结论先行
 

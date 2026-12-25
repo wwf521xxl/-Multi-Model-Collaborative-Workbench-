@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { analyzeCompliance } from '@/lib/compliance';
+import { budgetDeniedMessage, getBudgetStatus } from '@/lib/budget';
 import { CUSTOM_CASE, getCaseById } from '@/lib/cases';
 import { saveRun } from '@/lib/db';
 import { jsonResponse } from '@/lib/http';
@@ -144,6 +145,27 @@ export async function POST(request: Request): Promise<Response> {
     return jsonResponse(
       { error: 'INPUT_TOO_LONG', message: `输入不能超过 ${maxInputChars()} 个字符` },
       { status: 413 },
+    );
+  }
+
+  let budget: ReturnType<typeof getBudgetStatus>;
+  try {
+    budget = getBudgetStatus();
+  } catch (error) {
+    console.error('[api/run] budget check failed', error);
+    return jsonResponse(
+      { error: 'BUDGET_CHECK_FAILED', message: '预算检查暂时不可用，请稍后重试。' },
+      { status: 503 },
+    );
+  }
+  if (!budget.allowed) {
+    return jsonResponse(
+      {
+        error: 'BUDGET_EXCEEDED',
+        message: budgetDeniedMessage(budget),
+        budget,
+      },
+      { status: 429 },
     );
   }
 

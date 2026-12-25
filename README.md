@@ -9,7 +9,7 @@
 ![pnpm](https://img.shields.io/badge/pnpm-11.28-F69220?logo=pnpm&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-**在线预览**：当前临时隧道 <https://tadm9z-ip-111-79-187-31.tunnelmole.net>（免费预览链接，随本机隧道进程存活；长期验收请使用 [部署说明](#部署) 部署到 VPS / 容器平台）。  
+**在线预览**：当前临时隧道 <https://tadm9z-ip-111-79-187-31.tunnelmole.net>（已启用演示口令，口令由项目维护者提供；免费预览链接，随本机隧道进程存活；长期验收请使用 [部署说明](#部署) 部署到 VPS / 容器平台）。  
 **对比报告**：[`docs/REPORT.md`](docs/REPORT.md) · 应用内 `/report`  
 **演示动线**：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)  
 **架构说明**：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **部署说明**：[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
@@ -103,6 +103,8 @@ pnpm dev
 # http://localhost:3000
 ```
 
+> 如果设置了 `DEMO_ACCESS_CODE`，浏览器会先跳到 `/access`；输入口令后写入 12 小时有效的 HttpOnly Cookie。留空该变量可关闭门禁。演示口令不要写进 README 或提交到 Git。
+
 生产模式：
 
 ```bash
@@ -120,6 +122,8 @@ pnpm typecheck     # tsc --noEmit
 pnpm test          # Vitest：合规、校验器、调度器
 pnpm eval          # 真实调用模型，生成 data/experiments.json 与 SQLite 运行记录
 pnpm screenshots   # 用本机 Edge 截取全页截图（需要 playwright-core）
+pnpm evidence      # 重新截取故障切换/合规/日志证据截图
+pnpm public-check  # 登录后通过 BASE_URL 做一次公网实测并截图
 pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖本机进程）
 ```
 
@@ -139,6 +143,8 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `DATABASE_PATH` | `./data/workbench.sqlite` | SQLite 路径 |
 | `CIRCUIT_FAILURE_THRESHOLD` / `CIRCUIT_OPEN_MS` | `3` / `30000` | 熔断参数 |
 | `RUN_RATE_LIMIT` / `RUN_RATE_WINDOW_MS` | `30` / `60000` | 单 IP 请求限流 |
+| `DEMO_ACCESS_CODE` | — | 设置后启用 `/access` 演示口令门禁；留空关闭 |
+| `DAILY_RUN_LIMIT` / `DAILY_TOKEN_LIMIT` | `200` / `600000` | 最近 24h 全局运行次数 / Token 预算上限，`0` 为不限 |
 | `*_INPUT_PRICE_PER_M` / `*_OUTPUT_PRICE_PER_M` | — | 可选：配置后显示估算成本 |
 
 ---
@@ -170,7 +176,7 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `POST` | `/api/feedback` | 结果反馈（up/down） |
 | `POST` | `/api/admin/reset` | 重置全部或单个熔断器 |
 
-`POST /api/run` 示例：
+`POST /api/run` 示例（本地未设置 `DEMO_ACCESS_CODE` 时可直接调用；启用门禁后需先访问 `/access` 获取授权 Cookie）：
 
 ```bash
 curl -N -X POST http://localhost:3000/api/run \
@@ -238,8 +244,9 @@ docker compose up -d --build
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` 全部通过；GitHub Actions 配置在 `.github/workflows/ci.yml`。
 - 单元测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截。
 - API 入参使用 zod；输入长度限制；单 IP 限流（默认 30 次/分钟）；模型 Key 只存在服务端环境变量，不写入日志。
+- 已实现 `/access` 演示口令门禁（设置 `DEMO_ACCESS_CODE` 后生效，覆盖页面与 `/api/*`，`/api/health` 与 `/api/access` 除外）和最近 24h 全局运行次数/Token 预算；预算状态见 `/api/health` 的 `budget` 字段。
 - 高风险输出在落库前替换为占位符；公开日志中 PII 已脱敏。
-- 演示环境管理页无鉴权；生产部署前应加管理员登录、审计与密钥轮换。
+- **Key 轮换流程**：在 DeepSeek / 千问 / 智谱控制台生成新 Key → 更新 `.env.local`（不要提交）→ 重启服务 → 撤销旧 Key；密钥只放服务端环境变量。当前演示环境已启用统一口令门禁，生产仍建议管理员独立登录、审计与 IP allowlist。
 
 **已知局限**（详见报告）：
 

@@ -1,4 +1,5 @@
 import { getCircuitSnapshot } from '@/lib/circuit';
+import { getBudgetStatus } from '@/lib/budget';
 import { getEngineStatuses } from '@/lib/engines';
 import { jsonResponse } from '@/lib/http';
 
@@ -18,5 +19,6 @@ export async function GET(): Promise<Response> {
       role: engine.role,
     })),
     circuits: getCircuitSnapshot(),
+    budget: getBudgetStatus(),
   });
 }

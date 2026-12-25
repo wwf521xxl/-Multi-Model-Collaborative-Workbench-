@@ -123,6 +123,7 @@ feedback(id, run_id, created_at, rating, comment)
 
 - API Key 只在服务端环境变量中，不写入日志、不返回给客户端；`.env.local` 不提交。
 - 输入长度上限、单 IP 限流、zod 校验；SSE 有 heartbeat。
+- 设置 `DEMO_ACCESS_CODE` 后启用 `/access` 演示口令门禁（页面与 `/api/*`，`/api/health` 除外）；`/api/run` 另有最近 24h 运行次数/Token 预算。
 - 高风险输出不落库原文；PII 在输入/输出两侧脱敏。
-- 管理页在当前演示环境没有鉴权，这是已知限制；生产部署必须加管理员鉴权与审计。
+- 演示口令覆盖管理页但不等于生产级管理员鉴权；生产仍建议独立管理员登录、IP allowlist 与审计，并轮换所有已暴露的模型 Key。
 - 演示词表不是生产级内容安全系统；生产建议接入云内容安全 API 与人工复核。

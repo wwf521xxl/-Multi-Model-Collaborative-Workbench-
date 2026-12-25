@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { loginIfNeeded } from './auth.mjs';
 
 const base = process.env.BASE_URL || 'http://localhost:3000';
 const outDir = path.resolve(process.cwd(), 'artifacts', 'screenshots');
@@ -32,6 +33,10 @@ try {
     locale: 'zh-CN',
     timezoneId: 'Asia/Shanghai',
   });
+
+  const authPage = await context.newPage();
+  await loginIfNeeded(authPage, base);
+  await authPage.close();
 
   for (const [name, route] of pages) {
     const page = await context.newPage();

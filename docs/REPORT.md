@@ -3,7 +3,8 @@
 > Assignment 0324 · 生成时间：2026/12/25 12:25:15  
 > 在线应用：https://tadm9z-ip-111-79-187-31.tunnelmole.net  
 > 原始数据：[data/experiments.json](../data/experiments.json)  
-> 应用内报告：https://tadm9z-ip-111-79-187-31.tunnelmole.net/report
+> 应用内报告：https://tadm9z-ip-111-79-187-31.tunnelmole.net/report  
+> 访问控制：当前入口启用演示口令，口令请向维护者获取。
 
 ## 1. 结论先行
 
@@ -113,6 +114,10 @@
 ### 公网链接实测
 
 ![公网链接实测](../artifacts/screenshots/public-tunnelmole-run.png)
+
+### 访问控制门禁
+
+![访问控制门禁](../artifacts/screenshots/access-gate.png)
 
 
 ## 9. 方法与局限

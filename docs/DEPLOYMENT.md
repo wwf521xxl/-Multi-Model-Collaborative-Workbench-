@@ -132,19 +132,23 @@ CIRCUIT_FAILURE_THRESHOLD=3
 CIRCUIT_OPEN_MS=30000
 RUN_RATE_LIMIT=30
 RUN_RATE_WINDOW_MS=60000
+DEMO_ACCESS_CODE=change-me
+DAILY_RUN_LIMIT=200
+DAILY_TOKEN_LIMIT=600000
 ```
 
 ## 6. 域名与 HTTPS
 
 - Caddyfile 使用 `{$DOMAIN}` 环境变量；Compose 会从 `.env` 注入。
 - 如果暂时没有域名：可先在本地/服务器用 `http://IP:3000` 做功能验收，但不建议把 3000 端口裸露在公网。
-- 免费临时预览：本次交付使用 `localhost.run` 临时隧道；免费隧道会限速、域名可能轮换，仅用于演示，长期验收请按本文部署。
+- 免费临时预览：本次交付使用 `tunnelmole` 临时隧道；免费隧道会限速、随机地址在会话到期后变化，仅用于演示，长期验收请按本文部署。
+- 当前演示环境已通过 `DEMO_ACCESS_CODE` 启用 `/access` 口令门禁；部署到新环境时请设置自己的口令并重新生成授权 Cookie。
 
 ## 7. 安全清单（生产）
 
-- 给 `/admin` 加管理员登录/鉴权（当前演示环境未加）。
-- `ADMIN_TOKEN` 类机制建议在网关层增加；不要在浏览器暴露模型 Key。
-- 限制单 IP 速率、每日 token 预算、并发数。
+- 演示环境已启用统一演示口令门禁（`DEMO_ACCESS_CODE`，覆盖页面与 API）；生产仍建议给 `/admin` 单独加管理员登录/鉴权，并对管理操作做审计。
+- 限制单 IP 速率、每日 token 预算、并发数（已有最近 24h 运行次数/Token 预算，见 `.env.example`）。
+- 生产部署后请轮换所有已暴露的模型 Key：在供应商控制台新建 Key → 更新 `.env.local` / 密钥管理 → 重启服务 → 撤销旧 Key。
 - 配置 `data/` 的备份与轮转；不要在日志中长期保留 PII。
 - 使用 HTTPS，关闭目录列表，限制请求体大小。
 - 接入云内容安全 API 与人工复核，替代/增强本地演示词表。

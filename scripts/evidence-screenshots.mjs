@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { loginIfNeeded } from './auth.mjs';
 
 const base = process.env.BASE_URL || 'http://localhost:3000';
 const outDir = path.resolve(process.cwd(), 'artifacts', 'screenshots');
@@ -36,6 +37,7 @@ try {
   }
 
   const page = await context.newPage();
+  await loginIfNeeded(page, base);
   await page.goto(base, { waitUntil: 'networkidle', timeout: 60000 });
   await page.waitForTimeout(1200);
 

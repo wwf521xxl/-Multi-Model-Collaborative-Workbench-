@@ -13,6 +13,7 @@
     "eval": "tsx src/scripts/eval.ts",
     "screenshots": "node scripts/screenshots.mjs",
     "evidence": "node scripts/evidence-screenshots.mjs",
+    "public-check": "node scripts/public-check.mjs",
     "report": "node scripts/report.mjs",
     "checkpoint": "node scripts/checkpoint.mjs",
     "tunnel": "node node_modules/tunnelmole/dist/bin/tunnelmole.js 3000",
