@@ -47,9 +47,28 @@ function main(): void {
       sha256('artifacts/manual-a11y-report.json') === sha256('data/manual-a11y-report.json'),
   };
   const status = git(['status', '--porcelain']);
+  const judgeCoverage = dataset
+    ? dataset.normal.overall.map((row) => ({
+        variant: row.variant,
+        label: row.label,
+        judgeSamples: row.judgeSamples,
+        judgeScore: row.judgeScore,
+      }))
+    : [];
+  const judgeEngines = dataset
+    ? Object.entries(
+        dataset.raw
+          .filter((record) => record.scenario === 'normal' && typeof record.judgeScore === 'number')
+          .reduce<Record<string, number>>((acc, record) => {
+            const key = record.judgeEngineId || 'unknown';
+            acc[key] = (acc[key] || 0) + 1;
+            return acc;
+          }, {}),
+      ).map(([id, samples]) => ({ id, samples }))
+    : [];
   const manifest = {
     generatedAt: new Date().toISOString(),
-    currentCommit: git(['rev-parse', 'HEAD']),
+    codeCommit: git(['rev-parse', 'HEAD']),
     datasetCommit: git(['log', '-1', '--format=%H', '--', 'data/experiments.json']),
     dirtyWorktree: status.length > 0,
     node: process.version,
@@ -62,6 +81,8 @@ function main(): void {
       model: engine.model,
     })),
     judge,
+    judgeCoverage,
+    judgeEngines,
     dataset: dataset
       ? {
           generatedAt: dataset.generatedAt,
@@ -95,12 +116,12 @@ function main(): void {
     console.log(`[evidence] wrote ${file}`);
   }
   console.log(
-    `[evidence] commit=${manifest.currentCommit.slice(0, 12)} dataset=${manifest.dataset?.sha256?.slice(0, 12) || '—'} dirty=${manifest.dirtyWorktree}`,
+    `[evidence] codeCommit=${manifest.codeCommit.slice(0, 12)} dataset=${manifest.dataset?.sha256?.slice(0, 12) || '—'} dirty=${manifest.dirtyWorktree}`,
   );
-  if (manifest.currentCommit && !consistency.a11y) {
+  if (manifest.codeCommit && !consistency.a11y) {
     console.warn('[evidence] warning: artifacts/a11y-report.json and data/a11y-report.json differ');
   }
-  if (manifest.currentCommit && !consistency.manualA11y) {
+  if (manifest.codeCommit && !consistency.manualA11y) {
     console.warn(
       '[evidence] warning: artifacts/manual-a11y-report.json and data/manual-a11y-report.json differ',
     );

@@ -17,6 +17,7 @@ type ModelBehavior = 'ok' | 'fail500' | 'rate429' | 'slow';
 
 let baseUrl = '';
 let server: http.Server;
+const originalJudge = process.env.JUDGE_ENGINE;
 
 const behaviors: Record<string, ModelBehavior> = {
   'mock-ok': 'ok',
@@ -63,7 +64,7 @@ function makeEngines(overrides: Partial<Record<'flash' | 'pro' | 'qwen', string>
 
 async function runCopy(
   engines: EngineConfig[],
-  mode: 'single' | 'route' = 'route',
+  mode: 'single' | 'route' | 'hedge' | 'fuse' = 'route',
   engineId?: string,
 ): Promise<RunResult> {
   const caseDef = getCaseById('copy');
@@ -75,6 +76,7 @@ async function runCopy(
 }
 
 beforeAll(async () => {
+  process.env.JUDGE_ENGINE = 'qwen';
   server = http.createServer((request, response) => {
     let raw = '';
     request.on('data', (chunk) => {
@@ -122,6 +124,8 @@ afterEach(() => resetCircuit());
 
 afterAll(async () => {
   resetCircuit();
+  if (originalJudge === undefined) delete process.env.JUDGE_ENGINE;
+  else process.env.JUDGE_ENGINE = originalJudge;
   await new Promise<void>((resolve, reject) =>
     server.close((error) => (error ? reject(error) : resolve())),
   );
@@ -161,6 +165,46 @@ describe('real HTTP fault end-to-end orchestration', () => {
     expect(answer?.ok).toBe(false);
     expect(answer?.status).toBe('timeout');
     expect(result.trace.some((step) => step.detail?.includes('TIMEOUT'))).toBe(true);
+  });
+
+  it('keeps hedge available when one real candidate fails', async () => {
+    const result = await runCopy(
+      makeEngines({ flash: 'mock-fail', pro: 'mock-ok', qwen: 'mock-ok' }),
+      'hedge',
+    );
+    const failed = result.engineAnswers.find((answer) => answer.engineId === 'flash');
+    const succeeded = result.engineAnswers.find((answer) => answer.engineId === 'qwen');
+    expect(result.status).toBe('success');
+    expect(failed?.ok).toBe(false);
+    expect(failed?.injected).toBe(false);
+    expect(succeeded?.ok).toBe(true);
+  });
+
+  it('keeps fuse available when one real candidate fails', async () => {
+    const result = await runCopy(
+      makeEngines({ flash: 'mock-fail', pro: 'mock-ok', qwen: 'mock-ok' }),
+      'fuse',
+    );
+    const failed = result.engineAnswers.find(
+      (answer) => answer.engineId === 'flash' && answer.role === 'candidate',
+    );
+    expect(result.status).toBe('success');
+    expect(failed?.ok).toBe(false);
+    expect(failed?.injected).toBe(false);
+    expect(result.engineAnswers.find((answer) => answer.engineId === 'pro')?.ok).toBe(true);
+  });
+
+  it('falls back to the best fuse candidate when the real judge call fails', async () => {
+    const result = await runCopy(
+      makeEngines({ flash: 'mock-ok', pro: 'mock-ok', qwen: 'mock-fail' }),
+      'fuse',
+    );
+    expect(result.status).toBe('success');
+    expect(result.notes.some((note) => note.includes('融合评审失败'))).toBe(true);
+    expect(result.engineAnswers.every((answer) => answer.injected === false)).toBe(true);
+    expect(result.engineAnswers.some((answer) => answer.engineId === 'qwen' && !answer.ok)).toBe(
+      true,
+    );
   });
 
   it('opens the circuit after repeated real failures and skips the failing engine', async () => {

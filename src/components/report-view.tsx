@@ -108,6 +108,33 @@ function ReportEvidenceSection({
   const judgeSamples = dataset.normal.overall
     .map((row) => `${row.label} ${row.judgeSamples}`)
     .join('、');
+  const judgeEngineBreakdown = Object.entries(
+    dataset.raw
+      .filter((record) => record.scenario === 'normal' && typeof record.judgeScore === 'number')
+      .reduce<Record<string, number>>((acc, record) => {
+        const key = record.judgeEngineId || 'unknown';
+        acc[key] = (acc[key] || 0) + 1;
+        return acc;
+      }, {}),
+  )
+    .map(([id, samples]) => `${id} ${samples}`)
+    .join('、');
+  const loginVerified =
+    manual?.login?.initialFocus?.visible === true && manual.login.submittedWithEnter === true;
+  const skipLinkVerified =
+    manual?.skipLink?.focused?.visible === true && manual?.skipLink?.result?.mainFocused === true;
+  const themeSteps = manual?.themeToggle?.length || 0;
+  const quickRunVerified =
+    manual?.quickRun?.found === true &&
+    (manual.quickRun.traceLogCount || 0) > 0 &&
+    manual.quickRun.traceTabAfterKeyboard?.logVisible === true;
+  const chartsCount = manual?.charts?.count || 0;
+  const chartsLabelled = manual?.charts?.labelled || 0;
+  const noHorizontalOverflow =
+    (manual?.zoom?.length || 0) > 0 &&
+    (manual?.zoom || []).every(
+      (item) => (item.scrollWidth || 0) <= (item.clientWidth || 0),
+    );
 
   return (
     <Card className="mt-6">
@@ -120,7 +147,8 @@ function ReportEvidenceSection({
       <CardContent className="space-y-6 pt-3">
         {evidence?.manifest && (
           <p className="rounded-lg border border-border bg-surface-muted/60 px-3 py-2 font-mono text-[9px] leading-5 text-muted-foreground">
-            证据清单 commit {evidence.manifest.currentCommit?.slice(0, 12) || '—'} · dataset{' '}
+            证据清单代码提交{' '}
+            {(evidence.manifest.codeCommit || evidence.manifest.currentCommit)?.slice(0, 12) || '—'} · dataset{' '}
             {evidence.manifest.dataset?.sha256?.slice(0, 12) || '—'} · records{' '}
             {evidence.manifest.dataset?.records ?? '—'}
             {evidence.manifest.dirtyWorktree ? ' · dirty worktree' : ''}
@@ -178,7 +206,9 @@ function ReportEvidenceSection({
                   judge.fallback ? '（回退）' : ''
                 }${judge.overlapsCandidates ? '（与文本融合候选重叠）' : ''}。`
               : '当前没有可用的评委引擎。'}
-            <span className="ml-1 text-foreground/70">历史抽检样本：{judgeSamples}。</span>
+            <span className="ml-1 text-foreground/70">
+              历史抽检样本：{judgeSamples}。评委引擎：{judgeEngineBreakdown || '—'}。
+            </span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             本地 mock 上游返回真实 HTTP 429/500/401 与超时，`injected=false`；记录如下。
@@ -237,20 +267,32 @@ function ReportEvidenceSection({
           {manual ? (
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted-foreground">
               <li>
-                登录：初始焦点在演示口令输入框，Enter 提交；跳过链接落到 `main-content`。
+                {loginVerified
+                  ? '登录：Enter 提交通过，初始焦点位于演示口令输入框。'
+                  : '登录：本次走查未完整验证。'}
+                {skipLinkVerified
+                  ? '跳过链接落到 `main-content`。'
+                  : '跳过链接未验证。'}
               </li>
               <li>
-                主题：浅色 → 深色 → 跟随系统三态循环，localStorage 与按钮可访问名称同步变化。
+                {themeSteps >= 3
+                  ? `主题：已验证 ${themeSteps} 次连续切换，覆盖浅色/深色/跟随系统循环。`
+                  : '主题：三态循环未完整验证。'}
               </li>
               <li>
-                运行：快捷动作可由键盘触发，结果 tabs 使用 aria-pressed，时间线 role=log / aria-live=polite，日志滚动区可聚焦。
+                {quickRunVerified
+                  ? '运行：快捷动作可由键盘触发，结果 tabs 使用 aria-pressed；时间线 role=log、aria-live=polite，切换时间线后可见。'
+                  : '运行：本记录未完整验证快捷运行或时间线键盘切换。'}
               </li>
               <li>
                 {manual.logsRegion?.exists ? '日志滚动区可键盘访问；' : '日志滚动区缺失；'}
                 {manual.reducedMotion?.prefersReducedMotion
                   ? 'prefers-reduced-motion 下动画/过渡近似关闭；'
                   : 'reduced-motion 未验证；'}
-                720/360 宽度下首页无横向溢出。
+                {noHorizontalOverflow
+                  ? '720/360 宽度下首页无横向溢出；'
+                  : '窄屏宽度验证缺失或存在溢出；'}
+                图表 {chartsLabelled}/{chartsCount} 带有可访问名称。
               </li>
               <li>
                 读屏语义：当前环境未安装 NVDA/VoiceOver 音频读屏器；已完成键盘与 Chromium 无障碍语义走查，真实读屏器仍需人工复核。
@@ -700,7 +742,7 @@ export function ReportView({
             </p>
             <p>
               <span className="text-foreground">当前模型池：</span>DeepSeek V4.1 Flash / V4 Pro + Qwen Plus（GLM 可选）。
-              本轮实验已扩展到 5/3/3/2，并加入单 Flash 基线、独立 Qwen 评委与真实故障 mock。
+              本轮实验已扩展到 5/3/3/2，并加入单 Flash 基线、Qwen/Pro 独立评委回退与真实故障 mock。
             </p>
             <p>
               <span className="text-foreground">样本：</span>正常场景 {dataset.sampleSizes.normal} 次/变体/用例，
@@ -752,8 +794,8 @@ export function ReportView({
                 局限
               </div>
               <p className="mt-1.5">
-                1）本轮实验已启用 DeepSeek 双模型 + Qwen Plus，样本已扩展到 5/3/3/2，并加入单 Flash 基线、独立 Qwen 评委与真实故障 mock（详见 docs/TOP4_EVIDENCE.md）；2）故障注入仍为请求级合成故障，真实故障 mock 只覆盖 provider 层；
-                3）样本量仍偏小，且只有单一评委模型；4）当前未配置计价，Token 是成本代理指标；5）生产使用需要更完整的内容安全审核。
+                1）本轮实验已启用 DeepSeek 双模型 + Qwen Plus，样本已扩展到 5/3/3/2，并加入单 Flash 基线、Qwen/Pro 独立评委回退与真实故障 mock（详见 docs/TOP4_EVIDENCE.md）；2）故障注入仍为请求级合成故障，真实故障 mock 只覆盖 provider 层；
+                3）样本量仍偏小，且结构化 fuse 的 3 个 active 候选全部重叠、仍无独立评委；Qwen 与 Pro 的绝对分不可直接横向比较；4）当前未配置计价，Token 是成本代理指标；5）生产使用需要更完整的内容安全审核。
               </p>
             </div>
           </CardContent>

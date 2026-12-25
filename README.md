@@ -133,7 +133,8 @@ pnpm smoke:real-fault    # 本地 mock 上游验证真实 HTTP 429/500/401/超�
 pnpm a11y                # axe-core：7 路由 × 浅色/深色 WCAG 2 A/AA 审计
 pnpm a11y:manual         # 人工键盘走查 + Chromium 无障碍语义，写 manual-a11y-report.json
 pnpm e2e                 # Playwright E2E：登录、主题、运行、结果 tabs、报告与日志
-pnpm evidence:manifest   # 生成 EVIDENCE_MANIFEST.json（commit/dataset hash/评委元数据）
+pnpm evidence:manifest   # 生成 EVIDENCE_MANIFEST.json（codeCommit/dataset hash/评委元数据）
+pnpm archive:runs        # 保留/归档 SQLite 运行记录（默认 dry-run；加 --apply 才删除）
 pnpm theme-shot          # 点击切换深色主题并保存 home-dark.png
 pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖本机进程）
 ```
@@ -148,7 +149,7 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | OpenAI 兼容地址 |
 | `DEEPSEEK_FLASH_MODEL` / `DEEPSEEK_PRO_MODEL` | `deepseek-flash` / `deepseek-v4-pro` | 模型名可覆盖 |
 | `QWEN_API_KEY` / `ZHIPU_API_KEY` | Qwen | Qwen 是当前演示的第二供应商与独立评委，默认必须配置；ZHIPU/GLM 仍为可选 |
-| `JUDGE_ENGINE` | `qwen` | 独立评委；当前 Qwen 同时是部分模式的候选，Open 文本融合时会从候选中剔除；Qwen 缺失时 `/api/health` 暴露实际评委与 fallback/overlap 警告 |
+| `JUDGE_ENGINE` | `qwen` | 首选独立评委；若它出现在本次候选中，自动回退到独立 active engine（当前 hedge 使用 Pro）；仍重叠才跳过；`/api/health` 暴露 fallback/overlap |
 | `REASONING_EFFORT` | `low` | 演示环境降低推理 token 与延迟 |
 | `MAX_INPUT_CHARS` | `12000` | 单次输入上限 |
 | `DATABASE_PATH` | `./data/workbench.sqlite` | SQLite 路径 |
@@ -157,6 +158,9 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `DEMO_ACCESS_CODE` | — | 设置后启用 `/access` 演示口令门禁；留空关闭 |
 | `DAILY_RUN_LIMIT` / `DAILY_TOKEN_LIMIT` | `300` / `1000000` | 最近 24h 全局运行次数 / Token 预算上限，`0` 为不限 |
 | `BUDGET_RESERVATION_TTL_MS` | `600000` | 并发预算预留的超时清理时间；应大于单次运行 maxDuration |
+| `EVAL_SAMPLE_NORMAL` / `EVAL_SAMPLE_FAULT` / `EVAL_SAMPLE_TAIL` / `EVAL_SAMPLE_COMPLIANCE` | `5 / 3 / 3 / 2` | `pnpm eval` 各场景样本数，可按机器与预算覆盖 |
+
+> 本机验收 `.env.local` 已将 `DAILY_RUN_LIMIT` / `DAILY_TOKEN_LIMIT` 调整为 `500` / `2000000`，代码默认值仍为较保守的 `300` / `1000000`。
 | `*_INPUT_PRICE_PER_M` / `*_OUTPUT_PRICE_PER_M` | — | 可选：配置后显示估算成本 |
 
 ---
@@ -167,7 +171,7 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 - **5 个变体**：单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审。
 - **场景**：正常、故障注入（主引擎 1.5s 超时）、尾延迟（Pro 2.5s 慢响应）、合规演练（输入极限词）。
 - **客观指标**：完成率由规则判定；检查项得分是规则通过比例；延迟为端到端；token 为成本代理。
-- **评委抽检**：对正常场景的所有独立样本评分；当前 `JUDGE_ENGINE=qwen`，若 Qwen 是该次候选则跳过抽检，避免候选重叠。只有单一评委模型，没有人工盲评。
+- **评委抽检**：首选 `JUDGE_ENGINE=qwen`；如果首选评委是候选，则自动使用独立 active engine 回退（当前 hedge 使用 Pro 15 份）；所有 active engine 都重叠时跳过（当前结构化 fuse）。当前共 65 份独立样本，没有人工盲评。
 - **基础设施重试**：正常/尾延迟样本遇网络错误会重跑该样本（不计作模型降级），故障注入样本不重跑。
 - **跨供应商冒烟**：当前部署额外启用 Qwen Plus；`pnpm smoke:cross-vendor` 会验证单模型 Qwen、Flash+Qwen 竞速、Pro+Flash+Qwen 融合，记录见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。
 - **真实上游故障 mock**：`pnpm smoke:real-fault` 用本地 HTTP 上游返回真实 429/500/401 与超时（`injected=false`），验证 provider 的错误识别；记录见 [`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)。
@@ -261,7 +265,7 @@ docker compose up -d --build
 
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` 全部通过；GitHub Actions 配置在 `.github/workflows/ci.yml`。
 - CI 的 `quality` job 运行 lint/typecheck/test/build；`browser` job 用 mock provider 启动生产构建，运行 axe 无障碍审计与 Playwright E2E。
-- 单元/集成测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截、访问口令、预算上限与并发预留、SSE 断线取消、真实 HTTP 500/429/超时、跨供应商候选选择与 judge 回退诊断。
+- 单元/集成测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截、访问口令、预算上限与并发预留、SSE 断线取消、真实 HTTP 500/429/超时、hedge/fuse 真实候选与评委故障、跨供应商候选选择、SQLite stats 聚合与日志分页、judge 回退诊断。
 - API 入参使用 zod；输入长度限制；单 IP 限流（默认 30 次/分钟）；模型 Key 只存在服务端环境变量，不写入日志。
 - 已实现 `/access` 演示口令门禁（设置 `DEMO_ACCESS_CODE` 后生效，覆盖页面与 `/api/*`，`/api/health` 与 `/api/access` 除外）和最近 24h 全局运行次数/Token 预算；预算状态见 `/api/health` 的 `budget` 字段。
 - 高风险输出在落库前替换为占位符；公开日志中 PII 已脱敏。
@@ -269,11 +273,11 @@ docker compose up -d --build
 
 **已知局限**（详见报告）：
 
-1. 本轮实验已启用 Qwen Plus，并扩展到 5/3/3/2、加入单 Flash 基线、独立 Qwen 评委与真实故障 mock；样本量仍有限，独立评委也只有 Qwen 一个模型、没有人工盲评。正常场景所有变体完成率均为 100%，本轮竞速并行 mean/p95 低于单 Flash；故障注入下单 Pro 与单 Flash 均为 0%，多引擎均保持 100%。独立 Qwen 抽检融合 97.6（5 份）略高于单 Pro 97.1（15 份），但样本有限且融合成本更高，因此不设为默认。
+1. 本轮实验已启用 Qwen Plus，并扩展到 5/3/3/2、加入单 Flash 基线、Qwen/Pro 独立评委回退与真实故障 mock；样本量仍有限，没有人工盲评。正常场景所有变体完成率均为 100%，本轮竞速并行 mean/p95 低于单 Flash；故障注入下单 Pro 与单 Flash 均为 0%，多引擎均保持 100%。独立抽检单 Pro 97.1（15 份）、hedge 98.2（15 份）、融合 97.6（5 份），结构化融合仍无独立评委；样本有限且融合成本更高，因此不设为默认。
 2. 故障注入为请求级合成故障；Top 4 另加 provider 级真实 HTTP 429/500/401/超时 mock，但尚未覆盖完整生产多引擎端到端上游故障。
 3. 样本量已扩展到 5/3/3/2，但仍偏小；p95 接近最大值，结论以工程可用性为主，不宣称统计显著性。
 4. 无障碍已完成 axe 自动审计、人工键盘与 Chromium 无障碍语义走查；当前环境没有 NVDA/VoiceOver 音频读屏器，音频播报和真实系统辅助技术仍建议在验收机器上复核。
-5. 评委为独立 Qwen；包含 Qwen 候选的样本（hedge、结构化 fuse、个别 route fallback）跳过抽检；只有单一评委模型，质量结论仍需结合规则指标与更多样本判断。
+5. 评委使用 Qwen 首选 + Pro 独立回退（65 份）；不同评委引擎的绝对分不可直接横向比较；结构化 fuse 因 3 个 active 候选全部重叠仍无独立评委；质量结论仍需结合规则指标与更多样本判断。
 6. 当前未配置计价，Token 是成本代理；生产需接入预算与计费。
 7. 合规词表为演示级，生产建议接入云内容安全 API 并加人工复核。
 

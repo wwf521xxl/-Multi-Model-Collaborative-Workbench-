@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-25T07:20:32.174Z",
+  "generatedAt": "2026-12-25T11:12:01.939Z",
   "base": "http://localhost:3000",
   "health": {
-    "time": "2026-12-25T07:20:10.121Z",
+    "time": "2026-12-25T11:11:42.468Z",
     "engines": [
       {
         "id": "flash",
@@ -35,13 +35,28 @@
     ],
     "budget": {
       "windowHours": 24,
-      "maxRuns": 200,
-      "maxTokens": 600000,
-      "usedRuns": 97,
-      "usedTokens": 152071,
-      "remainingRuns": 103,
-      "remainingTokens": 447929,
+      "maxRuns": 500,
+      "maxTokens": 2000000,
+      "usedRuns": 265,
+      "usedTokens": 401529,
+      "reservedRuns": 0,
+      "reservedTokens": 0,
+      "remainingRuns": 235,
+      "remainingTokens": 1598471,
       "allowed": true
+    },
+    "judge": {
+      "configuredId": "qwen",
+      "effectiveId": "qwen",
+      "effectiveName": "通义千问 Plus",
+      "fallback": false,
+      "overlapsCandidates": false,
+      "independent": true,
+      "degraded": false,
+      "textCandidates": [
+        "flash",
+        "pro"
+      ]
     }
   },
   "runs": [
@@ -54,7 +69,7 @@
         "engineId": "qwen",
         "scenario": "normal"
       },
-      "runId": "run_my2nusvv_f2bc20a0",
+      "runId": "run_my2w4k9m_6b68168c",
       "status": "success",
       "caseId": "copy",
       "caseName": "电商上新文案与广告法合规",
@@ -63,7 +78,7 @@
       ],
       "singleEngineId": "qwen",
       "winner": "qwen",
-      "totalMs": 5190,
+      "totalMs": 5092,
       "totalTokens": 445,
       "modelCalls": 1,
       "evaluation": {
@@ -76,9 +91,9 @@
           "engineName": "通义千问 Plus",
           "role": "single",
           "ok": true,
-          "accepted": true,
-          "latencyMs": 5187,
           "status": "ok",
+          "accepted": true,
+          "latencyMs": 5092,
           "error": null
         }
       ],
@@ -92,18 +107,18 @@
         "mode": "hedge",
         "scenario": "normal"
       },
-      "runId": "run_my2nuwwe_0f275c07",
+      "runId": "run_my2w4o7n_ed280c38",
       "status": "success",
       "caseId": "copy",
       "caseName": "电商上新文案与广告法合规",
       "candidateIds": [
-        "qwen",
-        "flash"
+        "flash",
+        "qwen"
       ],
       "singleEngineId": null,
-      "winner": "qwen",
-      "totalMs": 4934,
-      "totalTokens": 445,
+      "winner": "flash",
+      "totalMs": 2658,
+      "totalTokens": 744,
       "modelCalls": 2,
       "evaluation": {
         "passed": true,
@@ -111,28 +126,28 @@
       },
       "engineAnswers": [
         {
-          "engineId": "qwen",
-          "engineName": "通义千问 Plus",
-          "role": "candidate",
-          "ok": true,
-          "accepted": true,
-          "latencyMs": 4930,
-          "status": "ok",
-          "error": null
-        },
-        {
           "engineId": "flash",
           "engineName": "DeepSeek V4.1 Flash",
           "role": "candidate",
+          "ok": true,
+          "status": "ok",
+          "accepted": true,
+          "latencyMs": 2657,
+          "error": null
+        },
+        {
+          "engineId": "qwen",
+          "engineName": "通义千问 Plus",
+          "role": "candidate",
           "ok": false,
-          "accepted": false,
-          "latencyMs": 4934,
           "status": "cancelled",
+          "accepted": false,
+          "latencyMs": 2658,
           "error": "请求已取消"
         }
       ],
       "notes": [
-        "竞速胜出：Qwen Plus"
+        "竞速胜出：V4.1 Flash"
       ]
     },
     {
@@ -143,7 +158,7 @@
         "mode": "fuse",
         "scenario": "normal"
       },
-      "runId": "run_my2nv0pn_9915979d",
+      "runId": "run_my2w4q9w_a969c133",
       "status": "success",
       "caseId": "contract",
       "caseName": "合同条款抽取与风险审阅",
@@ -154,8 +169,8 @@
       ],
       "singleEngineId": null,
       "winner": "fuse(merge)",
-      "totalMs": 11854,
-      "totalTokens": 4152,
+      "totalMs": 11649,
+      "totalTokens": 4563,
       "modelCalls": 3,
       "evaluation": {
         "passed": true,
@@ -167,9 +182,9 @@
           "engineName": "DeepSeek V4 Pro",
           "role": "candidate",
           "ok": true,
-          "accepted": true,
-          "latencyMs": 5306,
           "status": "ok",
+          "accepted": true,
+          "latencyMs": 6376,
           "error": null
         },
         {
@@ -177,9 +192,9 @@
           "engineName": "DeepSeek V4.1 Flash",
           "role": "candidate",
           "ok": true,
-          "accepted": true,
-          "latencyMs": 6555,
           "status": "ok",
+          "accepted": true,
+          "latencyMs": 7333,
           "error": null
         },
         {
@@ -187,9 +202,9 @@
           "engineName": "通义千问 Plus",
           "role": "candidate",
           "ok": true,
-          "accepted": true,
-          "latencyMs": 11852,
           "status": "ok",
+          "accepted": true,
+          "latencyMs": 11648,
           "error": null
         }
       ],

@@ -130,6 +130,16 @@ export interface JudgeSelection {
   configuredJudgeId: string | null;
 }
 
+export function getCandidateEnginesForAnswers(
+  answers: Array<{ engineId: string; role?: string }>,
+  engines = getActiveEngines(),
+): EngineConfig[] {
+  const candidateIds = new Set(
+    answers.filter((answer) => answer.role !== 'integrator').map((answer) => answer.engineId),
+  );
+  return engines.filter((engine) => candidateIds.has(engine.id));
+}
+
 export function getJudgeEngine(
   candidates: EngineConfig[],
   engines = getActiveEngines(),
@@ -137,20 +147,38 @@ export function getJudgeEngine(
   if (engines.length === 0) return null;
   const candidateIds = new Set(candidates.map((engine) => engine.id));
   const configuredJudgeId = process.env.JUDGE_ENGINE || null;
-  if (configuredJudgeId) {
-    const configured = engines.find((engine) => engine.id === configuredJudgeId);
-    if (configured) {
+  const independent =
+    engines.find((engine) => !candidateIds.has(engine.id) && engine.role === 'quality') ||
+    engines.find((engine) => !candidateIds.has(engine.id));
+  const configured = configuredJudgeId
+    ? engines.find((engine) => engine.id === configuredJudgeId)
+    : undefined;
+  if (configured) {
+    if (!candidateIds.has(configured.id)) {
       return {
         engine: configured,
-        overlapsCandidates: candidateIds.has(configured.id),
+        overlapsCandidates: false,
         fallback: false,
         configuredJudgeId,
       };
     }
+    if (independent) {
+      // Keep the configured judge as the preferred choice, but prefer an
+      // independent active model over silently letting a candidate judge itself.
+      return {
+        engine: independent,
+        overlapsCandidates: false,
+        fallback: true,
+        configuredJudgeId,
+      };
+    }
+    return {
+      engine: configured,
+      overlapsCandidates: true,
+      fallback: false,
+      configuredJudgeId,
+    };
   }
-  const independent =
-    engines.find((engine) => !candidateIds.has(engine.id) && engine.role === 'quality') ||
-    engines.find((engine) => !candidateIds.has(engine.id));
   if (independent) {
     return {
       engine: independent,

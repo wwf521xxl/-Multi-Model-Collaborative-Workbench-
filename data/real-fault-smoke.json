@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T07:35:57.836Z",
+  "generatedAt": "2026-12-25T11:11:09.643Z",
   "note": "Local mock upstream returns real HTTP 429/500/401 and a slow response; no orchestrator fault was injected.",
-  "baseUrl": "http://127.0.0.1:59552/v1",
+  "baseUrl": "http://127.0.0.1:60183/v1",
   "results": [
     {
       "scenario": "real-http-429",
@@ -10,7 +10,7 @@
       "errorCode": "RATE_LIMITED",
       "httpStatus": 429,
       "injected": false,
-      "latencyMs": 28,
+      "latencyMs": 30,
       "attempts": 1,
       "message": "mock upstream: 429 rate limit"
     },
@@ -32,7 +32,7 @@
       "errorCode": "TIMEOUT",
       "httpStatus": null,
       "injected": false,
-      "latencyMs": 163,
+      "latencyMs": 154,
       "attempts": 1,
       "message": "调用超过 150ms 超时"
     },

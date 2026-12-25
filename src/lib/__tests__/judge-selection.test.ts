@@ -83,14 +83,36 @@ describe('judge selection diagnostics', () => {
     });
   });
 
-  it('reports overlap without a fallback when the configured judge is a candidate', () => {
+  it('selects Pro as the independent fallback for hedge candidates Flash + Qwen', () => {
+    process.env.JUDGE_ENGINE = 'qwen';
+    const selection = getJudgeEngine([flash, qwen], [flash, pro, qwen]);
+    expect(selection).toMatchObject({
+      engine: pro,
+      overlapsCandidates: false,
+      fallback: true,
+      configuredJudgeId: 'qwen',
+    });
+  });
+
+  it('prefers an independent fallback when the configured judge is a candidate', () => {
     process.env.JUDGE_ENGINE = 'pro';
     const selection = getJudgeEngine([pro, flash], [flash, pro, qwen]);
     expect(selection).toMatchObject({
-      engine: pro,
+      engine: qwen,
+      overlapsCandidates: false,
+      fallback: true,
+      configuredJudgeId: 'pro',
+    });
+  });
+
+  it('keeps an overlapping configured judge only when no independent model exists', () => {
+    process.env.JUDGE_ENGINE = 'qwen';
+    const selection = getJudgeEngine([flash, pro, qwen], [flash, pro, qwen]);
+    expect(selection).toMatchObject({
+      engine: qwen,
       overlapsCandidates: true,
       fallback: false,
-      configuredJudgeId: 'pro',
+      configuredJudgeId: 'qwen',
     });
   });
 });

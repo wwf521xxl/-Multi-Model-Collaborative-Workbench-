@@ -3,7 +3,12 @@ config({ path: '.env.local' });
 
 import { getCaseById } from '../src/lib/cases';
 import { getRun, saveJudgeScore } from '../src/lib/db';
-import { getActiveEngines } from '../src/lib/engines';
+import {
+  getActiveEngines,
+  getCandidateEnginesForAnswers,
+  getJudgeEngine,
+} from '../src/lib/engines';
+import { applyJudgeAggregates } from '../src/lib/experiment-aggregation';
 import { loadExperiments, saveExperiments } from '../src/lib/experiments';
 import { JUDGE_POLICY_VERSION, judgeQuality } from '../src/lib/judge';
 
@@ -11,29 +16,22 @@ async function main() {
   const dataset = loadExperiments();
   if (!dataset) throw new Error('data/experiments.json not found; run pnpm eval first');
 
+  const args = new Set(process.argv.slice(2));
+  const missingOnly = args.has('--missing');
+  const dryRun = args.has('--dry-run');
   const activeEngines = getActiveEngines();
-  const judgeId = process.env.JUDGE_ENGINE || 'pro';
-  const judgeEngine =
-    activeEngines.find((engine) => engine.id === judgeId) ||
-    activeEngines.find((engine) => engine.id === 'pro') ||
-    activeEngines[0];
-  if (!judgeEngine) throw new Error('No configured judge engine');
+  if (activeEngines.length === 0) throw new Error('No configured engines');
 
   let judged = 0;
   let skipped = 0;
   for (const record of dataset.raw) {
     if (record.scenario !== 'normal' || record.status !== 'success') continue;
-    const result = getRun(record.runId);
-    if (!result?.finalText) {
+    if (missingOnly && typeof record.judgeScore === 'number') {
       skipped += 1;
       continue;
     }
-    const candidateIds = new Set(
-      result.engineAnswers
-        .filter((answer) => answer.role !== 'integrator')
-        .map((answer) => answer.engineId),
-    );
-    if (candidateIds.has(judgeEngine.id)) {
+    const result = getRun(record.runId);
+    if (!result?.finalText) {
       skipped += 1;
       continue;
     }
@@ -42,6 +40,21 @@ async function main() {
       skipped += 1;
       continue;
     }
+    const selection = getJudgeEngine(
+      getCandidateEnginesForAnswers(result.engineAnswers, activeEngines),
+      activeEngines,
+    );
+    if (!selection || selection.overlapsCandidates) {
+      skipped += 1;
+      continue;
+    }
+    if (dryRun) {
+      console.log(
+        `[rejudge] would judge ${record.runId} ${record.caseId}/${record.variant} with ${selection.engine.id}${selection.fallback ? ' (fallback)' : ''}`,
+      );
+      continue;
+    }
+    const judgeEngine = selection.engine;
     let judgedResult = null;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       judgedResult = await judgeQuality({
@@ -63,6 +76,8 @@ async function main() {
     record.judgeEngineId = judgedResult.engineId;
     record.judgeModel = judgeEngine.model;
     record.judgeDimensions = judgedResult.dimensions;
+    record.judgeFallback = selection.fallback;
+    record.judgeConfiguredId = selection.configuredJudgeId;
     saveJudgeScore({
       runId: record.runId,
       judgeEngineId: judgedResult.engineId,
@@ -75,42 +90,18 @@ async function main() {
     });
     judged += 1;
     console.log(
-      `[rejudge] ${record.caseId.padEnd(8)} ${(record.variant || 'unknown').padEnd(12)} ${record.runId} judge=${judgedResult.score}`,
+      `[rejudge] ${record.caseId.padEnd(8)} ${(record.variant || 'unknown').padEnd(12)} ${record.runId} judge=${judgedResult.score} engine=${judgedResult.engineId}`,
     );
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
 
-  for (const scenario of ['normal'] as const) {
-    const records = dataset.raw.filter((record) => record.scenario === scenario);
-    const scoreSummary = (rows: typeof records) => {
-      const scores = rows
-        .map((record) => record.judgeScore)
-        .filter((score): score is number => typeof score === 'number');
-      return {
-        judgeScore: scores.length ? scores.reduce((sum, score) => sum + score, 0) / scores.length : null,
-        judgeSamples: scores.length,
-      };
-    };
-    for (const target of dataset[scenario].overall) {
-      Object.assign(
-        target,
-        scoreSummary(records.filter((record) => record.variant === target.variant)),
-      );
-    }
-    for (const item of dataset[scenario].byCase) {
-      for (const target of item.rows) {
-        Object.assign(
-          target,
-          scoreSummary(
-            records.filter((record) => record.caseId === item.caseId && record.variant === target.variant),
-          ),
-        );
-      }
-    }
+  if (!dryRun) {
+    applyJudgeAggregates(dataset);
+    saveExperiments(dataset);
   }
-
-  saveExperiments(dataset);
-  console.log(`[rejudge] complete: ${judged} judged, ${skipped} skipped, judge=${judgeEngine.id}`);
+  console.log(
+    `[rejudge] complete: ${judged} judged, ${skipped} skipped${missingOnly ? ', missing-only' : ''}${dryRun ? ', dry-run' : ''}`,
+  );
 }
 
 main().catch((error) => {

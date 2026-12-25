@@ -275,6 +275,8 @@ export interface EvalRecord {
   judgeEngineId?: string;
   judgeModel?: string;
   judgeDimensions?: Record<string, number>;
+  judgeFallback?: boolean;
+  judgeConfiguredId?: string | null;
 }
 
 export interface ExperimentVariantMeta {

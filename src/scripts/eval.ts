@@ -4,8 +4,18 @@ config({ path: '.env.local' });
 import { BUSINESS_CASES, getCaseById } from '../lib/cases';
 import { resetCircuit } from '../lib/circuit';
 import { saveJudgeScore, saveRun } from '../lib/db';
-import { getActiveEngines } from '../lib/engines';
+import {
+  getActiveEngines,
+  getCandidateEnginesForAnswers,
+  getJudgeEngine,
+} from '../lib/engines';
 import { saveExperiments } from '../lib/experiments';
+import {
+  median,
+  percentile95,
+  summarizeJudgeScores,
+} from '../lib/experiment-aggregation';
+import { getSampleSizes } from '../lib/experiment-config';
 import { JUDGE_POLICY_VERSION, judgeQuality } from '../lib/judge';
 import { runOrchestration } from '../lib/orchestrator';
 import type {
@@ -21,8 +31,7 @@ import type {
   Scenario,
 } from '../lib/types';
 
-// Top 4 evidence hardening: expand samples and add the single-Flash baseline.
-const SAMPLE_SIZES = { normal: 5, fault: 3, tail: 3, compliance: 2 };
+const SAMPLE_SIZES = getSampleSizes();
 
 const VARIANTS: ExperimentVariantMeta[] = [
   { id: 'single_pro', label: '单模型 Pro', color: 'var(--chart-pro)' },
@@ -192,7 +201,7 @@ async function executeRun(
   caseDef: BusinessCase,
   runConfig: RunConfig,
   runIndex: number,
-  judgeEngine: ReturnType<typeof getActiveEngines>[number] | undefined,
+  activeEngines: ReturnType<typeof getActiveEngines>,
 ): Promise<EvalRecord> {
   const maxAttempts = runConfig.allowHarnessRetry ? 3 : 1;
   let result: RunResult | null = null;
@@ -219,45 +228,36 @@ async function executeRun(
   saveRun(result, runConfig.scenario);
   const record = toRecord(result, caseDef, runConfig.variant, runConfig.scenario);
 
-  const judgeIsCandidate = result.engineAnswers.some(
-    (answer) => answer.role !== 'integrator' && answer.engineId === judgeEngine?.id,
-  );
-  if (runConfig.judge && judgeEngine && !judgeIsCandidate) {
-    const judged = await judgeOne(result, caseDef, judgeEngine);
-    if (judged) {
-      record.judgeScore = judged.score;
-      record.judgeRationale = judged.rationale;
-      record.judgeEngineId = judged.engineId;
-      record.judgeModel = judgeEngine?.model;
-      record.judgeDimensions = judged.dimensions;
-      saveJudgeScore({
-        runId: result.runId,
-        judgeEngineId: judged.engineId,
-        judgeModel: judgeEngine?.model,
-        score: judged.score,
-        rationale: judged.rationale,
-        dimensions: judged.dimensions,
-        policyVersion: JUDGE_POLICY_VERSION,
-        source: 'eval',
-      });
+  if (runConfig.judge) {
+    const judgeSelection = getJudgeEngine(
+      getCandidateEnginesForAnswers(result.engineAnswers, activeEngines),
+      activeEngines,
+    );
+    if (judgeSelection && !judgeSelection.overlapsCandidates) {
+      const judgeEngine = judgeSelection.engine;
+      const judged = await judgeOne(result, caseDef, judgeEngine);
+      if (judged) {
+        record.judgeScore = judged.score;
+        record.judgeRationale = judged.rationale;
+        record.judgeEngineId = judged.engineId;
+        record.judgeModel = judgeEngine.model;
+        record.judgeDimensions = judged.dimensions;
+        record.judgeFallback = judgeSelection.fallback;
+        record.judgeConfiguredId = judgeSelection.configuredJudgeId;
+        saveJudgeScore({
+          runId: result.runId,
+          judgeEngineId: judged.engineId,
+          judgeModel: judgeEngine.model,
+          score: judged.score,
+          rationale: judged.rationale,
+          dimensions: judged.dimensions,
+          policyVersion: JUDGE_POLICY_VERSION,
+          source: 'eval',
+        });
+      }
     }
   }
   return record;
-}
-
-function median(values: number[]): number {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 0) return (sorted[mid - 1] + sorted[mid]) / 2;
-  return sorted[mid];
-}
-
-function percentile95(values: number[]): number {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const index = Math.min(sorted.length - 1, Math.ceil(0.95 * sorted.length) - 1);
-  return sorted[Math.max(0, index)];
 }
 
 function aggregate(records: EvalRecord[], variant: ExperimentVariantMeta): ExperimentAggregate {
@@ -282,10 +282,7 @@ function aggregate(records: EvalRecord[], variant: ExperimentVariantMeta): Exper
       ? firstAnswers.reduce((sum, value) => sum + value, 0) / firstAnswers.length
       : null,
     meanTokens: rows.length ? rows.reduce((sum, record) => sum + record.totalTokens, 0) / rows.length : 0,
-    judgeScore: judgeRows.length
-      ? judgeRows.reduce((sum, record) => sum + (record.judgeScore || 0), 0) / judgeRows.length
-      : null,
-    judgeSamples: judgeRows.length,
+    ...summarizeJudgeScores(judgeRows),
   };
 }
 
@@ -324,11 +321,6 @@ async function main() {
   if (activeEngines.length === 0) {
     throw new Error('No configured engines. Set DEEPSEEK_API_KEY in .env.local first.');
   }
-  const configuredJudgeId = process.env.JUDGE_ENGINE || 'pro';
-  const judgeEngine =
-    activeEngines.find((engine) => engine.id === configuredJudgeId) ||
-    activeEngines.find((engine) => engine.id === 'pro') ||
-    activeEngines[0];
   const normalRecords: EvalRecord[] = [];
   const faultRecords: EvalRecord[] = [];
   const tailRecords: EvalRecord[] = [];
@@ -383,7 +375,7 @@ async function main() {
         for (let i = 0; i < SAMPLE_SIZES.normal; i += 1) {
           const label = `${caseDef.id.padEnd(8)} ${runConfig.variant.padEnd(12)} run ${i + 1}/${SAMPLE_SIZES.normal}`;
           const started = Date.now();
-          const record = await executeRun(caseDef, runConfig, i, judgeEngine);
+          const record = await executeRun(caseDef, runConfig, i, activeEngines);
           normalRecords.push(record);
           console.log(
             `[normal] ${label} -> ${record.status} passed=${record.passed} ${record.latencyMs}ms${record.judgeScore ? ` judge=${Math.round(record.judgeScore)}` : ''} (${Date.now() - started}ms)`,
@@ -401,7 +393,7 @@ async function main() {
         for (let i = 0; i < SAMPLE_SIZES.fault; i += 1) {
           const label = `${caseDef.id.padEnd(8)} ${runConfig.variant.padEnd(12)} run ${i + 1}/${SAMPLE_SIZES.fault}`;
           const started = Date.now();
-          const record = await executeRun(caseDef, runConfig, i, judgeEngine);
+          const record = await executeRun(caseDef, runConfig, i, activeEngines);
           faultRecords.push(record);
           console.log(
             `[fault] ${label} -> ${record.status} passed=${record.passed} ${record.latencyMs}ms (${Date.now() - started}ms)`,
@@ -419,7 +411,7 @@ async function main() {
         for (let i = 0; i < SAMPLE_SIZES.tail; i += 1) {
           const label = `${caseDef.id.padEnd(8)} ${runConfig.variant.padEnd(12)} run ${i + 1}/${SAMPLE_SIZES.tail}`;
           const started = Date.now();
-          const record = await executeRun(caseDef, runConfig, i, judgeEngine);
+          const record = await executeRun(caseDef, runConfig, i, activeEngines);
           tailRecords.push(record);
           console.log(
             `[tail] ${label} -> ${record.status} passed=${record.passed} ${record.latencyMs}ms (${Date.now() - started}ms)`,

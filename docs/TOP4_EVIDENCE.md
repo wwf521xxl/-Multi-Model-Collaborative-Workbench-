@@ -4,7 +4,7 @@
 
 1. **样本扩展**：正常 5 次/变体/用例、故障 3 次/变体/用例、尾延迟 3 次/变体/用例、合规 2 次；
 2. **单 Flash 基线**：故障与尾延迟场景新增 `single_flash`；
-3. **独立评委**：`JUDGE_ENGINE=qwen`，并避免评委模型同时作为被评候选；
+3. **独立评委**：首选 `JUDGE_ENGINE=qwen`；如果首评委是该次候选，则自动回退到独立 active engine，仍重叠时跳过抽检；
 4. **真实上游故障 mock**：本地 HTTP 上游返回真实 429/500/401 与超时，`injected=false`。
 
 数据文件：
@@ -22,15 +22,15 @@
 
 ## 2. 独立评委
 
-- `.env.local` 设置 `JUDGE_ENGINE=qwen`；正常场景所有独立样本由 Qwen 抽检。
-- 抽检前会检查该次运行的候选列表：如果 Qwen 是该次候选，则**跳过抽检**，不记录评分。
-  - 当前 `hedge` 候选是 Flash + Qwen，因此 hedge 不做评委抽检；
-  - 结构化 `fuse` 候选是 Pro + Flash + Qwen，但结构化任务不走文本评委，抽检同样跳过；
-  - 开放文本 `fuse` 以 Qwen 为独立评委，并主动把 Qwen 从候选中剔除（候选为 Flash + Pro）。
-- 本轮共产生 **50 个独立评委样本**：单 Pro 15、单 Flash 15、路由 15、融合 5；hedge 与结构化融合为 0。融合评审 97.6（5 份）略高于单模型 Pro 97.1（15 份），但样本仍少，且融合成本明显更高。
-- 因此，报告里实际出现的评委分数不再来自候选模型自评；但只有 Qwen 一个评委模型，没有人工盲评。
+- `.env.local` 设置 `JUDGE_ENGINE=qwen`；正常场景优先由 Qwen 抽检，候选重叠时自动选独立 active engine。
+- 抽检前会检查该次运行的候选列表：首选评委在候选中时回退到独立引擎；如果所有 active engine 都在候选中，才跳过抽检。
+  - 当前 `hedge` 候选是 Flash + Qwen，因此 Qwen 重叠，改由 Pro 独立抽检（15 份，`judgeFallback=true`）；
+  - 结构化 `fuse` 候选是 Pro + Flash + Qwen，三个 active engine 全部重叠，仍跳过；
+  - 开放文本 `fuse` 以 Qwen 为独立评委，并主动把 Qwen 从候选中剔除（候选为 Flash + Pro，5 份）。
+- 本轮共产生 **65 个独立评委样本**：单 Pro 15、单 Flash 15、路由 15、hedge 15、融合 5；评委引擎分布为 Qwen 50、Pro 15。hedge 98.2（15 份，Pro 评委）、融合 97.6（5 份，Qwen 评委）、单 Pro 97.1（15 份，Qwen 评委）。不同评委引擎的绝对分不可直接横向比较；样本仍少，且结构化融合仍无独立评委。
+- 因此，报告里实际出现的评委分数不再来自候选模型自评；已有两个评委模型（Qwen 首选 + Pro 回退），但没有人工盲评。
 - 防回退：`.env.example` 已将 Qwen 列为默认必需环境；`/api/health` 返回 `judge`（配置/实际评委、fallback、overlap、degraded）；缺少 Qwen 时会显示降级，报告生成脚本也会拒绝生成可能误导的文档。
-- 可追溯：独立评委结果除进入 `data/experiments.json` 外，还写入 SQLite 的 `judge_scores` 表（评委引擎、模型、分数、维度、policy 版本、来源）；`pnpm evidence:manifest` 生成 `EVIDENCE_MANIFEST.json`，记录 commit、数据 hash、模型和证据文件 hash。
+- 可追溯：独立评委结果除进入 `data/experiments.json` 外，还写入 SQLite 的 `judge_scores` 表（评委引擎、模型、分数、维度、policy 版本、来源）；`pnpm evidence:manifest` 生成 `EVIDENCE_MANIFEST.json`，记录代码提交、数据 hash、模型/评委覆盖和证据文件 hash。
 
 ## 3. 真实上游故障 mock
 
@@ -50,7 +50,7 @@
 ## 4. 当前仍存在的证据边界
 
 - 149 条仍是小样本；p95 接近最大值，不足以宣称统计显著性。
-- 独立评委只有 Qwen 一个模型；没有人工盲评或第二种评委模型。
+- 结构化 `fuse` 的 3 个 active 候选与两个可用评委都重叠，仍无法独立抽检；没有人工盲评或第四个独立供应商评委。
 - 真实故障 mock 只覆盖 provider 调用层；没有覆盖真实多供应商同时故障的生产场景。
 - GLM 适配器仍保留但未配置。
 

@@ -44,11 +44,15 @@ function initialize(db: DatabaseSync): void {
       tokens INTEGER,
       passed INTEGER,
       score INTEGER,
-      winner TEXT
+      winner TEXT,
+      fallback INTEGER NOT NULL DEFAULT 0,
+      compliance_hits INTEGER NOT NULL DEFAULT 0
     );
 
     CREATE INDEX IF NOT EXISTS idx_runs_created_at ON runs(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_runs_case_mode ON runs(case_id, mode);
+    CREATE INDEX IF NOT EXISTS idx_runs_scenario_created_at ON runs(scenario, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_runs_status_created_at ON runs(status, created_at DESC);
 
     CREATE TABLE IF NOT EXISTS feedback (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -78,12 +82,118 @@ function initialize(db: DatabaseSync): void {
       policy_version TEXT NOT NULL,
       source TEXT NOT NULL,
       created_at TEXT NOT NULL,
-      PRIMARY KEY (run_id, judge_engine_id, policy_version)
+      PRIMARY KEY (run_id, judge_engine_id, policy_version, source)
     );
 
     CREATE INDEX IF NOT EXISTS idx_judge_scores_created_at
       ON judge_scores(created_at DESC);
   `);
+  migrateRunSignals(db);
+  migrateJudgeScorePrimaryKey(db);
+}
+
+function runSignals(trace: unknown, compliance: unknown): { fallback: number; complianceHits: number } {
+  const fallback =
+    Array.isArray(trace) && trace.some((step) => (step as { type?: string })?.type === 'fallback')
+      ? 1
+      : 0;
+  const parsed =
+    compliance && typeof compliance === 'object'
+      ? (compliance as {
+          input?: { hits?: unknown[] };
+          output?: { hits?: unknown[] } | null;
+        })
+      : {};
+  const complianceHits =
+    (Array.isArray(parsed.input?.hits) ? parsed.input.hits.length : 0) +
+    (Array.isArray(parsed.output?.hits) ? parsed.output.hits.length : 0);
+  return { fallback, complianceHits };
+}
+
+function migrateRunSignals(db: DatabaseSync): void {
+  const columns = db.prepare('PRAGMA table_info(runs)').all() as Array<{ name?: string }>;
+  const names = new Set(columns.map((column) => column.name));
+  let added = false;
+  if (!names.has('fallback')) {
+    db.exec('ALTER TABLE runs ADD COLUMN fallback INTEGER NOT NULL DEFAULT 0');
+    added = true;
+  }
+  if (!names.has('compliance_hits')) {
+    db.exec('ALTER TABLE runs ADD COLUMN compliance_hits INTEGER NOT NULL DEFAULT 0');
+    added = true;
+  }
+  if (!added) return;
+  const rows = db
+    .prepare('SELECT id, trace, compliance FROM runs')
+    .all() as Array<{ id: string; trace?: string; compliance?: string }>;
+  const update = db.prepare('UPDATE runs SET fallback = ?, compliance_hits = ? WHERE id = ?');
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    for (const row of rows) {
+      let trace: unknown = [];
+      let compliance: unknown = {};
+      try {
+        trace = JSON.parse(row.trace || '[]');
+        compliance = JSON.parse(row.compliance || '{}');
+      } catch {
+        // Malformed legacy evidence still gets a deterministic zero.
+      }
+      const signals = runSignals(trace, compliance);
+      update.run(signals.fallback, signals.complianceHits, row.id);
+    }
+    db.exec('COMMIT');
+  } catch (error) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      // already rolled back
+    }
+    throw error;
+  }
+}
+
+function migrateJudgeScorePrimaryKey(db: DatabaseSync): void {
+  const columns = db.prepare('PRAGMA table_info(judge_scores)').all() as Array<{
+    name?: string;
+    pk?: number;
+  }>;
+  const source = columns.find((column) => column.name === 'source');
+  if (!source || Number(source.pk || 0) > 0) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec('DROP INDEX IF EXISTS idx_judge_scores_created_at');
+    db.exec('ALTER TABLE judge_scores RENAME TO judge_scores_old');
+    db.exec(`
+      CREATE TABLE judge_scores (
+        run_id TEXT NOT NULL,
+        judge_engine_id TEXT NOT NULL,
+        judge_model TEXT,
+        score REAL NOT NULL,
+        rationale TEXT,
+        dimensions TEXT,
+        policy_version TEXT NOT NULL,
+        source TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (run_id, judge_engine_id, policy_version, source)
+      );
+    `);
+    db.exec(`
+      INSERT OR IGNORE INTO judge_scores
+        (run_id, judge_engine_id, judge_model, score, rationale, dimensions, policy_version, source, created_at)
+      SELECT run_id, judge_engine_id, judge_model, score, rationale, dimensions, policy_version, source, created_at
+      FROM judge_scores_old;
+    `);
+    db.exec('DROP TABLE judge_scores_old');
+    db.exec('CREATE INDEX IF NOT EXISTS idx_judge_scores_created_at ON judge_scores(created_at DESC)');
+    db.exec('COMMIT');
+  } catch (error) {
+    try {
+      db.exec('ROLLBACK');
+    } catch {
+      // already rolled back
+    }
+    throw error;
+  }
 }
 
 export function getDb(): DatabaseSync {
@@ -119,6 +229,7 @@ function numberOrNull(value: unknown): number | null {
 export function saveRun(run: RunResult, scenario?: string): void {
   const db = getDb();
   const evaluation = run.evaluation;
+  const signals = runSignals(run.trace, run.compliance);
   const row = {
     id: run.runId,
     created_at: run.createdAt,
@@ -144,15 +255,18 @@ export function saveRun(run: RunResult, scenario?: string): void {
     passed: evaluation ? (evaluation.passed ? 1 : 0) : null,
     score: evaluation ? evaluation.score : null,
     winner: run.winner || null,
+    fallback: signals.fallback,
+    compliance_hits: signals.complianceHits,
   };
 
   db.prepare(`
     INSERT OR REPLACE INTO runs (
       id, created_at, case_id, case_name, mode, scenario, engine_id, fault, status,
       input, raw_input_length, final_text, result, trace, metrics, compliance,
-      engine_answers, evaluation, error, duration_ms, tokens, passed, score, winner
+      engine_answers, evaluation, error, duration_ms, tokens, passed, score, winner,
+      fallback, compliance_hits
     ) VALUES (
-      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
     )
   `).run(
     row.id,
@@ -179,19 +293,22 @@ export function saveRun(run: RunResult, scenario?: string): void {
     row.passed,
     row.score,
     row.winner,
+    row.fallback,
+    row.compliance_hits,
   );
 }
 
 export interface ListRunsOptions {
   limit?: number;
+  offset?: number;
   caseId?: string;
   mode?: string;
   status?: string;
   scenario?: string;
+  search?: string;
 }
 
-export function listRuns(options: ListRunsOptions = {}): RunSummary[] {
-  const db = getDb();
+function buildRunWhere(options: ListRunsOptions): { where: string; params: Array<string | number> } {
   const conditions: string[] = [];
   const params: Array<string | number> = [];
   if (options.caseId) {
@@ -210,8 +327,33 @@ export function listRuns(options: ListRunsOptions = {}): RunSummary[] {
     conditions.push('scenario = ?');
     params.push(options.scenario);
   }
+  const search = options.search?.trim();
+  if (search) {
+    conditions.push(
+      '(id LIKE ? OR case_id LIKE ? OR case_name LIKE ? OR winner LIKE ? OR input LIKE ?)',
+    );
+    const pattern = `%${search}%`;
+    params.push(pattern, pattern, pattern, pattern, pattern);
+  }
+  return {
+    where: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '',
+    params,
+  };
+}
+
+export function countRuns(options: Omit<ListRunsOptions, 'limit' | 'offset'> = {}): number {
+  const { where, params } = buildRunWhere(options);
+  const row = getDb()
+    .prepare(`SELECT COUNT(*) AS count FROM runs ${where}`)
+    .get(...params) as { count?: number } | undefined;
+  return Number(row?.count || 0);
+}
+
+export function listRuns(options: ListRunsOptions = {}): RunSummary[] {
+  const db = getDb();
+  const { where, params } = buildRunWhere(options);
   const limit = Math.min(Math.max(options.limit || 100, 1), 500);
-  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const offset = Math.max(options.offset || 0, 0);
   const rows = db
     .prepare(`
       SELECT id, created_at, case_id, case_name, mode, scenario, engine_id, fault, status,
@@ -219,9 +361,9 @@ export function listRuns(options: ListRunsOptions = {}): RunSummary[] {
       FROM runs
       ${where}
       ORDER BY created_at DESC
-      LIMIT ?
+      LIMIT ? OFFSET ?
     `)
-    .all(...params, limit) as Array<Record<string, unknown>>;
+    .all(...params, limit, offset) as Array<Record<string, unknown>>;
 
   return rows.map((row) => ({
     id: String(row.id),
@@ -258,81 +400,52 @@ export function getRun(id: string): RunResult | null {
 
 export function getStats(): WorkbenchStats {
   const db = getDb();
-  const rows = db
-    .prepare('SELECT status, duration_ms, tokens, trace, compliance, created_at FROM runs')
-    .all() as Array<Record<string, unknown>>;
-  let successRuns = 0;
-  let failedRuns = 0;
-  let blockedRuns = 0;
-  let latencySum = 0;
-  let latencyCount = 0;
-  let totalTokens = 0;
-  let failoverRuns = 0;
-  let complianceRuns = 0;
-  let complianceHits = 0;
-  let lastRunAt: string | null = null;
+  const row = db
+    .prepare(`
+      SELECT
+        COUNT(*) AS totalRuns,
+        COALESCE(SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END), 0) AS successRuns,
+        COALESCE(SUM(CASE WHEN status = 'blocked' THEN 1 ELSE 0 END), 0) AS blockedRuns,
+        COALESCE(SUM(CASE WHEN status NOT IN ('success', 'blocked') THEN 1 ELSE 0 END), 0) AS failedRuns,
+        COALESCE(SUM(CASE WHEN status = 'success' AND duration_ms > 0 THEN duration_ms ELSE 0 END), 0) AS latencySum,
+        COALESCE(SUM(CASE WHEN status = 'success' AND duration_ms > 0 THEN 1 ELSE 0 END), 0) AS latencyCount,
+        COALESCE(SUM(tokens), 0) AS totalTokens,
+        COALESCE(SUM(fallback), 0) AS failoverRuns,
+        COALESCE(SUM(CASE WHEN compliance_hits > 0 THEN 1 ELSE 0 END), 0) AS complianceRuns,
+        COALESCE(SUM(compliance_hits), 0) AS complianceHits,
+        MAX(created_at) AS lastRunAt
+      FROM runs
+    `)
+    .get() as Record<string, unknown> | undefined;
 
-  for (const row of rows) {
-    const status = String(row.status);
-    if (status === 'success') {
-      successRuns += 1;
-      const duration = Number(row.duration_ms || 0);
-      if (duration > 0) {
-        latencySum += duration;
-        latencyCount += 1;
-      }
-    } else if (status === 'blocked') {
-      blockedRuns += 1;
-    } else {
-      failedRuns += 1;
-    }
-    totalTokens += Number(row.tokens || 0);
-    const createdAt = String(row.created_at);
-    if (!lastRunAt || createdAt > lastRunAt) lastRunAt = createdAt;
-
-    try {
-      const trace = JSON.parse(String(row.trace || '[]')) as Array<{ type?: string }>;
-      if (trace.some((step) => step.type === 'fallback')) failoverRuns += 1;
-    } catch {
-      // ignore malformed trace
-    }
-    try {
-      const compliance = JSON.parse(String(row.compliance || '{}')) as {
-        input?: { hits?: unknown[] };
-        output?: { hits?: unknown[] } | null;
-      };
-      const hits = (compliance.input?.hits?.length || 0) + (compliance.output?.hits?.length || 0);
-      if (hits > 0) {
-        complianceRuns += 1;
-        complianceHits += hits;
-      }
-    } catch {
-      // ignore malformed compliance
-    }
-  }
+  const totalRuns = Number(row?.totalRuns || 0);
+  const successRuns = Number(row?.successRuns || 0);
+  const latencyCount = Number(row?.latencyCount || 0);
 
   const feedbackRows = db
     .prepare('SELECT rating, COUNT(*) AS count FROM feedback GROUP BY rating')
     .all() as Array<{ rating?: string; count?: number }>;
   let feedbackUp = 0;
   let feedbackDown = 0;
-  for (const row of feedbackRows) {
-    if (row.rating === 'up') feedbackUp = Number(row.count || 0);
-    if (row.rating === 'down') feedbackDown = Number(row.count || 0);
+  for (const feedbackRow of feedbackRows) {
+    if (feedbackRow.rating === 'up') feedbackUp = Number(feedbackRow.count || 0);
+    if (feedbackRow.rating === 'down') feedbackDown = Number(feedbackRow.count || 0);
   }
 
   return {
-    totalRuns: rows.length,
+    totalRuns,
     successRuns,
-    failedRuns,
-    blockedRuns,
-    successRate: rows.length ? successRuns / rows.length : 0,
-    avgLatencyMs: latencyCount ? Math.round(latencySum / latencyCount) : 0,
-    totalTokens,
-    failoverRuns,
-    complianceRuns,
-    complianceHits,
-    lastRunAt,
+    failedRuns: Number(row?.failedRuns || 0),
+    blockedRuns: Number(row?.blockedRuns || 0),
+    successRate: totalRuns ? successRuns / totalRuns : 0,
+    avgLatencyMs: latencyCount
+      ? Math.round(Number(row?.latencySum || 0) / latencyCount)
+      : 0,
+    totalTokens: Number(row?.totalTokens || 0),
+    failoverRuns: Number(row?.failoverRuns || 0),
+    complianceRuns: Number(row?.complianceRuns || 0),
+    complianceHits: Number(row?.complianceHits || 0),
+    lastRunAt: row?.lastRunAt ? String(row.lastRunAt) : null,
     feedbackUp,
     feedbackDown,
   };

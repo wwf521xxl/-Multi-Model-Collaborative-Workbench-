@@ -105,15 +105,16 @@ judge_scores(run_id, judge_engine_id, judge_model, score, rationale,
 budget_reservations(id, created_at, expires_at, estimated_tokens)
 ```
 
-`judge_scores` 保存独立评委评分与元数据（JSON 聚合之外的可追溯记录）；`budget_reservations` 只用于并发准入，运行结束后释放，过期记录按 TTL 清理。
+`judge_scores` 保存独立评委评分与元数据（JSON 聚合之外的可追溯记录，主键包含来源与 policy 版本）；`budget_reservations` 只用于并发准入，运行结束后释放，过期记录按 TTL 清理。`runs` 另存 `fallback` 与 `compliance_hits` 派生列，`getStats` 用单条 SQL 聚合，不再逐行解析 trace/compliance JSON。
 
-`data/experiments.json` 是另一个独立产物：可提交、可对比、可下载；它不依赖 SQLite。`/report` 和 `/compare` 读取它。`artifacts/EVIDENCE_MANIFEST.json` 记录 commit、数据 hash、模型/评委配置与各证据文件 hash。
+`data/experiments.json` 是另一个独立产物：可提交、可对比、可下载；它不依赖 SQLite。`/report` 和 `/compare` 读取它。`artifacts/EVIDENCE_MANIFEST.json` 记录代码提交（`codeCommit`）、数据 hash、模型/评委配置与各证据文件 hash。
 
 ## 4. 前端与交互
 
 - Next.js 16 App Router + React 19 + Tailwind 4；默认浅色“任务控制台”视觉，语义色 token 支持通过 `.dark` 切换深色。next-themes 提供导航栏「浅色 / 深色 / 跟随系统」三态切换与 localStorage 持久化；Toaster 与 meta theme-color 随 `resolvedTheme` 更新。
 - 无障碍：skip link、focus-visible、aria-current/aria-live/aria-pressed、可键盘访问的日志滚动区域、reduced-motion；`scripts/a11y-audit.mjs` 使用 axe-core 对 7 个路由 × 2 主题做自动审计。
 - 工作台左侧配置、右侧“评审快速演示 + 实时时间线 + 结果”。结果面板有 5 个 tab：最终结果、调度时间线、各模型原答、合规报告、原始 JSON。
+- `/logs` 使用服务端筛选、搜索与分页（默认 100 条/页），展示总数并可访问全部历史；保留/归档由 `scripts/archive-runs.ts` 手动执行，默认 dry-run。
 - SSE 客户端用 `fetch` + `ReadableStream`，没有额外 WebSocket 依赖；`/api/run` 在 stream `cancel()` 或 request abort 时用 `AbortController` 中止在途模型调用。
 - 失败/取消/限流都有明确的 UI 状态；结果面板支持复制、下载 JSON、查看日志、点赞/点踩反馈。
 - 所有页面不依赖 Google Fonts 或境外 CDN；静态资源在本地。

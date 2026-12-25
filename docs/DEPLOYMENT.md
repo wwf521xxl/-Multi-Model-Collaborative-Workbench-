@@ -103,6 +103,22 @@ node --input-type=module -e "import {DatabaseSync} from 'node:sqlite'; const db=
 tar czf backup-$(date +%F).tgz data/
 ```
 
+### 3.6 运行记录保留/归档
+
+`/logs` 已改为服务端筛选与分页，默认每页 100 条，可访问全部历史；SQLite 本身不会自动删除旧记录。需要控制库体积时使用归档脚本（默认 dry-run，确认后再加 `--apply`）：
+
+```bash
+# 保留最新 500 条，其余归档到 data/archive/ 并从 SQLite 删除
+pnpm archive:runs -- --keep=500
+# 确认输出后再执行
+pnpm archive:runs -- --keep=500 --apply
+
+# 或按时间归档 30 天前记录
+pnpm archive:runs -- --older-than-days=30 --apply
+```
+
+归档会先写 JSON 再在事务中删除对应 `runs`/`judge_scores`/`feedback`。24 小时内被归档的记录会从预算统计中消失，演示环境更推荐提高 `DAILY_RUN_LIMIT` / `DAILY_TOKEN_LIMIT` 而不是归档近期记录。
+
 ## 4. Zeabur / Railway（无服务器方案）
 
 1. 连接 GitHub 仓库。

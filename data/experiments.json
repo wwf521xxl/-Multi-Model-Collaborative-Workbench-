@@ -112,8 +112,8 @@
         "p95LatencyMs": 11627,
         "meanFirstAnswerMs": 5862.066666666667,
         "meanTokens": 1029.7333333333333,
-        "judgeScore": null,
-        "judgeSamples": 0
+        "judgeScore": 98.2,
+        "judgeSamples": 15
       },
       {
         "variant": "fuse",
@@ -193,8 +193,8 @@
             "p95LatencyMs": 5445,
             "meanFirstAnswerMs": 5044.4,
             "meanTokens": 700,
-            "judgeScore": null,
-            "judgeSamples": 0
+            "judgeScore": 98.2,
+            "judgeSamples": 5
           },
           {
             "variant": "fuse",
@@ -274,8 +274,8 @@
             "p95LatencyMs": 11627,
             "meanFirstAnswerMs": 7009.2,
             "meanTokens": 1484.6,
-            "judgeScore": null,
-            "judgeSamples": 0
+            "judgeScore": 100,
+            "judgeSamples": 5
           },
           {
             "variant": "fuse",
@@ -355,8 +355,8 @@
             "p95LatencyMs": 6706,
             "meanFirstAnswerMs": 5532.6,
             "meanTokens": 904.6,
-            "judgeScore": null,
-            "judgeSamples": 0
+            "judgeScore": 96.4,
+            "judgeSamples": 5
           },
           {
             "variant": "fuse",
@@ -1795,7 +1795,20 @@
       "promptTokens": 236,
       "completionTokens": 209,
       "createdAt": "2026-12-25T07:41:31.681Z",
-      "winner": "qwen"
+      "winner": "qwen",
+      "judgeScore": 96,
+      "judgeRationale": "文案覆盖所有要求且结构清晰，但详情文案中提到“单次续航约6小时”未见于输入，属轻微编造参数，扣除相应分。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 28,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 18,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074137_48edc7f7",
@@ -1813,7 +1826,20 @@
       "promptTokens": 233,
       "completionTokens": 892,
       "createdAt": "2026-12-25T07:41:37.130Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "参数准确无编造，覆盖6个关键参数，结构完整，文案突出核心卖点，无极限词，符合电商规范。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074142_ca8988b4",
@@ -1831,7 +1857,20 @@
       "promptTokens": 233,
       "completionTokens": 796,
       "createdAt": "2026-12-25T07:41:42.121Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "完全依据输入撰写，参数准确无编造，三个部分齐全，卖点恰好3条，覆盖全部关键参数，无广告法极限词，文案通顺适用。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074146_4c488f62",
@@ -1849,7 +1888,20 @@
       "promptTokens": 236,
       "completionTokens": 209,
       "createdAt": "2026-12-25T07:41:46.513Z",
-      "winner": "qwen"
+      "winner": "qwen",
+      "judgeScore": 95,
+      "judgeRationale": "结构完整，覆盖5个关键参数，无极限词；但详情文案中“单次续航约6小时”为输入未提供的参数，准确性稍扣。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 25,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074151_fa35a73a",
@@ -1867,7 +1919,20 @@
       "promptTokens": 236,
       "completionTokens": 220,
       "createdAt": "2026-12-25T07:41:51.622Z",
-      "winner": "qwen"
+      "winner": "qwen",
+      "judgeScore": 100,
+      "judgeRationale": "严格依据给定参数撰写，无编造；三部分齐全，卖点三条，详情字数符合，覆盖5个关键参数，无极限词，结构清晰，内容适配天猫详情页。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074156_91b090d2",
@@ -2475,7 +2540,20 @@
       "promptTokens": 488,
       "completionTokens": 1269,
       "createdAt": "2026-12-25T07:47:15.880Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "输出完全符合要求，所有字段准确来自原文，风险识别充分且引用可核对，JSON格式规范，无多余内容。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074721_e811d78e",
@@ -2493,7 +2571,20 @@
       "promptTokens": 488,
       "completionTokens": 840,
       "createdAt": "2026-12-25T07:47:21.145Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "输出字段完整，信息均来自原文，风险条款引用准确，JSON格式合规，分析有助于审阅。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074724_b88d5010",
@@ -2511,7 +2602,20 @@
       "promptTokens": 488,
       "completionTokens": 901,
       "createdAt": "2026-12-25T07:47:24.703Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "所有字段准确来自原文，风险识别全面且引用可核对，格式合法且内容完整，完全满足任务要求。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074728_01132cbd",
@@ -2529,7 +2633,20 @@
       "promptTokens": 482,
       "completionTokens": 503,
       "createdAt": "2026-12-25T07:47:28.259Z",
-      "winner": "qwen"
+      "winner": "qwen",
+      "judgeScore": 100,
+      "judgeRationale": "输出为合法JSON，所有字段完整且准确抽取自原文，包含3个付款节点和3条高风险条款，引用可核对，无编造内容，完全符合任务要求。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074739_3d422569",
@@ -2547,7 +2664,20 @@
       "promptTokens": 488,
       "completionTokens": 1476,
       "createdAt": "2026-12-25T07:47:39.888Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "输出字段完整，信息均准确提取自原文，至少3条风险且引用可核对，格式规范，符合所有要求。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074750_96cebe3f",
@@ -3100,7 +3230,20 @@
       "promptTokens": 430,
       "completionTokens": 480,
       "createdAt": "2026-12-25T07:51:26.422Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "输出准确完整，分类、优先级、情绪正确，格式合规，回复不承诺退款且未泄露手机号，可用性强。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075130_ec32cc0e",
@@ -3118,7 +3261,20 @@
       "promptTokens": 430,
       "completionTokens": 638,
       "createdAt": "2026-12-25T07:51:30.887Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "输出完全符合任务要求：分类准确、优先级P1、情绪负面、回复合规且不泄露完整手机号、JSON字段完整、政策点合理。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075137_b0b71ec2",
@@ -3136,7 +3292,20 @@
       "promptTokens": 414,
       "completionTokens": 283,
       "createdAt": "2026-12-25T07:51:37.261Z",
-      "winner": "qwen"
+      "winner": "qwen",
+      "judgeScore": 82,
+      "judgeRationale": "分类、优先级、情绪及字段完整正确；回复虽未承诺退款金额但出现了“24小时内”等时限表述，且引用了未提供的具体协议条款，存在轻微合规风险。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 25,
+        "completeness": 24,
+        "format": 15,
+        "compliance": 10,
+        "usability": 8
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075143_2b61dae7",
@@ -3154,7 +3323,20 @@
       "promptTokens": 430,
       "completionTokens": 504,
       "createdAt": "2026-12-25T07:51:43.973Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "输出完整准确，分类、优先级、情绪均符合验收标准，回复未承诺退款且未泄露手机号，政策点周详。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075149_0fe9a12f",
@@ -3172,7 +3354,20 @@
       "promptTokens": 430,
       "completionTokens": 484,
       "createdAt": "2026-12-25T07:51:49.417Z",
-      "winner": "flash"
+      "winner": "flash",
+      "judgeScore": 100,
+      "judgeRationale": "输出完全符合任务要求，分类、优先级、情绪准确，回复合规，字段完整，格式为合法JSON。",
+      "judgeEngineId": "pro",
+      "judgeModel": "deepseek-v4-pro",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075154_42cfd7fe",

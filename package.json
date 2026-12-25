@@ -24,6 +24,7 @@
     "report": "node scripts/report.mjs",
     "evidence:manifest": "tsx scripts/evidence-manifest.ts",
     "checkpoint": "node scripts/checkpoint.mjs",
+    "archive:runs": "tsx scripts/archive-runs.ts",
     "tunnel": "node node_modules/tunnelmole/dist/bin/tunnelmole.js 3000",
     "start:standalone": "node scripts/start-standalone.mjs"
   },

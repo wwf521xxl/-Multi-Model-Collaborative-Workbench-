@@ -125,6 +125,17 @@ const smokeTable = smokeRows
 const judgeCoverage = normal
   .map((row) => `${row.label} ${row.judgeSamples}`)
   .join('、');
+const judgeEngineCoverage = Object.entries(
+  dataset.raw
+    .filter((record) => record.scenario === 'normal' && typeof record.judgeScore === 'number')
+    .reduce((acc, record) => {
+      const key = record.judgeEngineId || 'unknown';
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {}),
+)
+  .map(([id, samples]) => `${id} ${samples}`)
+  .join('、');
 const smokeSummary = smoke?.runs?.length
   ? `${smoke.runs.filter((run) => run.status === 'success').length}/${smoke.runs.length}`
   : null;
@@ -146,8 +157,8 @@ const judgeFinding =
   judgeGap === null
     ? '评委抽检样本不足，无法比较正常场景的主观质量差异。'
     : judgeGap < 0
-      ? `评委抽检分上，融合评审比单模型 Pro 低 ${Math.abs(Math.round(judgeGap))} 分（${Math.round(fuse?.judgeScore || 0)} vs ${Math.round(singlePro?.judgeScore || 0)}）。本轮抽检由独立 Qwen 评委完成；结合更高的 Token 与延迟，本次数据不支持“融合评审在正常场景稳定提升质量”的结论，它更适合作为高风险任务的深度模式。`
-      : `评委抽检分上，融合评审比单模型 Pro 高 ${Math.round(judgeGap)} 分（${Math.round(fuse?.judgeScore || 0)} vs ${Math.round(singlePro?.judgeScore || 0)}）。但样本量仍小，且评委只有 Qwen 一个模型；该结果只作方向性参考，融合仍需付出更高的 Token 与延迟成本。`;
+      ? `评委抽检分上，融合评审比单模型 Pro 低 ${Math.abs(Math.round(judgeGap))} 分（${Math.round(fuse?.judgeScore || 0)} vs ${Math.round(singlePro?.judgeScore || 0)}）。本轮抽检由 Qwen（首选）与 Pro（hedge 独立回退）完成；结合更高的 Token 与延迟，本次数据不支持“融合评审在正常场景稳定提升质量”的结论，它更适合作为高风险任务的深度模式。`
+      : `评委抽检分上，融合评审比单模型 Pro 高 ${Math.round(judgeGap)} 分（${Math.round(fuse?.judgeScore || 0)} vs ${Math.round(singlePro?.judgeScore || 0)}）。但样本量仍小，且 Qwen 与 Pro 两个评委模型的样本覆盖不完整；该结果只作方向性参考，融合仍需付出更高的 Token 与延迟成本。`;
 
 const hedgeNote =
   faultHedge && faultHedge.completionRate < 1
@@ -184,7 +195,7 @@ const report = `# 多模型协同调度台：对比报告
 > Assignment 0324 · 生成时间：${new Date(dataset.generatedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })}  
 > 在线应用：${baseUrl}  
 > 原始数据：[data/experiments.json](../data/experiments.json)  
-> 证据清单：commit \`${manifest?.currentCommit?.slice(0, 12) || '—'}\` · dataset \`${manifest?.dataset?.sha256?.slice(0, 12) || '—'}\` · records ${manifest?.dataset?.records ?? '—'}  
+> 证据清单：代码提交 \`${(manifest?.codeCommit || manifest?.currentCommit)?.slice(0, 12) || '—'}\` · dataset \`${manifest?.dataset?.sha256?.slice(0, 12) || '—'}\` · records ${manifest?.dataset?.records ?? '—'}  
 > 应用内报告：${baseUrl}/report${accessNote ? `  \n${accessNote.trimEnd()}` : ''}
 
 ## 1. 结论先行
@@ -207,7 +218,7 @@ const report = `# 多模型协同调度台：对比报告
 - 变体：单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审；故障场景含单模型 Pro / 单 Flash / 路由 / 竞速 / 融合，尾延迟场景含单模型 Pro / 单 Flash / 竞速。
 - 样本量：正常 ${dataset.sampleSizes.normal} 次/变体/用例；故障 ${dataset.sampleSizes.fault} 次；尾延迟 ${dataset.sampleSizes.tail} 次；合规 ${dataset.sampleSizes.compliance} 次。
 - 完成率：由固定业务规则判定（格式、关键参数、JSON 字段、合规/安全回复），不是主观“看起来不错”。
-- 检查项得分：规则通过比例；评委抽检：正常场景所有独立样本由配置的评委（当前 ${judgeLabel}）评分；若该评委本身是该次候选，则跳过抽检，避免候选重叠。
+- 检查项得分：规则通过比例；评委抽检：正常场景优先使用配置评委（当前 ${judgeLabel}）；若该评委本身是该次候选，则使用独立引擎回退，仍重叠时跳过抽检。
 - 基础设施重试：正常/尾延迟样本遇网络错误会重跑（不计作模型降级）；故障注入样本不重跑。
 
 ## 3. 正常场景
@@ -246,7 +257,7 @@ ${smokeTable}
 
 ## 6.6 独立评委与真实故障 mock（Top 4）
 
-- **独立评委**：\`JUDGE_ENGINE=${judgeId}\`。被抽检样本先检查 \`engineAnswers\`；如果评委模型是本次候选，则不记录抽检分。当前 hedge 各样本与结构化 fuse 因包含 Qwen 而不抽检；开放文本 fuse 以 Qwen 为独立评委。记录下来的抽检分不由候选模型自评。
+- **独立评委**：首选评委为 \`JUDGE_ENGINE=${judgeId}\`；当首选评委是本次候选时，自动回退到独立的 active engine（当前 hedge 因 Qwen 是候选，改由 Pro 评分）。若所有 active engine 都在候选中（当前结构化 fuse），仍跳过抽检。当前评委引擎分布：${judgeEngineCoverage || '—'}。
 - **防配置回退**：\`/api/health\` 返回配置评委、实际生效评委以及 fallback/overlap 警告；\`pnpm report\` 在 \`JUDGE_ENGINE=qwen\` 但缺少 \`QWEN_API_KEY\` 时直接失败，避免生成误导性独立评委结论。
 - **单 Flash 基线**：故障与尾延迟场景新增 \`single_flash\`，与 \`single_pro\` 并列展示，避免只以 Pro 作为单模型基线。
 - **样本扩展**：正常 ${dataset.sampleSizes.normal} 次/变体/用例、故障 ${dataset.sampleSizes.fault} 次、尾延迟 ${dataset.sampleSizes.tail} 次、合规 ${dataset.sampleSizes.compliance} 次；原始记录 ${dataset.raw.length} 条。独立评委覆盖：${judgeCoverage}。
@@ -286,7 +297,7 @@ ${screenshots.map(([label, file]) => `### ${label}\n\n![${label}](../${file})\n`
 - 样本量为正常 ${dataset.sampleSizes.normal} 次/变体/用例、故障 ${dataset.sampleSizes.fault} 次、尾延迟 ${dataset.sampleSizes.tail} 次、合规 ${dataset.sampleSizes.compliance} 次；仍不算大样本，p95 接近最大值，结论以工程可用性为主，不宣称统计显著性。
 - 本轮实验使用 DeepSeek V4.1 Flash / V4 Pro + Qwen Plus；GLM 适配器保留但未配置。原始记录共 ${dataset.raw.length} 条。
 - 故障注入仍是请求级合成故障；Top 4 增加了 provider 级真实 HTTP 429/500/401/超时 mock，但尚未覆盖完整生产多引擎端到端真实故障。
-- 评委使用独立 Qwen；包含 Qwen 候选的样本跳过抽检；只有单一评委模型，没有人工盲评。评委抽检分不作为唯一证据。
+- 评委使用 Qwen（独立首选）与 Pro（hedge 独立回退），共 ${dataset.raw.filter((record) => record.scenario === 'normal' && typeof record.judgeScore === 'number').length} 份样本；不同评委引擎的绝对分不可直接横向比较；结构化 fuse 的 3 个 active 候选全部重叠，仍无独立评委；没有人工盲评。评委抽检分不作为唯一证据。
 - 未配置计价，Token 是成本代理指标。
 - 本地合规词表为演示级；生产建议接入云内容安全 API 与人工复核。
 - 无障碍审计为 axe-core 自动化 WCAG 2 A/AA 检查（当前 0 violations）；已完成人工键盘与 Chromium 无障碍语义走查，但当前环境没有 NVDA/VoiceOver 音频读屏器，深色系统模式和音频读屏器仍建议在验收机器复核。

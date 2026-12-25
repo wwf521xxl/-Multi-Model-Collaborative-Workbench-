@@ -3,6 +3,7 @@ import type { JudgeRuntimeStatus } from './engines';
 export interface ReportEvidence {
   manifest: {
     generatedAt?: string;
+    codeCommit?: string;
     currentCommit?: string;
     datasetCommit?: string;
     dirtyWorktree?: boolean;
@@ -41,9 +42,25 @@ export interface ReportEvidence {
   manualA11y: {
     generatedAt?: string;
     screenReader?: string;
-    quickRun?: { found?: boolean; traceLogCount?: number; traceLogAriaLive?: string | null };
+    login?: {
+      initialFocus?: { visible?: boolean };
+      submittedWithEnter?: boolean;
+      landedPath?: string;
+    };
+    skipLink?: {
+      focused?: { visible?: boolean };
+      result?: { mainFocused?: boolean };
+    };
+    themeToggle?: Array<{ before?: { lab?: string }; after?: { lab?: string; stored?: string } }>;
+    quickRun?: {
+      found?: boolean;
+      traceLogCount?: number;
+      traceLogAriaLive?: string | null;
+      traceTabAfterKeyboard?: { pressed?: string; logVisible?: boolean };
+    };
     charts?: { count?: number; labelled?: number; hasDataTable?: number };
     logsRegion?: { exists?: boolean; tabIndex?: string | null };
+    zoom?: Array<{ width?: number; clientWidth?: number; scrollWidth?: number }>;
     reducedMotion?: { prefersReducedMotion?: boolean };
   } | null;
 }

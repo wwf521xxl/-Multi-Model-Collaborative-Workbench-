@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   AlertTriangle,
@@ -78,6 +78,9 @@ export function LogsExplorer({
   const searchParams = useSearchParams();
   const queryRun = searchParams.get('run');
   const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0);
+  const pageSize = 100;
   const [selectedId, setSelectedId] = useState<string | null>(queryRun);
   const [detail, setDetail] = useState<RunResult | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -106,21 +109,35 @@ export function LogsExplorer({
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch('/api/runs?limit=200', { cache: 'no-store' });
+      const params = new URLSearchParams({
+        limit: String(pageSize),
+        offset: String(page * pageSize),
+      });
+      if (caseFilter !== 'all') params.set('caseId', caseFilter);
+      if (modeFilter !== 'all') params.set('mode', modeFilter);
+      if (statusFilter !== 'all') params.set('status', statusFilter);
+      if (scenarioFilter !== 'all') params.set('scenario', scenarioFilter);
+      if (search.trim()) params.set('search', search.trim());
+      const response = await fetch(`/api/runs?${params.toString()}`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`加载日志失败（HTTP ${response.status}）`);
-      const data = (await response.json()) as { runs?: RunSummary[] };
+      const data = (await response.json()) as { runs?: RunSummary[]; total?: number };
       setRuns(data.runs || []);
+      setTotal(data.total ?? (data.runs?.length || 0));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [caseFilter, modeFilter, statusFilter, scenarioFilter, search, page, pageSize]);
 
   useEffect(() => {
-    void loadRuns();
+    const timer = setTimeout(() => void loadRuns(), search.trim() ? 250 : 0);
+    return () => clearTimeout(timer);
+  }, [loadRuns, search]);
+
+  useEffect(() => {
     void loadStats();
-  }, [loadRuns, loadStats]);
+  }, [loadStats]);
 
   useEffect(() => {
     if (queryRun) {
@@ -160,20 +177,8 @@ export function LogsExplorer({
     };
   }, [selectedId]);
 
-  const filteredRuns = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return runs.filter((run) => {
-      if (caseFilter !== 'all' && run.caseId !== caseFilter) return false;
-      if (modeFilter !== 'all' && run.mode !== modeFilter) return false;
-      if (statusFilter !== 'all' && run.status !== statusFilter) return false;
-      if (scenarioFilter !== 'all' && run.scenario !== scenarioFilter) return false;
-      if (needle) {
-        const haystack = `${run.id} ${run.caseName} ${run.inputPreview || ''} ${run.winner || ''}`.toLowerCase();
-        if (!haystack.includes(needle)) return false;
-      }
-      return true;
-    });
-  }, [runs, caseFilter, modeFilter, statusFilter, scenarioFilter, search]);
+  const filteredRuns = runs;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   const hasActiveFilters =
     caseFilter !== 'all' ||
@@ -195,6 +200,7 @@ export function LogsExplorer({
     setStatusFilter('all');
     setScenarioFilter('all');
     setSearch('');
+    setPage(0);
   }
 
   function downloadList() {
@@ -234,7 +240,7 @@ export function LogsExplorer({
           </Button>
           <Button variant="subtle" size="sm" onClick={downloadList} disabled={filteredRuns.length === 0}>
             <Download className="h-3.5 w-3.5" />
-            导出列表
+            导出本页
           </Button>
         </div>
       </div>
@@ -267,7 +273,10 @@ export function LogsExplorer({
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(0);
+                }}
                 placeholder="搜索 runId / 用例 / 输入 / 胜出引擎"
                 className="pl-9"
                 aria-label="搜索运行记录"
@@ -276,7 +285,10 @@ export function LogsExplorer({
             <div className="mt-2 grid grid-cols-2 gap-2">
               <Select
                 value={caseFilter}
-                onChange={(event) => setCaseFilter(event.target.value)}
+                onChange={(event) => {
+                  setCaseFilter(event.target.value);
+                  setPage(0);
+                }}
                 aria-label="按用例筛选"
               >
                 <option value="all">全部用例</option>
@@ -288,7 +300,10 @@ export function LogsExplorer({
               </Select>
               <Select
                 value={modeFilter}
-                onChange={(event) => setModeFilter(event.target.value)}
+                onChange={(event) => {
+                  setModeFilter(event.target.value);
+                  setPage(0);
+                }}
                 aria-label="按模式筛选"
               >
                 <option value="all">全部模式</option>
@@ -299,7 +314,10 @@ export function LogsExplorer({
               </Select>
               <Select
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
+                onChange={(event) => {
+                  setStatusFilter(event.target.value);
+                  setPage(0);
+                }}
                 aria-label="按状态筛选"
               >
                 <option value="all">全部状态</option>
@@ -309,7 +327,10 @@ export function LogsExplorer({
               </Select>
               <Select
                 value={scenarioFilter}
-                onChange={(event) => setScenarioFilter(event.target.value)}
+                onChange={(event) => {
+                  setScenarioFilter(event.target.value);
+                  setPage(0);
+                }}
                 aria-label="按场景筛选"
               >
                 <option value="all">全部场景</option>
@@ -328,7 +349,7 @@ export function LogsExplorer({
                   run records
                 </div>
                 <div className="mt-1 text-xs text-foreground/80">
-                  {filteredRuns.length} / {runs.length} 条
+                  本页 {runs.length} / 共 {total} 条 · 第 {page + 1} / {totalPages} 页
                 </div>
               </div>
               {loading && <Loader2 className="h-4 w-4 animate-spin text-info" />}
@@ -341,7 +362,7 @@ export function LogsExplorer({
               )}
               {!loading && filteredRuns.length === 0 && !error && (
                 <div className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-xs text-muted-foreground">
-                  {runs.length === 0
+                  {total === 0
                     ? '还没有运行记录。回到工作台执行一次调度后会出现在这里。'
                     : '没有符合筛选条件的运行记录。'}
                 </div>
@@ -396,6 +417,29 @@ export function LogsExplorer({
                   </button>
                 );
               })}
+            </div>
+            <div className="flex items-center justify-between border-t border-border px-4 py-3">
+              <span className="text-[11px] text-muted-foreground">
+                第 {page + 1} / {totalPages} 页
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  onClick={() => setPage((current) => Math.max(0, current - 1))}
+                  disabled={page === 0 || loading}
+                >
+                  上一页
+                </Button>
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
+                  disabled={page + 1 >= totalPages || loading}
+                >
+                  下一页
+                </Button>
+              </div>
             </div>
           </div>
         </div>
