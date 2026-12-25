@@ -44,11 +44,12 @@ POST /api/run
 ### 2.2 调度模式
 
 - **单模型**：`getSingleEngine()` 选指定引擎或 Pro；不重试、不降级、不修复。它是公平对照基线。
-- **自动路由**：`getRoutePlan()` 根据 `requiresJson`、任务类型、风险等级选主引擎；失败后按链降级。
-  - 创意/轻任务：Flash 首跳，Pro 兜底。
-  - 结构化/服务/高风险：Pro 首跳，Flash 兜底。
-- **竞速并行**：两个引擎同时发请求；每个候选先做输出合规 + 验收校验；第一个完全通过的候选胜出，并 `AbortController.abort()` 另一个。
+- **自动路由**：`getRoutePlan()` 根据 `requiresJson`、任务类型、风险等级选主引擎；失败后按链降级（已配置 Qwen/GLM 时进入降级链）。
+  - 创意/轻任务：Flash 首跳，Pro/Qwen 兜底。
+  - 结构化/服务/高风险：Pro 首跳，Flash/Qwen 兜底。
+- **竞速并行**：两个引擎同时发请求；优先选不同供应商的两个引擎（有 Qwen 时为 Flash+Qwen；只有 DeepSeek 时回退 Flash+Pro）；每个候选先做输出合规 + 验收校验；第一个完全通过的候选胜出，并 `AbortController.abort()` 另一个。
 - **融合评审**：
+  - 候选选择优先覆盖不同供应商，最多 3 个；当前三模型部署为 Flash + Pro + Qwen（配置 GLM 后可覆盖三家供应商）。
   - 结构化任务：对多个通过校验的 JSON 做字段级合并（数组并集、标量以 Pro 为主，记录分歧字段），再复核。
   - 开放文本任务：把通过校验的候选交给评审模型，由评审模型融合成最终答案；评审模型失败则回退到得分最高的候选。
 
@@ -111,6 +112,7 @@ feedback(id, run_id, created_at, rating, comment)
 
 ## 5. 实验设计
 
+- 原始对比实验在仅配置 DeepSeek V4.1 Flash / V4 Pro 时采集；当前部署已启用 Qwen Plus，跨供应商冒烟见 `docs/CROSS_VENDOR_SMOKE.md`，全量对比数据暂未在跨供应商配置下重跑。
 - 正常：3 用例 × 5 变体 × 3 次。
 - 故障：3 用例 × 4 变体 × 2 次（单模型 Pro、路由、竞速、融合；故障为 1.5s 超时注入）。
 - 尾延迟：3 用例 × 2 变体 × 2 次（单模型 Pro、竞速；Pro 注入 2.5s 慢响应）。

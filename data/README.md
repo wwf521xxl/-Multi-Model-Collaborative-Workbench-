@@ -3,6 +3,7 @@
 这个目录包含两类数据：
 
 - `experiments.json`：由 `pnpm eval` 生成的对比实验聚合与原始记录；`/compare`、`/report` 与 `/api/experiments` 读取它。
+- `cross-vendor-smoke.json`：`pnpm smoke:cross-vendor` 生成的跨供应商冒烟记录（Qwen 单模型 / Flash+Qwen 竞速 / Pro+Flash+Qwen 融合）。
 - `workbench.sqlite`：由应用运行时写入的 SQLite 运行记录；`/logs` 与 `/api/runs` 读取它。为了验收现场可直接看到日志，仓库中保留了一份由本次实验生成的演示库。
 
 ## 重新生成
@@ -14,7 +15,10 @@
 # 2) 运行对比实验（真实调用模型，耗时较长）
 pnpm eval
 
-# 3) 合并 WAL 到主库，方便复制/提交
+# 3) 跨供应商冒烟（需要 QWEN_API_KEY 与可用的本地/公网服务）
+pnpm smoke:cross-vendor
+
+# 4) 合并 WAL 到主库，方便复制/提交
 pnpm checkpoint
 ```
 

@@ -5,9 +5,11 @@ import dotenv from 'dotenv';
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local'), quiet: true });
 
 const datasetPath = path.resolve(process.cwd(), 'data', 'experiments.json');
+const smokePath = path.resolve(process.cwd(), 'data', 'cross-vendor-smoke.json');
 const outputPath = path.resolve(process.cwd(), 'docs', 'REPORT.md');
 const baseUrl = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 const dataset = JSON.parse(fs.readFileSync(datasetPath, 'utf8'));
+const smoke = fs.existsSync(smokePath) ? JSON.parse(fs.readFileSync(smokePath, 'utf8')) : null;
 
 const fmtPercent = (value) => `${Math.round((value || 0) * 100)}%`;
 const fmtMs = (value) => {
@@ -74,6 +76,31 @@ const normalAllComplete = normal.every((row) => row.completionRate >= 1);
 const faultEvidence = dataset.evidence.faultSwitchRunId;
 const singleFaultEvidence = dataset.evidence.singleFaultRunId;
 const complianceEvidence = dataset.evidence.complianceRunId;
+const smokeEngineLabels = {
+  flash: 'V4.1 Flash',
+  pro: 'V4 Pro',
+  qwen: 'Qwen Plus',
+  glm: 'GLM-4 Flash',
+};
+const smokeLabelMap = {
+  'single-qwen-copy': '单模型 Qwen（copy）',
+  'hedge-copy': '竞速并行（copy）',
+  'fuse-contract': '融合评审（contract）',
+};
+const smokeRows = (smoke?.runs || [])
+  .map((run) => {
+    const candidates = run.singleEngineId
+      ? smokeEngineLabels[run.singleEngineId] || run.singleEngineId
+      : (run.candidateIds || []).map((id) => smokeEngineLabels[id] || id).join(' + ');
+    return `| ${smokeLabelMap[run.label] || run.label} | ${candidates} | ${run.status === 'success' ? '成功' : run.status} | ${fmtMs(run.totalMs)} | ${fmtTokens(run.totalTokens)} | ${run.evaluation ? run.evaluation.score : '—'} | ${(run.notes || []).join('；') || '—'} |`;
+  })
+  .join('\n');
+const smokeTable = smokeRows
+  ? `| 冒烟场景 | 实际候选 | 结果 | 端到端 | Tokens | 检查项 | 备注 |\n|---|---|---|---:|---:|---:|---|\n${smokeRows}`
+  : '尚未生成跨供应商冒烟数据。';
+const smokeSummary = smoke?.runs?.length
+  ? `${smoke.runs.filter((run) => run.status === 'success').length}/${smoke.runs.length}`
+  : null;
 
 const normalFinding = normalAllComplete
   ? `正常场景下，所有变体的完成率均为 100%。差异主要出现在延迟、Token 与评委抽检分上：单模型 Pro 平均 ${fmtMs(singlePro?.meanLatencyMs)}、p95 ${fmtMs(singlePro?.p95LatencyMs)}；单模型 Flash 平均 ${fmtMs(singleFlash?.meanLatencyMs)}、p95 ${fmtMs(singleFlash?.p95LatencyMs)}；自动路由平均 ${fmtMs(route?.meanLatencyMs)}；竞速并行平均 ${fmtMs(hedge?.meanLatencyMs)}。单模型 Flash 是正常场景的最低延迟基线；多引擎的收益主要出现在主引擎（Pro）故障或变慢时，而不是无条件比单 Flash 更快。融合评审平均 Token 约为单模型 Pro 的 ${fuseTokenRatio ? fuseTokenRatio.toFixed(1) : '—'} 倍。`
@@ -106,6 +133,8 @@ const screenshots = [
   ['敏感词合规现场（验收截图）', 'artifacts/screenshots/compliance-run.png'],
   ['故障切换日志（验收截图）', 'artifacts/screenshots/logs-failover.png'],
   ['公网链接实测', 'artifacts/screenshots/public-tunnelmole-run.png'],
+  ['跨供应商竞速 trace', 'artifacts/screenshots/cross-vendor-hedge.png'],
+  ['跨供应商融合 trace', 'artifacts/screenshots/cross-vendor-fuse.png'],
   ['访问控制门禁', 'artifacts/screenshots/access-gate.png'],
 ].filter(([, file]) => fs.existsSync(path.resolve(process.cwd(), file)));
 
@@ -128,12 +157,14 @@ const report = `# 多模型协同调度台：对比报告
 - **质量与成本**：${judgeFinding}
 - **基线说明**：单模型 Flash 在正常场景延迟最低（平均 ${fmtMs(singleFlash?.meanLatencyMs)}）；本报告的多引擎收益主要发生在主引擎（Pro）故障/变慢与高风险任务交叉验证时，而不是无条件比单 Flash 更快。
 - **合规链路**：${complianceFinding}
+- **跨供应商冒烟**：${smokeSummary ? `当前部署已启用 Qwen Plus；跨供应商冒烟 ${smokeSummary} 成功（单模型 Qwen、Flash+Qwen 竞速、Pro+Flash+Qwen 融合）。` : '尚未生成跨供应商冒烟数据。'} 原始 83 次对比实验仍在仅 DeepSeek 双模型配置下采集，未用冒烟替代全量对照。
 
 **产品结论**：默认用自动路由；弱网/尾延迟敏感用竞速并行；高风险、需要交叉验证的任务再用融合评审。融合评审不是默认模式，因为它在正常场景没有稳定质量增益，且成本与延迟更高。若业务只追求最低延迟，单 Flash 是强基线；多引擎的不可替代价值是故障切换与主引擎变慢时的可用性。
 
 ## 2. 测试设置
 
-- 模型：${dataset.engines.map((engine) => `${engine.name}（${engine.model}）`).join(' + ')}。
+- 原始实验模型：${dataset.engines.map((engine) => `${engine.name}（${engine.model}）`).join(' + ')}。
+- 当前模型池：DeepSeek V4.1 Flash / V4 Pro + Qwen Plus（GLM 可选）；原始 83 次实验在仅 DeepSeek 双模型时采集，跨供应商冒烟见第 6.5 节。
 - 用例：电商上新文案与广告法合规、合同条款抽取与风险审阅、客服工单分流与安全回复；合规演练作为补充。
 - 变体：单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审。
 - 样本量：正常 ${dataset.sampleSizes.normal} 次/变体/用例；故障 ${dataset.sampleSizes.fault} 次；尾延迟 ${dataset.sampleSizes.tail} 次；合规 ${dataset.sampleSizes.compliance} 次。
@@ -167,6 +198,14 @@ ${table(tail)}
 
 ${complianceFinding}
 
+## 6.5 跨供应商冒烟（Top 3）
+
+当前部署已额外启用 Qwen Plus（阿里云）。以下真实调用验证 Qwen 适配器与跨供应商候选策略；原始数据见 [cross-vendor-smoke.json](../data/cross-vendor-smoke.json)，详细记录见 [CROSS_VENDOR_SMOKE.md](CROSS_VENDOR_SMOKE.md)。
+
+${smokeTable}
+
+**观察**：竞速并行当前候选为 V4.1 Flash + Qwen Plus；融合评审当前候选为 V4 Pro + V4.1 Flash + Qwen Plus。竞速中 Flash 被取消是 Qwen 先通过校验后的预期行为，不等同于调用失败。原始 83 次对比实验仍是双 DeepSeek 配置，未在启用 Qwen 后重跑全量对照。
+
 ## 7. 证据日志
 
 | 证据 | 运行 ID | 说明 |
@@ -184,7 +223,7 @@ ${screenshots.map(([label, file]) => `### ${label}\n\n![${label}](../${file})\n`
 ## 9. 方法与局限
 
 - 样本量较小（3/2/2/2），p95 在小样本下接近最大值；结论以工程可用性为主，不宣称统计显著性。
-- 演示环境仅配置 DeepSeek 两个模型（V4.1 Flash / V4 Pro）；Qwen/GLM 适配器已实现但未启用。多供应商多样性弱于“两个不同厂商”的理想形态。
+- 原始 83 次对比实验仅配置 DeepSeek V4.1 Flash / V4 Pro；当前部署已额外启用 Qwen Plus 并补充跨供应商冒烟，但全量实验尚未在跨供应商配置下重跑，跨供应商结果不替代全量对比。GLM 适配器保留但未配置。
 - 故障为请求级注入，非真实上游故障；稳定、可复现，但不等同于生产故障分布。
 - 评委模型为 Pro，与部分候选重叠；评委抽检分不作为唯一证据。
 - 未配置计价，Token 是成本代理指标。
@@ -194,7 +233,7 @@ ${screenshots.map(([label, file]) => `### ${label}\n\n![${label}](../${file})\n`
 
 \`\`\`bash
 cp .env.example .env.local
-# 填写 DEEPSEEK_API_KEY
+# 填写 DEEPSEEK_API_KEY / 可选 QWEN_API_KEY
 pnpm install
 pnpm eval
 pnpm checkpoint

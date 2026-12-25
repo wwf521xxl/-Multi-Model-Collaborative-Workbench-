@@ -24,6 +24,7 @@ import {
 import { toast } from 'sonner';
 import { CaseSelector } from '@/components/case-selector';
 import { ModeSelector } from '@/components/mode-selector';
+import { selectFuseEngines, selectHedgeEngines } from '@/lib/engine-policy';
 import { ResultPanel } from '@/components/result-panel';
 import { TraceTimeline } from '@/components/trace-timeline';
 import { Badge } from '@/components/ui/badge';
@@ -91,7 +92,7 @@ const quickActions: Array<{
   {
     key: 'fuse',
     label: '融合评审',
-    hint: '双模型候选 + 评审',
+    hint: '多模型候选 + 评审',
     icon: GitMerge,
     accent: 'violet',
     overrides: { caseId: 'copy', mode: 'fuse', faultType: 'none', faultTarget: 'auto' },
@@ -216,8 +217,8 @@ export function Workbench({
   const routePrimary = activeEngines.find((engine) => engine.id === (highComplexity ? 'pro' : 'flash')) || activeEngines[0];
   const routeFallbacks = activeEngines.filter((engine) => engine.id !== routePrimary?.id);
   const parallelEngines = useMemo(() => {
-    if (mode === 'hedge') return activeEngines.slice(0, 2);
-    if (mode === 'fuse') return activeEngines.slice(0, 3);
+    if (mode === 'hedge') return selectHedgeEngines(activeEngines);
+    if (mode === 'fuse') return selectFuseEngines(activeEngines);
     return [];
   }, [activeEngines, mode]);
 
@@ -709,7 +710,7 @@ export function Workbench({
                       <p className="text-[10px] leading-relaxed text-muted-foreground">
                         {mode === 'hedge'
                           ? '两个模型同时回答，首个通过结构与合规校验的结果胜出，其余自动取消。'
-                          : '两个模型同时回答，结构化任务合并字段，开放任务由评审模型融合。'}
+                          : '多个模型同时回答，结构化任务合并字段，开放任务由评审模型融合。'}
                       </p>
                     </div>
                   )}
@@ -835,7 +836,7 @@ export function Workbench({
                 </div>
 
                 <div className="rounded-lg border border-border bg-surface-muted/60 px-3 py-2 text-[10px] leading-relaxed text-muted-foreground">
-                  当前演示环境接入 DeepSeek V4.1 Flash + V4 Pro。Qwen / GLM 适配器已内置，配置对应 API Key 后会自动进入调度链。
+                  当前演示环境接入 {activeEngines.map((engine) => engine.name).join(' + ') || '未检测到模型'}。Qwen / GLM 适配器已内置，配置对应 API Key 后会自动进入调度链。
                 </div>
               </CardContent>
             </Card>

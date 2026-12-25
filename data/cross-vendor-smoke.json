@@ -1,0 +1,201 @@
+{
+  "generatedAt": "2026-12-25T07:20:32.174Z",
+  "base": "http://localhost:3000",
+  "health": {
+    "time": "2026-12-25T07:20:10.121Z",
+    "engines": [
+      {
+        "id": "flash",
+        "name": "DeepSeek V4.1 Flash",
+        "vendor": "DeepSeek",
+        "model": "deepseek-flash",
+        "configured": true
+      },
+      {
+        "id": "pro",
+        "name": "DeepSeek V4 Pro",
+        "vendor": "DeepSeek",
+        "model": "deepseek-v4-pro",
+        "configured": true
+      },
+      {
+        "id": "qwen",
+        "name": "通义千问 Plus",
+        "vendor": "阿里云",
+        "model": "qwen-plus",
+        "configured": true
+      },
+      {
+        "id": "glm",
+        "name": "智谱 GLM-4 Flash",
+        "vendor": "智谱 AI",
+        "model": "glm-4-flash",
+        "configured": false
+      }
+    ],
+    "budget": {
+      "windowHours": 24,
+      "maxRuns": 200,
+      "maxTokens": 600000,
+      "usedRuns": 97,
+      "usedTokens": 152071,
+      "remainingRuns": 103,
+      "remainingTokens": 447929,
+      "allowed": true
+    }
+  },
+  "runs": [
+    {
+      "label": "single-qwen-copy",
+      "request": {
+        "label": "single-qwen-copy",
+        "caseId": "copy",
+        "mode": "single",
+        "engineId": "qwen",
+        "scenario": "normal"
+      },
+      "runId": "run_my2nusvv_f2bc20a0",
+      "status": "success",
+      "caseId": "copy",
+      "caseName": "电商上新文案与广告法合规",
+      "candidateIds": [
+        "qwen"
+      ],
+      "singleEngineId": "qwen",
+      "winner": "qwen",
+      "totalMs": 5190,
+      "totalTokens": 445,
+      "modelCalls": 1,
+      "evaluation": {
+        "passed": true,
+        "score": 100
+      },
+      "engineAnswers": [
+        {
+          "engineId": "qwen",
+          "engineName": "通义千问 Plus",
+          "role": "single",
+          "ok": true,
+          "accepted": true,
+          "latencyMs": 5187,
+          "status": "ok",
+          "error": null
+        }
+      ],
+      "notes": []
+    },
+    {
+      "label": "hedge-copy",
+      "request": {
+        "label": "hedge-copy",
+        "caseId": "copy",
+        "mode": "hedge",
+        "scenario": "normal"
+      },
+      "runId": "run_my2nuwwe_0f275c07",
+      "status": "success",
+      "caseId": "copy",
+      "caseName": "电商上新文案与广告法合规",
+      "candidateIds": [
+        "qwen",
+        "flash"
+      ],
+      "singleEngineId": null,
+      "winner": "qwen",
+      "totalMs": 4934,
+      "totalTokens": 445,
+      "modelCalls": 2,
+      "evaluation": {
+        "passed": true,
+        "score": 100
+      },
+      "engineAnswers": [
+        {
+          "engineId": "qwen",
+          "engineName": "通义千问 Plus",
+          "role": "candidate",
+          "ok": true,
+          "accepted": true,
+          "latencyMs": 4930,
+          "status": "ok",
+          "error": null
+        },
+        {
+          "engineId": "flash",
+          "engineName": "DeepSeek V4.1 Flash",
+          "role": "candidate",
+          "ok": false,
+          "accepted": false,
+          "latencyMs": 4934,
+          "status": "cancelled",
+          "error": "请求已取消"
+        }
+      ],
+      "notes": [
+        "竞速胜出：Qwen Plus"
+      ]
+    },
+    {
+      "label": "fuse-contract",
+      "request": {
+        "label": "fuse-contract",
+        "caseId": "contract",
+        "mode": "fuse",
+        "scenario": "normal"
+      },
+      "runId": "run_my2nv0pn_9915979d",
+      "status": "success",
+      "caseId": "contract",
+      "caseName": "合同条款抽取与风险审阅",
+      "candidateIds": [
+        "pro",
+        "flash",
+        "qwen"
+      ],
+      "singleEngineId": null,
+      "winner": "fuse(merge)",
+      "totalMs": 11854,
+      "totalTokens": 4152,
+      "modelCalls": 3,
+      "evaluation": {
+        "passed": true,
+        "score": 100
+      },
+      "engineAnswers": [
+        {
+          "engineId": "pro",
+          "engineName": "DeepSeek V4 Pro",
+          "role": "candidate",
+          "ok": true,
+          "accepted": true,
+          "latencyMs": 5306,
+          "status": "ok",
+          "error": null
+        },
+        {
+          "engineId": "flash",
+          "engineName": "DeepSeek V4.1 Flash",
+          "role": "candidate",
+          "ok": true,
+          "accepted": true,
+          "latencyMs": 6555,
+          "status": "ok",
+          "error": null
+        },
+        {
+          "engineId": "qwen",
+          "engineName": "通义千问 Plus",
+          "role": "candidate",
+          "ok": true,
+          "accepted": true,
+          "latencyMs": 11852,
+          "status": "ok",
+          "error": null
+        }
+      ],
+      "notes": [
+        "融合 3 份结构化候选：V4 Pro + V4.1 Flash + Qwen Plus"
+      ]
+    }
+  ]
+}

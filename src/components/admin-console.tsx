@@ -148,7 +148,7 @@ export function AdminConsole({
                 <Badge variant="cyan">engines</Badge>
                 <CardTitle className="mt-3 text-base">模型接入</CardTitle>
                 <CardDescription>
-                  当前演示环境接入 DeepSeek 两个模型；Qwen / GLM 适配器已内置，配置对应 API Key 后会自动启用。
+                  当前演示环境接入 DeepSeek V4.1 Flash + V4 Pro 与 Qwen Plus；GLM 适配器已内置，配置 Key 后会自动启用。
                 </CardDescription>
               </div>
             </CardHeader>

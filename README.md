@@ -21,13 +21,13 @@
 一个面向业务任务的多模型调度控制台，不是“几个模型并排聊天”的套壳：
 
 - **3 类能力**：自动路由、竞速并行、融合评审；单模型基线用于对照实验。
-- **2 个模型在线**：DeepSeek V4.1 Flash + DeepSeek V4 Pro；Qwen / GLM 适配器已内置，配置 Key 后自动启用。
+- **3 个模型在线**：DeepSeek V4.1 Flash + DeepSeek V4 Pro + Qwen Plus；GLM 适配器已内置，配置 Key 后自动启用。
 - **3 道合规关卡**：输入过滤、系统提示约束、输出复检；覆盖广告法极限词、高危词、PII 与提示词注入。
 - **4 级容错**：超时、重试、熔断、降级；注入故障与真实故障走同一套状态机。
 - **1 条 trace**：输入 → 路由/竞速/融合 → 模型调用 → 输出复检 → 结果判定，每一步都有时间、耗时、token 与原因。
 - **可复现实验**：3 组业务用例 × 5 个变体 × 正常/故障/尾延迟/合规场景，原始记录与聚合结果都在 `data/experiments.json`。
 
-演示环境只配置了 DeepSeek 的两个模型；这是为了在单一 Key 下真实跑通“多模型协同”，而不是用 mock 冒充。多供应商适配器保留在 `src/lib/engine-defs.ts`，加 `QWEN_API_KEY` / `ZHIPU_API_KEY` 即可扩展。
+原始 83 次对比实验在仅配置 DeepSeek 两个模型时采集；当前演示环境已额外启用 Qwen Plus，竞速/融合会优先覆盖不同供应商，跨供应商冒烟结果见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。GLM 适配器仍保留在 `src/lib/engine-defs.ts`，加 `ZHIPU_API_KEY` 即可扩展。
 
 ---
 
@@ -82,8 +82,8 @@ Next.js Route Handlers（Node Runtime）
 |---|---|---|
 | `single` | 直接调用一个模型，不重试、不降级 | 单模型基线 |
 | `route` | 规则选主引擎；失败重试 → 降级 → 结构化修复 | 默认模式，平衡成本/延迟/可用性 |
-| `hedge` | 两个模型并发；首个通过合规与校验的结果胜出，其余取消 | 尾延迟与弱网 |
-| `fuse` | 两个模型并发；结构化任务做字段融合，文本任务由评审模型融合 | 高风险任务、交叉验证 |
+| `hedge` | 两个模型并发（优先不同供应商）；首个通过合规与校验的结果胜出，其余取消 | 尾延迟与弱网 |
+| `fuse` | 最多三个模型并发（优先不同供应商）；结构化任务做字段融合，文本任务由评审模型融合 | 高风险任务、交叉验证 |
 
 容错细节：单引擎 60s 超时，429/5xx/网络错误重试 1 次，401/403 立即切换；连续 3 次真实失败熔断 30s；结构化任务在输出不合法时用同一引擎修复一次再降级；全部失败时保留已成功候选并给出明确错误。
 
@@ -124,6 +124,7 @@ pnpm eval          # 真实调用模型，生成 data/experiments.json 与 SQLit
 pnpm screenshots   # 用本机 Edge 截取全页截图（需要 playwright-core）
 pnpm evidence      # 重新截取故障切换/合规/日志证据截图
 pnpm public-check  # 登录后通过 BASE_URL 做一次公网实测并截图
+pnpm smoke:cross-vendor  # Qwen 单模型 / Flash+Qwen 竞速 / Pro+Flash+Qwen 融合冒烟
 pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖本机进程）
 ```
 
@@ -136,7 +137,7 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `DEEPSEEK_API_KEY` | — | 必填（默认演示环境） |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | OpenAI 兼容地址 |
 | `DEEPSEEK_FLASH_MODEL` / `DEEPSEEK_PRO_MODEL` | `deepseek-flash` / `deepseek-v4-pro` | 模型名可覆盖 |
-| `QWEN_API_KEY` / `ZHIPU_API_KEY` | — | 可选第二供应商 |
+| `QWEN_API_KEY` / `ZHIPU_API_KEY` | — | 第二供应商；当前演示已启用 Qwen Plus，ZHIPU 可选 |
 | `JUDGE_ENGINE` | `pro` | 融合评委引擎；当前与候选存在重叠，报告中已声明 |
 | `REASONING_EFFORT` | `low` | 演示环境降低推理 token 与延迟 |
 | `MAX_INPUT_CHARS` | `12000` | 单次输入上限 |
@@ -157,9 +158,10 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 - **客观指标**：完成率由规则判定；检查项得分是规则通过比例；延迟为端到端；token 为成本代理。
 - **评委抽检**：每个用例/变体抽 1 份正常样本评分；评委模型为 Pro，与候选存在重叠，报告已声明局限。
 - **基础设施重试**：正常/尾延迟样本遇网络错误会重跑该样本（不计作模型降级），故障注入样本不重跑。
+- **跨供应商冒烟**：当前部署额外启用 Qwen Plus；`pnpm smoke:cross-vendor` 会验证单模型 Qwen、Flash+Qwen 竞速、Pro+Flash+Qwen 融合，记录见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。
 
 完整结果、失败样本、证据日志与局限见 [`docs/REPORT.md`](docs/REPORT.md)。  
-`/report` 页面读取 `data/experiments.json`，可打印/保存 PDF；`/api/experiments` 可直接下载原始数据。
+`/report` 页面读取 `data/experiments.json`，可打印/保存 PDF；`/api/experiments` 可直接下载原始数据。跨供应商冒烟是单独的 `data/cross-vendor-smoke.json`，不混入原始 83 次实验数据集。
 
 ---
 
@@ -210,7 +212,8 @@ src/
   scripts/eval.ts          对比实验 CLI
   scripts/                 screenshots 等开发脚本
 data/
-  experiments.json         实验结果（提交物）
+  experiments.json         原始双模型实验结果（提交物）
+  cross-vendor-smoke.json  跨供应商冒烟记录（Qwen / Flash+Qwen / Pro+Flash+Qwen）
   workbench.sqlite         运行日志（演示种子；已包含本次实验记录，可清空重跑）
 docs/                     架构、部署、报告、演示动线
 artifacts/screenshots/     验收截图
@@ -250,7 +253,7 @@ docker compose up -d --build
 
 **已知局限**（详见报告）：
 
-1. 演示环境只有 DeepSeek 两个模型；多供应商适配器未在本次实验中启用，且供应商多样性弱于“两个不同厂商”的理想形态。正常场景下单模型 Flash 延迟最低；多引擎的收益主要发生在主引擎（Pro）故障/变慢与高风险任务交叉验证时，不是无条件比单 Flash 更快。
+1. 原始 83 次对比实验只配置了 DeepSeek 两个模型；当前已启用 Qwen Plus 并补了跨供应商冒烟，但全量实验尚未在跨供应商配置下重跑。正常场景下单模型 Flash 延迟最低；多引擎的收益主要发生在主引擎（Pro）故障/变慢与高风险任务交叉验证时，不是无条件比单 Flash 更快。
 2. 故障为请求级注入，用于稳定验收；不是真实上游故障；真实网络错误日志同样被记录。
 3. 样本量小（3/2/2/2），结论以工程可用性为主，不宣称统计显著性。
 4. 评委模型与部分候选重叠；正常场景质量结论需结合规则指标判断。

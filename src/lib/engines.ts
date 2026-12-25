@@ -1,4 +1,5 @@
 import { ENGINE_DEFS, ENGINE_DEF_MAP } from './engine-defs';
+import { preferenceSort, selectFuseEngines, selectHedgeEngines } from './engine-policy';
 import type { BusinessCase, EngineConfig, EnginePublic, ModelUsage } from './types';
 
 function parsePrice(value: string | undefined): number | null {
@@ -82,14 +83,6 @@ export interface RoutePlan {
   reason: string;
 }
 
-function preferenceSort(engines: EngineConfig[], preference: string[]): EngineConfig[] {
-  return [...engines].sort((a, b) => {
-    const ai = preference.indexOf(a.id);
-    const bi = preference.indexOf(b.id);
-    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-  });
-}
-
 export function getRoutePlan(
   caseDef: Pick<BusinessCase, 'taskType' | 'requiresJson' | 'risk' | 'id'>,
   engines = getActiveEngines(),
@@ -116,13 +109,11 @@ export function getRoutePlan(
 }
 
 export function getHedgeEngines(engines = getActiveEngines()): EngineConfig[] {
-  if (engines.length <= 2) return engines;
-  return preferenceSort(engines, ['flash', 'pro', 'qwen', 'glm']).slice(0, 2);
+  return selectHedgeEngines(engines);
 }
 
 export function getFuseEngines(engines = getActiveEngines()): EngineConfig[] {
-  if (engines.length <= 3) return engines;
-  return preferenceSort(engines, ['pro', 'flash', 'qwen', 'glm']).slice(0, 3);
+  return selectFuseEngines(engines);
 }
 
 export interface JudgeSelection {

@@ -14,6 +14,7 @@
     "screenshots": "node scripts/screenshots.mjs",
     "evidence": "node scripts/evidence-screenshots.mjs",
     "public-check": "node scripts/public-check.mjs",
+    "smoke:cross-vendor": "node scripts/cross-vendor-smoke.mjs",
     "report": "node scripts/report.mjs",
     "checkpoint": "node scripts/checkpoint.mjs",
     "tunnel": "node node_modules/tunnelmole/dist/bin/tunnelmole.js 3000",

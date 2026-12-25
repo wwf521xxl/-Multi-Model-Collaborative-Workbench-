@@ -14,6 +14,7 @@ export async function GET(): Promise<Response> {
     engines: engines.map((engine) => ({
       id: engine.id,
       name: engine.name,
+      vendor: engine.vendor,
       model: engine.model,
       configured: engine.configured,
       role: engine.role,

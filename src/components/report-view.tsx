@@ -483,6 +483,10 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
               故障场景额外比较单模型 vs 路由/竞速/融合；尾延迟场景比较单模型 vs 竞速。
             </p>
             <p>
+              <span className="text-foreground">当前模型池：</span>DeepSeek V4.1 Flash / V4 Pro + Qwen Plus（GLM 可选）。
+              原始实验数据在仅 DeepSeek 双模型时采集；跨供应商候选与冒烟结果单独记录。
+            </p>
+            <p>
               <span className="text-foreground">样本：</span>正常场景 {dataset.sampleSizes.normal} 次/变体/用例，
               故障 {dataset.sampleSizes.fault} 次，尾延迟 {dataset.sampleSizes.tail} 次，合规 {dataset.sampleSizes.compliance} 次。
               样本量较小，结论以工程可用性为主，不宣称统计显著性。
@@ -512,7 +516,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
           <CardContent className="pt-3">
             <div className="rounded-xl border border-border bg-surface-muted/60 p-3 font-mono text-[10px] leading-5 text-muted-foreground">
               <div>pnpm install</div>
-              <div># 配置 .env.local 中的 DEEPSEEK_API_KEY</div>
+              <div># 配置 .env.local 中的 DEEPSEEK_API_KEY / 可选 QWEN_API_KEY</div>
               <div>pnpm eval</div>
               <div>pnpm dev</div>
               <div># 打开 /, /compare, /logs, /report</div>
@@ -527,7 +531,7 @@ export function ReportView({ dataset }: { dataset: ExperimentDataset | null }) {
                 局限
               </div>
               <p className="mt-1.5">
-                1）演示环境只配置了 DeepSeek 两个模型，Qwen/GLM 适配器已实现但未启用；2）故障为请求级注入，并非真实上游故障；
+                1）原始 83 次对比实验只配置了 DeepSeek 两个模型；当前演示环境已额外启用 Qwen Plus，跨供应商冒烟另见 docs/CROSS_VENDOR_SMOKE.md；2）故障为请求级注入，并非真实上游故障；
                 3）样本量小、评委模型存在候选重叠；4）当前未配置计价，Token 是成本代理指标；5）生产使用需要更完整的内容安全审核。
               </p>
             </div>

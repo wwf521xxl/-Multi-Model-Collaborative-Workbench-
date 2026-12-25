@@ -14,12 +14,14 @@
 - **质量与成本**：评委抽检分上，融合评审比单模型 Pro 低 7 分（93 vs 100）。结合更高的 Token 与延迟，本次数据不支持“融合评审在正常场景稳定提升质量”的结论；它更适合作为高风险任务的深度模式，而不是默认模式。
 - **基线说明**：单模型 Flash 在正常场景延迟最低（平均 4.4s）；本报告的多引擎收益主要发生在主引擎（Pro）故障/变慢与高风险任务交叉验证时，而不是无条件比单 Flash 更快。
 - **合规链路**：合规演练共 2 次运行，2 次触发输入敏感词命中，共 8 处；0 次触发输出侧命中，共 0 处。日志中保留了输入命中、改写、模型调用与输出复检的完整链路。
+- **跨供应商冒烟**：当前部署已启用 Qwen Plus；跨供应商冒烟 3/3 成功（单模型 Qwen、Flash+Qwen 竞速、Pro+Flash+Qwen 融合）。 原始 83 次对比实验仍在仅 DeepSeek 双模型配置下采集，未用冒烟替代全量对照。
 
 **产品结论**：默认用自动路由；弱网/尾延迟敏感用竞速并行；高风险、需要交叉验证的任务再用融合评审。融合评审不是默认模式，因为它在正常场景没有稳定质量增益，且成本与延迟更高。若业务只追求最低延迟，单 Flash 是强基线；多引擎的不可替代价值是故障切换与主引擎变慢时的可用性。
 
 ## 2. 测试设置
 
-- 模型：DeepSeek V4.1 Flash（deepseek-flash） + DeepSeek V4 Pro（deepseek-v4-pro）。
+- 原始实验模型：DeepSeek V4.1 Flash（deepseek-flash） + DeepSeek V4 Pro（deepseek-v4-pro）。
+- 当前模型池：DeepSeek V4.1 Flash / V4 Pro + Qwen Plus（GLM 可选）；原始 83 次实验在仅 DeepSeek 双模型时采集，跨供应商冒烟见第 6.5 节。
 - 用例：电商上新文案与广告法合规、合同条款抽取与风险审阅、客服工单分流与安全回复；合规演练作为补充。
 - 变体：单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审。
 - 样本量：正常 3 次/变体/用例；故障 2 次；尾延迟 2 次；合规 2 次。
@@ -66,6 +68,18 @@
 ## 6. 合规演练
 
 合规演练共 2 次运行，2 次触发输入敏感词命中，共 8 处；0 次触发输出侧命中，共 0 处。日志中保留了输入命中、改写、模型调用与输出复检的完整链路。
+
+## 6.5 跨供应商冒烟（Top 3）
+
+当前部署已额外启用 Qwen Plus（阿里云）。以下真实调用验证 Qwen 适配器与跨供应商候选策略；原始数据见 [cross-vendor-smoke.json](../data/cross-vendor-smoke.json)，详细记录见 [CROSS_VENDOR_SMOKE.md](CROSS_VENDOR_SMOKE.md)。
+
+| 冒烟场景 | 实际候选 | 结果 | 端到端 | Tokens | 检查项 | 备注 |
+|---|---|---|---:|---:|---:|---|
+| 单模型 Qwen（copy） | Qwen Plus | 成功 | 5.2s | 445 | 100 | — |
+| 竞速并行（copy） | Qwen Plus + V4.1 Flash | 成功 | 4.9s | 445 | 100 | 竞速胜出：Qwen Plus |
+| 融合评审（contract） | V4 Pro + V4.1 Flash + Qwen Plus | 成功 | 11.9s | 4.2k | 100 | 融合 3 份结构化候选：V4 Pro + V4.1 Flash + Qwen Plus |
+
+**观察**：竞速并行当前候选为 V4.1 Flash + Qwen Plus；融合评审当前候选为 V4 Pro + V4.1 Flash + Qwen Plus。竞速中 Flash 被取消是 Qwen 先通过校验后的预期行为，不等同于调用失败。原始 83 次对比实验仍是双 DeepSeek 配置，未在启用 Qwen 后重跑全量对照。
 
 ## 7. 证据日志
 
@@ -115,6 +129,14 @@
 
 ![公网链接实测](../artifacts/screenshots/public-tunnelmole-run.png)
 
+### 跨供应商竞速 trace
+
+![跨供应商竞速 trace](../artifacts/screenshots/cross-vendor-hedge.png)
+
+### 跨供应商融合 trace
+
+![跨供应商融合 trace](../artifacts/screenshots/cross-vendor-fuse.png)
+
 ### 访问控制门禁
 
 ![访问控制门禁](../artifacts/screenshots/access-gate.png)
@@ -123,7 +145,7 @@
 ## 9. 方法与局限
 
 - 样本量较小（3/2/2/2），p95 在小样本下接近最大值；结论以工程可用性为主，不宣称统计显著性。
-- 演示环境仅配置 DeepSeek 两个模型（V4.1 Flash / V4 Pro）；Qwen/GLM 适配器已实现但未启用。多供应商多样性弱于“两个不同厂商”的理想形态。
+- 原始 83 次对比实验仅配置 DeepSeek V4.1 Flash / V4 Pro；当前部署已额外启用 Qwen Plus 并补充跨供应商冒烟，但全量实验尚未在跨供应商配置下重跑，跨供应商结果不替代全量对比。GLM 适配器保留但未配置。
 - 故障为请求级注入，非真实上游故障；稳定、可复现，但不等同于生产故障分布。
 - 评委模型为 Pro，与部分候选重叠；评委抽检分不作为唯一证据。
 - 未配置计价，Token 是成本代理指标。
@@ -133,7 +155,7 @@
 
 ```bash
 cp .env.example .env.local
-# 填写 DEEPSEEK_API_KEY
+# 填写 DEEPSEEK_API_KEY / 可选 QWEN_API_KEY
 pnpm install
 pnpm eval
 pnpm checkpoint

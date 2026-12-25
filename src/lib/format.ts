@@ -28,7 +28,7 @@ export const MODE_META: Record<
   fuse: {
     label: '融合评审',
     short: 'Fuse',
-    description: '两个模型同时作答，结构化合并或评审融合',
+    description: '多个模型同时作答，结构化合并或评审融合',
     accent: 'violet',
   },
   single: {
