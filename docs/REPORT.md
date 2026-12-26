@@ -1,10 +1,10 @@
 # 多模型协同调度台：对比报告
 
-> Assignment 0324 · 报告生成：2026/12/26 11:36:09 · 数据生成：2026/12/25 16:03:45 · 证据清单生成：2026/12/26 11:35:40  
-> 在线应用：https://vq9vmc-ip-111-79-187-31.tunnelmole.net  
+> Assignment 0324 · 报告生成：2026/12/26 15:55:07 · 数据生成：2026/12/25 16:03:45 · 证据清单生成：2026/12/26 11:35:40  
+> 在线应用：https://wwfxxl.bond  
 > 原始数据：[data/experiments.json](../data/experiments.json)  
 > 证据清单：代码提交 `37fa0119f34b` · dataset `62150fe9e293` · records 149（清单/报告可能由后续提交承载）  
-> 应用内报告：https://vq9vmc-ip-111-79-187-31.tunnelmole.net/report  
+> 应用内报告：https://wwfxxl.bond/report  
 > 访问控制：当前入口启用演示口令，口令请向维护者获取。
 
 ## 1. 结论先行
@@ -116,9 +116,9 @@
 
 | 证据 | 运行 ID | 说明 |
 |---|---|---|
-| 多引擎故障切换 | `run_20261225075259_bcfe2fd5` | [查看 trace](https://vq9vmc-ip-111-79-187-31.tunnelmole.net/logs?run=run_20261225075259_bcfe2fd5) |
-| 单模型故障失败 | `run_20261225075250_6ecb569e` | [查看 trace](https://vq9vmc-ip-111-79-187-31.tunnelmole.net/logs?run=run_20261225075250_6ecb569e) |
-| 敏感词合规演练 | `run_20261225080326_24e6371a` | [查看 trace](https://vq9vmc-ip-111-79-187-31.tunnelmole.net/logs?run=run_20261225080326_24e6371a) |
+| 多引擎故障切换 | `run_20261225075259_bcfe2fd5` | [查看 trace](https://wwfxxl.bond/logs?run=run_20261225075259_bcfe2fd5) |
+| 单模型故障失败 | `run_20261225075250_6ecb569e` | [查看 trace](https://wwfxxl.bond/logs?run=run_20261225075250_6ecb569e) |
+| 敏感词合规演练 | `run_20261225080326_24e6371a` | [查看 trace](https://wwfxxl.bond/logs?run=run_20261225080326_24e6371a) |
 
 > 如果上述运行 ID 在部署环境中不存在，请把 `data/workbench.sqlite` 一并部署，或在目标环境重新运行 `pnpm eval`。
 

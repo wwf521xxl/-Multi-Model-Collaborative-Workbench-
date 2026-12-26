@@ -9,7 +9,7 @@
 ![pnpm](https://img.shields.io/badge/pnpm-11.28-F69220?logo=pnpm&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
-**在线预览**：当前临时隧道 <https://vq9vmc-ip-111-79-187-31.tunnelmole.net>（已启用演示口令，口令由项目维护者提供；免费预览链接，随本机隧道进程存活；长期验收请使用 [部署说明](#部署) 部署到 VPS / 容器平台）。  
+**在线预览**：<https://wwfxxl.bond>（已部署到阿里云 ECS + Docker Compose + Caddy，自动 HTTPS；已启用演示口令，口令由项目维护者提供）。  
 **对比报告**：[`docs/REPORT.md`](docs/REPORT.md) · 应用内 `/report`  
 **Top 4 证据**：[`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)  
 **Top 5 主题与无障碍**：[`docs/TOP5_THEME_A11Y.md`](docs/TOP5_THEME_A11Y.md)  
