@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "secret:scan": "node scripts/secret-scan.mjs",
+    "perf:check": "node scripts/perf-check.mjs",
     "eval": "tsx src/scripts/eval.ts",
     "screenshots": "node scripts/screenshots.mjs",
     "theme-shot": "node scripts/theme-screenshot.mjs",

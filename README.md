@@ -13,6 +13,7 @@
 **对比报告**：[`docs/REPORT.md`](docs/REPORT.md) · 应用内 `/report`  
 **Top 4 证据**：[`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)  
 **Top 5 主题与无障碍**：[`docs/TOP5_THEME_A11Y.md`](docs/TOP5_THEME_A11Y.md)  
+**前端性能预算**：[`docs/PERFORMANCE.md`](docs/PERFORMANCE.md)  
 **演示动线**：[`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md)  
 **架构说明**：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **部署说明**：[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
 
@@ -133,6 +134,7 @@ pnpm smoke:real-fault    # 本地 mock 上游验证真实 HTTP 429/500/401/超�
 pnpm a11y                # axe-core：7 路由 × 浅色/深色 WCAG 2 A/AA 审计
 pnpm a11y:manual         # 人工键盘走查 + Chromium 无障碍语义，写 manual-a11y-report.json
 pnpm e2e                 # Playwright E2E：登录、主题、运行、结果 tabs、报告与日志
+pnpm perf:check          # Web Vitals 风格性能预算：TTFB/LCP/CLS/JS 传输体积
 pnpm evidence:manifest   # 生成 EVIDENCE_MANIFEST.json（codeCommit/dataset hash/评委元数据）
 pnpm archive:runs        # 保留/归档 SQLite 运行记录（默认 dry-run；加 --apply 才删除）
 pnpm theme-shot          # 点击切换深色主题并保存 home-dark.png
@@ -265,8 +267,8 @@ docker compose up -d --build
 ## 9. 工程与安全
 
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` 全部通过；GitHub Actions 配置在 `.github/workflows/ci.yml`。
-- CI 的 `quality` job 运行 lint/typecheck/coverage/build 与 secret scan；`browser` job 用 mock provider 启动生产构建，运行 axe 无障碍审计与 Playwright E2E。没有 remote 时 CI 只是配置，不等于已执行。
-- 单元/集成测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截、访问口令、预算上限与并发预留、SSE 断线取消、真实 HTTP 500/429/超时、hedge/fuse 真实候选与评委故障、跨供应商候选选择、SQLite stats 聚合与日志分页、judge 回退诊断。
+- CI 的 `quality` job 运行 lint/typecheck/coverage/build 与 secret scan；`browser` job 用 mock provider 启动生产构建，运行 axe 无障碍审计、Playwright E2E 与性能预算。没有 remote 时 CI 只是配置，不等于已执行。
+- 单元/集成测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截、访问口令、预算上限与并发预留、SSE 断线取消、真实 HTTP 500/429/超时、hedge/fuse 真实候选与评委故障、跨供应商候选选择、SQLite stats 聚合与日志分页、日志请求竞态、judge 回退诊断。
 - API 入参使用 zod；输入长度限制；单 IP 限流（默认 30 次/分钟）；模型 Key 只存在服务端环境变量，不写入日志；反向代理场景设置 `TRUST_PROXY=1` 以使用代理写入的真实 IP。
 - 已实现 `/access` 演示口令门禁：设置 `DEMO_ACCESS_CODE` 后覆盖页面与 `/api/*`（`/api/health` 与 `/api/access` 除外）；生产环境未设置口令时 fail-closed（503）。Cookie 在 HTTPS/反代协议下带 `Secure`，并增加基础安全响应头。公开 `/api/health` 仅返回状态；登录后才返回预算、引擎与评委详情。
 - 高风险输出在落库前替换为占位符；公开日志中 PII 已脱敏。

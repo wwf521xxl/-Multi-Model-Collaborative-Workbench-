@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   AlertTriangle,
@@ -29,6 +29,7 @@ import {
   modeLabel,
   statusLabel,
 } from '@/lib/format';
+import { createLatestRequest, type LatestRequestController } from '@/lib/latest-request';
 import { cn } from '@/lib/utils';
 import type {
   EnginePublic,
@@ -93,6 +94,7 @@ export function LogsExplorer({
   const [statusFilter, setStatusFilter] = useState('all');
   const [scenarioFilter, setScenarioFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const runsRequest = useRef<LatestRequestController | null>(null);
 
   const loadStats = useCallback(async () => {
     try {
@@ -106,6 +108,8 @@ export function LogsExplorer({
   }, []);
 
   const loadRuns = useCallback(async () => {
+    if (!runsRequest.current) runsRequest.current = createLatestRequest();
+    const request = runsRequest.current.begin();
     setLoading(true);
     setError(null);
     try {
@@ -118,15 +122,20 @@ export function LogsExplorer({
       if (statusFilter !== 'all') params.set('status', statusFilter);
       if (scenarioFilter !== 'all') params.set('scenario', scenarioFilter);
       if (search.trim()) params.set('search', search.trim());
-      const response = await fetch(`/api/runs?${params.toString()}`, { cache: 'no-store' });
+      const response = await fetch(`/api/runs?${params.toString()}`, {
+        cache: 'no-store',
+        signal: request.signal,
+      });
       if (!response.ok) throw new Error(`加载日志失败（HTTP ${response.status}）`);
       const data = (await response.json()) as { runs?: RunSummary[]; total?: number };
+      if (!request.isCurrent()) return;
       setRuns(data.runs || []);
       setTotal(data.total ?? (data.runs?.length || 0));
     } catch (caught) {
+      if (!request.isCurrent() || request.signal.aborted) return;
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
-      setLoading(false);
+      if (request.isCurrent()) setLoading(false);
     }
   }, [caseFilter, modeFilter, statusFilter, scenarioFilter, search, page, pageSize]);
 
@@ -134,6 +143,10 @@ export function LogsExplorer({
     const timer = setTimeout(() => void loadRuns(), search.trim() ? 250 : 0);
     return () => clearTimeout(timer);
   }, [loadRuns, search]);
+
+  useEffect(() => {
+    return () => runsRequest.current?.cancel();
+  }, []);
 
   useEffect(() => {
     void loadStats();
