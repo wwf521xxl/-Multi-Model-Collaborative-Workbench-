@@ -103,8 +103,10 @@ async function runSpec(spec, cookie) {
   };
 }
 
-async function health() {
-  const response = await fetch(`${base}/api/health`);
+async function health(cookie = '') {
+  const response = await fetch(`${base}/api/health`, {
+    headers: cookie ? { Cookie: cookie } : undefined,
+  });
   if (!response.ok) throw new Error(`health failed: HTTP ${response.status}`);
   const data = await response.json();
   return {
@@ -214,8 +216,8 @@ async function main() {
     writeSmokeDoc(JSON.parse(fs.readFileSync(outFile, 'utf8')));
     return;
   }
-  const healthBefore = await health();
   const cookie = await login();
+  const healthBefore = await health(cookie);
   const runs = [];
   for (const spec of specs) {
     const started = Date.now();

@@ -29,7 +29,7 @@
   - 开放文本 `fuse` 以 Qwen 为独立评委，并主动把 Qwen 从候选中剔除（候选为 Flash + Pro，5 份）。
 - 本轮共产生 **65 个独立评委样本**：单 Pro 15、单 Flash 15、路由 15、hedge 15、融合 5；评委引擎分布为 Qwen 50、Pro 15。hedge 98.2（15 份，Pro 评委）、融合 97.6（5 份，Qwen 评委）、单 Pro 97.1（15 份，Qwen 评委）。不同评委引擎的绝对分不可直接横向比较；样本仍少，且结构化融合仍无独立评委。
 - 因此，报告里实际出现的评委分数不再来自候选模型自评；已有两个评委模型（Qwen 首选 + Pro 回退），但没有人工盲评。
-- 防回退：`.env.example` 已将 Qwen 列为默认必需环境；`/api/health` 返回 `judge`（配置/实际评委、fallback、overlap、degraded）；缺少 Qwen 时会显示降级，报告生成脚本也会拒绝生成可能误导的文档。
+- 防回退：`.env.example` 已将 Qwen 列为默认必需环境；登录后的 `/api/health` 返回 `judge`（配置/实际评委、fallback、overlap、degraded）；缺少 Qwen 时会显示降级，报告生成脚本也会拒绝生成可能误导的文档。未登录的公开健康检查只返回 status/time/accessGate。
 - 可追溯：独立评委结果除进入 `data/experiments.json` 外，还写入 SQLite 的 `judge_scores` 表（评委引擎、模型、分数、维度、policy 版本、来源）；`pnpm evidence:manifest` 生成 `EVIDENCE_MANIFEST.json`，记录代码提交、数据 hash、模型/评委覆盖和证据文件 hash。
 
 ## 3. 真实上游故障 mock

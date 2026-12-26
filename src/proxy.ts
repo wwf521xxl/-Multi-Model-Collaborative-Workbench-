@@ -1,9 +1,26 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { ACCESS_COOKIE, accessEnabled, accessTokenFor } from '@/lib/access';
+import { ACCESS_COOKIE, accessGateState, accessTokenFor } from '@/lib/access';
 
 export async function proxy(request: NextRequest) {
-  if (!accessEnabled()) {
+  const { pathname, search } = request.nextUrl;
+  const gate = accessGateState();
+  if (gate === 'disabled') {
     return NextResponse.next();
+  }
+  if (gate === 'misconfigured') {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json(
+        {
+          error: 'ACCESS_NOT_CONFIGURED',
+          message: 'Production access gate is enabled but DEMO_ACCESS_CODE is empty.',
+        },
+        { status: 503 },
+      );
+    }
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = '/access';
+    redirectUrl.search = '';
+    return NextResponse.redirect(redirectUrl);
   }
 
   const cookie = request.cookies.get(ACCESS_COOKIE)?.value;
@@ -14,7 +31,6 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  const { pathname, search } = request.nextUrl;
   if (pathname.startsWith('/api/')) {
     return NextResponse.json(
       { error: 'ACCESS_REQUIRED', message: '此接口需要演示口令，请先访问 /access 验证。' },

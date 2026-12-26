@@ -258,7 +258,7 @@ ${smokeTable}
 ## 6.6 独立评委与真实故障 mock（Top 4）
 
 - **独立评委**：首选评委为 \`JUDGE_ENGINE=${judgeId}\`；当首选评委是本次候选时，自动回退到独立的 active engine（当前 hedge 因 Qwen 是候选，改由 Pro 评分）。若所有 active engine 都在候选中（当前结构化 fuse），仍跳过抽检。当前评委引擎分布：${judgeEngineCoverage || '—'}。
-- **防配置回退**：\`/api/health\` 返回配置评委、实际生效评委以及 fallback/overlap 警告；\`pnpm report\` 在 \`JUDGE_ENGINE=qwen\` 但缺少 \`QWEN_API_KEY\` 时直接失败，避免生成误导性独立评委结论。
+- **防配置回退**：登录后的 \`/api/health\` 返回配置评委、实际生效评委以及 fallback/overlap 警告；未登录仅返回最小健康状态；\`pnpm report\` 在 \`JUDGE_ENGINE=qwen\` 但缺少 \`QWEN_API_KEY\` 时直接失败，避免生成误导性独立评委结论。
 - **单 Flash 基线**：故障与尾延迟场景新增 \`single_flash\`，与 \`single_pro\` 并列展示，避免只以 Pro 作为单模型基线。
 - **样本扩展**：正常 ${dataset.sampleSizes.normal} 次/变体/用例、故障 ${dataset.sampleSizes.fault} 次、尾延迟 ${dataset.sampleSizes.tail} 次、合规 ${dataset.sampleSizes.compliance} 次；原始记录 ${dataset.raw.length} 条。独立评委覆盖：${judgeCoverage}。
 

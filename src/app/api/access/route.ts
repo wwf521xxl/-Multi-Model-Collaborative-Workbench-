@@ -4,7 +4,9 @@ import {
   ACCESS_COOKIE_MAX_AGE,
   accessCode,
   accessEnabled,
+  accessGateState,
   accessTokenFor,
+  requestIsHttps,
 } from '@/lib/access';
 import { checkRateLimit, clientKeyFromRequest } from '@/lib/rate-limit';
 
@@ -16,6 +18,16 @@ const ACCESS_ATTEMPT_WINDOW_MS = 60_000;
 
 export async function POST(request: Request): Promise<Response> {
   if (!accessEnabled()) {
+    if (accessGateState() === 'misconfigured') {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'ACCESS_NOT_CONFIGURED',
+          message: 'Production access gate is enabled but DEMO_ACCESS_CODE is empty.',
+        },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
     return NextResponse.json({ ok: true, disabled: true }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
@@ -56,7 +68,7 @@ export async function POST(request: Request): Promise<Response> {
   response.cookies.set(ACCESS_COOKIE, await accessTokenFor(), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    secure: requestIsHttps(request),
     path: '/',
     maxAge: ACCESS_COOKIE_MAX_AGE,
   });

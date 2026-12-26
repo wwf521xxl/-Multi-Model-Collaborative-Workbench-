@@ -126,7 +126,7 @@ budget_reservations(id, created_at, expires_at, estimated_tokens)
 - 故障：3 用例 × 5 变体 × 3 次（单模型 Pro、单模型 Flash、路由、竞速、融合；故障为 1.5s 超时注入）。
 - 尾延迟：3 用例 × 3 变体 × 3 次（单模型 Pro、单 Flash、竞速；注入 2.5s 慢响应）。
 - 合规：合规演练用例 × 2 次。
-- 评委抽检：正常场景所有独立样本由配置的评委（当前 Qwen）评分；若 Qwen 出现在该次候选里则跳过，避免候选重叠。`/api/health` 暴露配置/实际评委及 fallback/overlap 状态，避免 Qwen 缺失时静默回退到 Pro。
+- 评委抽检：正常场景优先使用配置的评委（当前 Qwen）；若首选评委出现在候选中，自动回退到独立 active engine（当前 hedge 使用 Pro），仍重叠时跳过。登录后的 `/api/health` 暴露配置/实际评委及 fallback/overlap 状态；未登录只返回最小健康状态。
 - 基础设施重试：正常/尾延迟/合规样本遇网络错误会重跑，避免网络抖动误判为模型能力差异；故障场景不重跑。
 - 完成率由规则判定；p95 为 nearest-rank（小样本时接近最大值），报告中明确样本量。
 
@@ -134,7 +134,7 @@ budget_reservations(id, created_at, expires_at, estimated_tokens)
 
 - API Key 只在服务端环境变量中，不写入日志、不返回给客户端；`.env.local` 不提交。
 - 输入长度上限、单 IP 限流、zod 校验；SSE 有 heartbeat。预算采用 SQLite `BEGIN IMMEDIATE` 预留，避免并发请求同时通过准入；客户端断开时取消上游请求。
-- 设置 `DEMO_ACCESS_CODE` 后启用 `/access` 演示口令门禁（页面与 `/api/*`，`/api/health` 除外）；`/api/run` 另有最近 24h 运行次数/Token 预算。
+- 设置 `DEMO_ACCESS_CODE` 后启用 `/access` 演示口令门禁（页面与 `/api/*`，`/api/health` 除外）；生产环境未设置该变量时 fail-closed。`/api/run` 另有最近 24h 运行次数/Token 预算；HTTPS 请求下访问 Cookie 带 `Secure`，并统一设置基础安全响应头。
 - 高风险输出不落库原文；PII 在输入/输出两侧脱敏。
 - 演示口令覆盖管理页但不等于生产级管理员鉴权；生产仍建议独立管理员登录、IP allowlist 与审计，并轮换所有已暴露的模型 Key。
 - 演示词表不是生产级内容安全系统；生产建议接入云内容安全 API 与人工复核。

@@ -149,19 +149,20 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | OpenAI 兼容地址 |
 | `DEEPSEEK_FLASH_MODEL` / `DEEPSEEK_PRO_MODEL` | `deepseek-flash` / `deepseek-v4-pro` | 模型名可覆盖 |
 | `QWEN_API_KEY` / `ZHIPU_API_KEY` | Qwen | Qwen 是当前演示的第二供应商与独立评委，默认必须配置；ZHIPU/GLM 仍为可选 |
-| `JUDGE_ENGINE` | `qwen` | 首选独立评委；若它出现在本次候选中，自动回退到独立 active engine（当前 hedge 使用 Pro）；仍重叠才跳过；`/api/health` 暴露 fallback/overlap |
+| `JUDGE_ENGINE` | `qwen` | 首选独立评委；若它出现在本次候选中，自动回退到独立 active engine（当前 hedge 使用 Pro）；仍重叠才跳过；登录后 `/api/health` 暴露 fallback/overlap |
 | `REASONING_EFFORT` | `low` | 演示环境降低推理 token 与延迟 |
 | `MAX_INPUT_CHARS` | `12000` | 单次输入上限 |
 | `DATABASE_PATH` | `./data/workbench.sqlite` | SQLite 路径 |
 | `CIRCUIT_FAILURE_THRESHOLD` / `CIRCUIT_OPEN_MS` | `3` / `30000` | 熔断参数 |
 | `RUN_RATE_LIMIT` / `RUN_RATE_WINDOW_MS` | `30` / `60000` | 单 IP 请求限流 |
-| `DEMO_ACCESS_CODE` | — | 设置后启用 `/access` 演示口令门禁；留空关闭 |
+| `TRUST_PROXY` | `0` | 仅在可信反代覆盖 `X-Real-IP` / `X-Forwarded-For` 时设为 `1`；Compose 已设为 1 |
+| `DEMO_ACCESS_CODE` | — | 设置后启用 `/access` 演示口令门禁；**生产环境留空会 fail-closed（503）**，仅本地开发允许留空 |
 | `DAILY_RUN_LIMIT` / `DAILY_TOKEN_LIMIT` | `300` / `1000000` | 最近 24h 全局运行次数 / Token 预算上限，`0` 为不限 |
 | `BUDGET_RESERVATION_TTL_MS` | `600000` | 并发预算预留的超时清理时间；应大于单次运行 maxDuration |
 | `EVAL_SAMPLE_NORMAL` / `EVAL_SAMPLE_FAULT` / `EVAL_SAMPLE_TAIL` / `EVAL_SAMPLE_COMPLIANCE` | `5 / 3 / 3 / 2` | `pnpm eval` 各场景样本数，可按机器与预算覆盖 |
+| `*_INPUT_PRICE_PER_M` / `*_OUTPUT_PRICE_PER_M` | — | 可选：配置后显示估算成本 |
 
 > 本机验收 `.env.local` 已将 `DAILY_RUN_LIMIT` / `DAILY_TOKEN_LIMIT` 调整为 `500` / `2000000`，代码默认值仍为较保守的 `300` / `1000000`。
-| `*_INPUT_PRICE_PER_M` / `*_OUTPUT_PRICE_PER_M` | — | 可选：配置后显示估算成本 |
 
 ---
 
@@ -189,7 +190,7 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `GET` | `/api/runs` | 运行列表；支持 `limit`、`caseId`、`mode`、`status`、`scenario` |
 | `GET` | `/api/runs/:id` | 单次运行详情（含 trace、合规报告、评测） |
 | `GET` | `/api/stats` | 运行统计、熔断器、引擎状态 |
-| `GET` | `/api/health` | 健康检查 |
+| `GET` | `/api/health` | 公开最小健康检查；登录后返回 judge、引擎、熔断器和预算详情 |
 | `GET` | `/api/experiments` | 实验数据 JSON |
 | `POST` | `/api/feedback` | 结果反馈（up/down） |
 | `POST` | `/api/admin/reset` | 重置全部或单个熔断器 |
@@ -266,8 +267,8 @@ docker compose up -d --build
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` 全部通过；GitHub Actions 配置在 `.github/workflows/ci.yml`。
 - CI 的 `quality` job 运行 lint/typecheck/test/build；`browser` job 用 mock provider 启动生产构建，运行 axe 无障碍审计与 Playwright E2E。
 - 单元/集成测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截、访问口令、预算上限与并发预留、SSE 断线取消、真实 HTTP 500/429/超时、hedge/fuse 真实候选与评委故障、跨供应商候选选择、SQLite stats 聚合与日志分页、judge 回退诊断。
-- API 入参使用 zod；输入长度限制；单 IP 限流（默认 30 次/分钟）；模型 Key 只存在服务端环境变量，不写入日志。
-- 已实现 `/access` 演示口令门禁（设置 `DEMO_ACCESS_CODE` 后生效，覆盖页面与 `/api/*`，`/api/health` 与 `/api/access` 除外）和最近 24h 全局运行次数/Token 预算；预算状态见 `/api/health` 的 `budget` 字段。
+- API 入参使用 zod；输入长度限制；单 IP 限流（默认 30 次/分钟）；模型 Key 只存在服务端环境变量，不写入日志；反向代理场景设置 `TRUST_PROXY=1` 以使用代理写入的真实 IP。
+- 已实现 `/access` 演示口令门禁：设置 `DEMO_ACCESS_CODE` 后覆盖页面与 `/api/*`（`/api/health` 与 `/api/access` 除外）；生产环境未设置口令时 fail-closed（503）。Cookie 在 HTTPS/反代协议下带 `Secure`，并增加基础安全响应头。公开 `/api/health` 仅返回状态；登录后才返回预算、引擎与评委详情。
 - 高风险输出在落库前替换为占位符；公开日志中 PII 已脱敏。
 - **Key 轮换流程**：在 DeepSeek / 千问 / 智谱控制台生成新 Key → 更新 `.env.local`（不要提交）→ 重启服务 → 撤销旧 Key；密钥只放服务端环境变量。当前演示环境已启用统一口令门禁，生产仍建议管理员独立登录、审计与 IP allowlist。
 

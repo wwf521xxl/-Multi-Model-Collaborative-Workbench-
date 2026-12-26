@@ -20,9 +20,17 @@ export interface RateLimitResult {
   retryAfterMs: number;
 }
 
+function pruneExpired(map: Map<string, Bucket>, now: number): void {
+  if (map.size < 200) return;
+  for (const [key, bucket] of map) {
+    if (bucket.resetAt <= now) map.delete(key);
+  }
+}
+
 export function checkRateLimit(key: string, limit: number, windowMs: number): RateLimitResult {
   const now = Date.now();
   const map = store();
+  pruneExpired(map, now);
   let bucket = map.get(key);
   if (!bucket || now >= bucket.resetAt) {
     bucket = { count: 0, resetAt: now + windowMs };
@@ -44,9 +52,20 @@ export function checkRateLimit(key: string, limit: number, windowMs: number): Ra
 }
 
 export function clientKeyFromRequest(request: Request): string {
+  // Do not trust client-supplied forwarding headers unless the deployment is
+  // explicitly behind a proxy that overwrites them (see Caddyfile).
+  if (process.env.TRUST_PROXY !== '1') return 'local';
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
   const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return request.headers.get('x-real-ip') || 'local';
+  if (forwarded) {
+    const parts = forwarded
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    return parts[parts.length - 1] || 'local';
+  }
+  return 'local';
 }
 
 export function rateLimitConfig(): { limit: number; windowMs: number } {

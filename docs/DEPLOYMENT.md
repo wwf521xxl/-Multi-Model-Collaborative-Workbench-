@@ -82,11 +82,15 @@ node --input-type=module -e "import {DatabaseSync} from 'node:sqlite'; const db=
 ### 3.3.1 上线验证
 
 ```bash
-curl -fsS https://your-domain.com/api/health | jq '.judge, .budget, .engines'
+# 未登录只返回 status/time/accessGate；下面登录后再读取完整诊断
+curl -fsS -c cookies.txt -X POST https://your-domain.com/api/access \
+  -H 'Content-Type: application/json' -d '{"code":"你的演示口令"}'
+curl -fsS -b cookies.txt https://your-domain.com/api/health | jq '.judge, .budget, .engines'
+rm cookies.txt
 # 期望：judge.effectiveId=qwen、judge.fallback=false、judge.overlapsCandidates=false、judge.degraded=false
 ```
 
-若 `judge.degraded=true`，先补齐/轮换 `QWEN_API_KEY` 再继续验收；不要在这种状态下生成或引用“独立评委”结论。
+若 `judge.degraded=true`，先补齐/轮换 `QWEN_API_KEY` 再继续验收；不要在这种状态下生成或引用“独立评委”结论。生产环境未配置 `DEMO_ACCESS_CODE` 时，应用会 fail-closed 返回 503。
 
 ### 3.4 更新
 
@@ -172,11 +176,11 @@ DAILY_TOKEN_LIMIT=1000000
 
 ## 7. 安全清单（生产）
 
-- 演示环境已启用统一演示口令门禁（`DEMO_ACCESS_CODE`，覆盖页面与 API）；生产仍建议给 `/admin` 单独加管理员登录/鉴权，并对管理操作做审计。
-- 限制单 IP 速率、每日 token 预算、并发数（已有最近 24h 运行次数/Token 预算，见 `.env.example`）。
+- 生产环境必须配置 `DEMO_ACCESS_CODE`；留空会 fail-closed。演示口令门禁覆盖页面与 API，但生产仍建议给 `/admin` 单独加管理员登录/鉴权，并对管理操作做审计。
+- 限制单 IP 速率、每日 token 预算、并发数（已有最近 24h 运行次数/Token 预算，见 `.env.example`）；反代场景配置 `TRUST_PROXY=1` 并确保代理覆盖 `X-Real-IP` / `X-Forwarded-For`。Compose 已为 Caddy 设置该变量。
 - 生产部署后请轮换所有已暴露的模型 Key：在供应商控制台新建 Key → 更新 `.env.local` / 密钥管理 → 重启服务 → 撤销旧 Key。
 - 配置 `data/` 的备份与轮转；不要在日志中长期保留 PII。
-- 使用 HTTPS，关闭目录列表，限制请求体大小。
+- 使用 HTTPS，关闭目录列表，限制请求体大小；应用会添加基础安全响应头，Cookie 在 HTTPS 下带 `Secure`。
 - 接入云内容安全 API 与人工复核，替代/增强本地演示词表。
 - 定期轮换 API Key。
 
