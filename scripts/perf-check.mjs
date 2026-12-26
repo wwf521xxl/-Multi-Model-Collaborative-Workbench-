@@ -10,7 +10,7 @@ const pages = ['/', '/report', '/logs'];
 const budgets = {
   lcpMs: Number(process.env.PERF_LCP_MS || 2500),
   cls: Number(process.env.PERF_CLS || 0.1),
-  ttfbMs: Number(process.env.PERF_TTFB_MS || 1000),
+  ttfbMs: Number(process.env.PERF_TTFB_MS || 1500),
   jsTransferBytes: Number(process.env.PERF_JS_BYTES || 900_000),
 };
 

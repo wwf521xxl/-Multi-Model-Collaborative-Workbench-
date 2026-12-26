@@ -20,3 +20,4 @@ artifacts/known_hosts
 artifacts/cloudflared.exe
 artifacts/*.log
 .DS_Store
+.deploy/
