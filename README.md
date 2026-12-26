@@ -10,6 +10,7 @@
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 **在线预览**：<https://wwfxxl.bond>（已部署到阿里云 ECS + Docker Compose + Caddy，自动 HTTPS；已启用演示口令，口令由项目维护者提供）。  
+**提交清单**：[`docs/SUBMISSION.md`](docs/SUBMISSION.md)  
 **对比报告**：[`docs/REPORT.md`](docs/REPORT.md) · 应用内 `/report`  
 **Top 4 证据**：[`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)  
 **Top 5 主题与无障碍**：[`docs/TOP5_THEME_A11Y.md`](docs/TOP5_THEME_A11Y.md)  
