@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T11:18:48.599Z",
-  "codeCommit": "5e43e2bc4bbc680084f026b53c723580926491cb",
-  "datasetCommit": "5e43e2bc4bbc680084f026b53c723580926491cb",
+  "generatedAt": "2026-12-26T03:35:40.772Z",
+  "codeCommit": "37fa0119f34beb8cdd7c01840e1314cc8af8845f",
+  "datasetCommit": "37fa0119f34beb8cdd7c01840e1314cc8af8845f",
   "dirtyWorktree": false,
   "node": "v24.21.0",
   "projectVersion": "0.1.0",
@@ -22,6 +22,11 @@
       "id": "qwen",
       "vendor": "阿里云",
       "model": "qwen-plus"
+    },
+    {
+      "id": "glm",
+      "vendor": "智谱 AI",
+      "model": "glm-4-flash"
     }
   ],
   "judge": {
@@ -34,7 +39,8 @@
     "degraded": false,
     "textCandidates": [
       "flash",
-      "pro"
+      "pro",
+      "glm"
     ]
   },
   "judgeCoverage": [
@@ -65,8 +71,8 @@
     {
       "variant": "fuse",
       "label": "融合评审",
-      "judgeSamples": 5,
-      "judgeScore": 97.6
+      "judgeSamples": 15,
+      "judgeScore": 95.86666666666666
     }
   ],
   "judgeEngines": [
@@ -77,6 +83,10 @@
     {
       "id": "pro",
       "samples": 15
+    },
+    {
+      "id": "glm",
+      "samples": 10
     }
   ],
   "dataset": {
@@ -88,21 +98,21 @@
       "tail": 3,
       "compliance": 2
     },
-    "sha256": "5b49840051ed8cf14096ea2dd6ef12bff5b238ee3515f4fcb1bec7e2ccac32de"
+    "sha256": "62150fe9e293a284b3f05b864532ab5b70bfcf26d09ccef6265fb6e5fae0612e"
   },
   "evidence": {
-    "experiments": "5b49840051ed8cf14096ea2dd6ef12bff5b238ee3515f4fcb1bec7e2ccac32de",
-    "crossVendorSmoke": "b473fd4e36286620f87ec5b4cf7b233f8ff7ad27410b0aaa2d467fa82cfdfe7d",
+    "experiments": "62150fe9e293a284b3f05b864532ab5b70bfcf26d09ccef6265fb6e5fae0612e",
+    "crossVendorSmoke": "c1557da4aa0555ad2d300bf90c8cadcc16cfbf6226910117073c0788e94ef4a5",
     "realFaultSmoke": "de865861b82633119ba387075f37ca47ff0c40901be2d20753fa1546e0631f6e",
-    "a11y": "67e3e70442a64f75dd14eed300e019c43d7e19224e1a1228500f7f8c41663d4a",
-    "manualA11y": "79985b4689b5728e35636bb0432e233c77b69e88dc283531ceb6c059e53df5ea",
-    "a11yRuntime": "67e3e70442a64f75dd14eed300e019c43d7e19224e1a1228500f7f8c41663d4a",
-    "manualA11yRuntime": "79985b4689b5728e35636bb0432e233c77b69e88dc283531ceb6c059e53df5ea"
+    "a11y": "2386c93869c8d22911f29d60e84d57463df5fc7c8ff2c694980ae45f5630cf86",
+    "manualA11y": "a5dc9c0912e595c469e4aac73a410160a1a6bf9deb27e0a8e07dc8ef46857a56",
+    "a11yRuntime": "2386c93869c8d22911f29d60e84d57463df5fc7c8ff2c694980ae45f5630cf86",
+    "manualA11yRuntime": "a5dc9c0912e595c469e4aac73a410160a1a6bf9deb27e0a8e07dc8ef46857a56"
   },
   "runtime": {
-    "runs": 268,
+    "runs": 272,
     "feedback": 0,
-    "judgeScores": 65
+    "judgeScores": 75
   },
   "consistency": {
     "a11y": true,

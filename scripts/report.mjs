@@ -190,12 +190,17 @@ const accessNote = process.env.DEMO_ACCESS_CODE?.trim()
   ? '> 访问控制：当前入口启用演示口令，口令请向维护者获取。  \n'
   : '';
 
+const reportGeneratedAt = new Date();
+const datasetGeneratedAt = new Date(dataset.generatedAt);
+const evidenceGeneratedAt = manifest?.generatedAt ? new Date(manifest.generatedAt) : null;
+const shanghai = (date) =>
+  date.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false });
 const report = `# 多模型协同调度台：对比报告
 
-> Assignment 0324 · 生成时间：${new Date(dataset.generatedAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false })}  
+> Assignment 0324 · 报告生成：${shanghai(reportGeneratedAt)} · 数据生成：${shanghai(datasetGeneratedAt)} · 证据清单生成：${evidenceGeneratedAt ? shanghai(evidenceGeneratedAt) : '—'}  
 > 在线应用：${baseUrl}  
 > 原始数据：[data/experiments.json](../data/experiments.json)  
-> 证据清单：代码提交 \`${(manifest?.codeCommit || manifest?.currentCommit)?.slice(0, 12) || '—'}\` · dataset \`${manifest?.dataset?.sha256?.slice(0, 12) || '—'}\` · records ${manifest?.dataset?.records ?? '—'}  
+> 证据清单：代码提交 \`${(manifest?.codeCommit || manifest?.currentCommit)?.slice(0, 12) || '—'}\` · dataset \`${manifest?.dataset?.sha256?.slice(0, 12) || '—'}\` · records ${manifest?.dataset?.records ?? '—'}（清单/报告可能由后续提交承载）  
 > 应用内报告：${baseUrl}/report${accessNote ? `  \n${accessNote.trimEnd()}` : ''}
 
 ## 1. 结论先行
