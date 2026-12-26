@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-25T09:12:24.470Z",
+  "generatedAt": "2026-12-26T03:33:54.848Z",
   "base": "http://localhost:3000",
-  "browser": "Microsoft Edge via playwright-core (Chromium)",
+  "browser": "Microsoft Edge or Playwright Chromium via Playwright",
   "screenReader": "NVDA/VoiceOver not installed in this environment; manual keyboard walkthrough plus Chromium accessibility semantics",
   "login": {
     "initialFocus": {
@@ -516,7 +516,7 @@
     "traceLogCount": 1,
     "traceLogAriaLabel": "调度步骤时间线",
     "traceLogAriaLive": "polite",
-    "traceTextLength": 348,
+    "traceTextLength": 346,
     "traceTabAfterKeyboard": {
       "pressed": "true",
       "logVisible": true

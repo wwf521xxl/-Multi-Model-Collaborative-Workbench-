@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-25T11:12:01.939Z",
+  "generatedAt": "2026-12-26T03:30:34.826Z",
   "base": "http://localhost:3000",
   "health": {
-    "time": "2026-12-25T11:11:42.468Z",
+    "time": "2026-12-26T03:30:05.381Z",
     "engines": [
       {
         "id": "flash",
@@ -30,19 +30,19 @@
         "name": "智谱 GLM-4 Flash",
         "vendor": "智谱 AI",
         "model": "glm-4-flash",
-        "configured": false
+        "configured": true
       }
     ],
     "budget": {
       "windowHours": 24,
       "maxRuns": 500,
       "maxTokens": 2000000,
-      "usedRuns": 265,
-      "usedTokens": 401529,
+      "usedRuns": 268,
+      "usedTokens": 407281,
       "reservedRuns": 0,
       "reservedTokens": 0,
-      "remainingRuns": 235,
-      "remainingTokens": 1598471,
+      "remainingRuns": 232,
+      "remainingTokens": 1592719,
       "allowed": true
     },
     "judge": {
@@ -55,7 +55,8 @@
       "degraded": false,
       "textCandidates": [
         "flash",
-        "pro"
+        "pro",
+        "glm"
       ]
     }
   },
@@ -69,7 +70,7 @@
         "engineId": "qwen",
         "scenario": "normal"
       },
-      "runId": "run_my2w4k9m_6b68168c",
+      "runId": "run_my3v2rqc_7fadba23",
       "status": "success",
       "caseId": "copy",
       "caseName": "电商上新文案与广告法合规",
@@ -78,7 +79,7 @@
       ],
       "singleEngineId": "qwen",
       "winner": "qwen",
-      "totalMs": 5092,
+      "totalMs": 5052,
       "totalTokens": 445,
       "modelCalls": 1,
       "evaluation": {
@@ -93,7 +94,7 @@
           "ok": true,
           "status": "ok",
           "accepted": true,
-          "latencyMs": 5092,
+          "latencyMs": 5049,
           "error": null
         }
       ],
@@ -107,18 +108,18 @@
         "mode": "hedge",
         "scenario": "normal"
       },
-      "runId": "run_my2w4o7n_ed280c38",
+      "runId": "run_my3v2vn9_45a71473",
       "status": "success",
       "caseId": "copy",
       "caseName": "电商上新文案与广告法合规",
       "candidateIds": [
-        "flash",
-        "qwen"
+        "qwen",
+        "flash"
       ],
       "singleEngineId": null,
-      "winner": "flash",
-      "totalMs": 2658,
-      "totalTokens": 744,
+      "winner": "qwen",
+      "totalMs": 4921,
+      "totalTokens": 445,
       "modelCalls": 2,
       "evaluation": {
         "passed": true,
@@ -126,28 +127,28 @@
       },
       "engineAnswers": [
         {
-          "engineId": "flash",
-          "engineName": "DeepSeek V4.1 Flash",
+          "engineId": "qwen",
+          "engineName": "通义千问 Plus",
           "role": "candidate",
           "ok": true,
           "status": "ok",
           "accepted": true,
-          "latencyMs": 2657,
+          "latencyMs": 4917,
           "error": null
         },
         {
-          "engineId": "qwen",
-          "engineName": "通义千问 Plus",
+          "engineId": "flash",
+          "engineName": "DeepSeek V4.1 Flash",
           "role": "candidate",
           "ok": false,
           "status": "cancelled",
           "accepted": false,
-          "latencyMs": 2658,
+          "latencyMs": 4921,
           "error": "请求已取消"
         }
       ],
       "notes": [
-        "竞速胜出：V4.1 Flash"
+        "竞速胜出：Qwen Plus"
       ]
     },
     {
@@ -158,19 +159,19 @@
         "mode": "fuse",
         "scenario": "normal"
       },
-      "runId": "run_my2w4q9w_a969c133",
+      "runId": "run_my3v2zgf_46a1c253",
       "status": "success",
       "caseId": "contract",
       "caseName": "合同条款抽取与风险审阅",
       "candidateIds": [
-        "pro",
-        "flash",
-        "qwen"
+        "qwen",
+        "glm",
+        "pro"
       ],
       "singleEngineId": null,
       "winner": "fuse(merge)",
-      "totalMs": 11649,
-      "totalTokens": 4563,
+      "totalMs": 19390,
+      "totalTokens": 4269,
       "modelCalls": 3,
       "evaluation": {
         "passed": true,
@@ -178,38 +179,38 @@
       },
       "engineAnswers": [
         {
-          "engineId": "pro",
-          "engineName": "DeepSeek V4 Pro",
-          "role": "candidate",
-          "ok": true,
-          "status": "ok",
-          "accepted": true,
-          "latencyMs": 6376,
-          "error": null
-        },
-        {
-          "engineId": "flash",
-          "engineName": "DeepSeek V4.1 Flash",
-          "role": "candidate",
-          "ok": true,
-          "status": "ok",
-          "accepted": true,
-          "latencyMs": 7333,
-          "error": null
-        },
-        {
           "engineId": "qwen",
           "engineName": "通义千问 Plus",
           "role": "candidate",
           "ok": true,
           "status": "ok",
           "accepted": true,
-          "latencyMs": 11648,
+          "latencyMs": 11620,
+          "error": null
+        },
+        {
+          "engineId": "glm",
+          "engineName": "智谱 GLM-4 Flash",
+          "role": "candidate",
+          "ok": true,
+          "status": "ok",
+          "accepted": true,
+          "latencyMs": 13963,
+          "error": null
+        },
+        {
+          "engineId": "pro",
+          "engineName": "DeepSeek V4 Pro",
+          "role": "candidate",
+          "ok": true,
+          "status": "ok",
+          "accepted": true,
+          "latencyMs": 19388,
           "error": null
         }
       ],
       "notes": [
-        "融合 3 份结构化候选：V4 Pro + V4.1 Flash + Qwen Plus"
+        "融合 3 份结构化候选：Qwen Plus + GLM-4 Flash + V4 Pro"
       ]
     }
   ]

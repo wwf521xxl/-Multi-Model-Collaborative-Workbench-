@@ -8,7 +8,7 @@
 打开 `/`：
 
 - 打开后先输入演示口令（当前公网入口已启用 `/access` 门禁）。
-- 指出右上角 **3 个模型在线**：DeepSeek V4.1 Flash + V4 Pro + Qwen Plus。
+- 指出右上角 **4 个模型在线**：DeepSeek V4.1 Flash + V4 Pro + Qwen Plus + GLM-4 Flash。
 - 指出三种协同模式与单模型基线。
 - 说明：不是并排聊天，而是“路由/竞速/融合 + 容错 + 合规 + trace”的可观测调度器。
 
@@ -16,7 +16,7 @@
 
 - 在“评审快速演示”点击 **融合评审**：当前候选为 V4 Pro + V4.1 Flash + Qwen Plus，trace 会列出三个候选。
 - 选择“单模型基线”，在调度链下拉中切换 **Qwen Plus**，可直接看千问单模型输出。
-- 说明：`pnpm smoke:cross-vendor` 会跑 Qwen 单模型、Flash+Qwen 竞速、Pro+Flash+Qwen 融合，结果写入 `data/cross-vendor-smoke.json`。
+- 说明：`pnpm smoke:cross-vendor` 会跑单模型 Qwen、跨供应商竞速与融合，结果写入 `data/cross-vendor-smoke.json`。
 
 ## 1. 自动路由（15 秒）
 

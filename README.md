@@ -23,13 +23,13 @@
 一个面向业务任务的多模型调度控制台，不是“几个模型并排聊天”的套壳：
 
 - **3 类能力**：自动路由、竞速并行、融合评审；单模型基线用于对照实验。
-- **3 个模型在线**：DeepSeek V4.1 Flash + DeepSeek V4 Pro + Qwen Plus；GLM 适配器已内置，配置 Key 后自动启用。
+- **4 个模型在线**：DeepSeek V4.1 Flash + DeepSeek V4 Pro + Qwen Plus + GLM-4 Flash；GLM 作为结构化 fuse 的独立评委，不参与既有运行候选。
 - **3 道合规关卡**：输入过滤、系统提示约束、输出复检；覆盖广告法极限词、高危词、PII 与提示词注入。
 - **4 级容错**：超时、重试、熔断、降级；注入故障与真实故障走同一套状态机。
 - **1 条 trace**：输入 → 路由/竞速/融合 → 模型调用 → 输出复检 → 结果判定，每一步都有时间、耗时、token 与原因。
 - **可复现实验**：3 组业务用例 × 5 个变体 × 正常/故障/尾延迟/合规场景，原始记录与聚合结果都在 `data/experiments.json`。
 
-本轮对比实验已启用 DeepSeek 双模型 + Qwen Plus，并将样本扩展到正常 5 / 故障 3 / 尾延迟 3 / 合规 2；竞速/融合优先覆盖不同供应商，独立评委与真实故障 mock 结果见 [`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)，跨供应商冒烟见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。GLM 适配器仍保留在 `src/lib/engine-defs.ts`，加 `ZHIPU_API_KEY` 即可扩展。
+本轮对比实验已启用 DeepSeek 双模型 + Qwen Plus，并将样本扩展到正常 5 / 故障 3 / 尾延迟 3 / 合规 2；竞速/融合优先覆盖不同供应商，独立评委与真实故障 mock 结果见 [`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)，跨供应商冒烟见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。GLM-4 Flash 已配置为结构化 fuse 的独立评委；`ZHIPU_API_KEY` 未配置时会退化为较弱覆盖（结构化 fuse 无法补评）。
 
 ---
 
@@ -128,7 +128,7 @@ pnpm eval          # 真实调用模型，生成 data/experiments.json 与 SQLit
 pnpm screenshots   # 用本机 Edge 截取全页截图（需要 playwright-core）
 pnpm evidence      # 重新截取故障切换/合规/日志证据截图
 pnpm public-check  # 登录后通过 BASE_URL 做一次公网实测并截图
-pnpm smoke:cross-vendor  # Qwen 单模型 / Flash+Qwen 竞速 / Pro+Flash+Qwen 融合冒烟
+pnpm smoke:cross-vendor  # 单模型 Qwen / 跨供应商竞速 / 融合冒烟
 pnpm smoke:real-fault    # 本地 mock 上游验证真实 HTTP 429/500/401/超时（injected=false）
 pnpm a11y                # axe-core：7 路由 × 浅色/深色 WCAG 2 A/AA 审计
 pnpm a11y:manual         # 人工键盘走查 + Chromium 无障碍语义，写 manual-a11y-report.json
@@ -148,7 +148,7 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 | `DEEPSEEK_API_KEY` | — | 必填（默认演示环境） |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | OpenAI 兼容地址 |
 | `DEEPSEEK_FLASH_MODEL` / `DEEPSEEK_PRO_MODEL` | `deepseek-flash` / `deepseek-v4-pro` | 模型名可覆盖 |
-| `QWEN_API_KEY` / `ZHIPU_API_KEY` | Qwen | Qwen 是当前演示的第二供应商与独立评委，默认必须配置；ZHIPU/GLM 仍为可选 |
+| `QWEN_API_KEY` / `ZHIPU_API_KEY` | Qwen / GLM | Qwen 是默认首选独立评委与第二供应商；ZHIPU/GLM 用于结构化 fuse 的独立评分，当前证据需要配置 |
 | `JUDGE_ENGINE` | `qwen` | 首选独立评委；若它出现在本次候选中，自动回退到独立 active engine（当前 hedge 使用 Pro）；仍重叠才跳过；登录后 `/api/health` 暴露 fallback/overlap |
 | `REASONING_EFFORT` | `low` | 演示环境降低推理 token 与延迟 |
 | `MAX_INPUT_CHARS` | `12000` | 单次输入上限 |
@@ -172,9 +172,9 @@ pnpm tunnel        # 临时公网预览（tunnelmole，随机子域名，依赖�
 - **5 个变体**：单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审。
 - **场景**：正常、故障注入（主引擎 1.5s 超时）、尾延迟（Pro 2.5s 慢响应）、合规演练（输入极限词）。
 - **客观指标**：完成率由规则判定；检查项得分是规则通过比例；延迟为端到端；token 为成本代理。
-- **评委抽检**：首选 `JUDGE_ENGINE=qwen`；如果首选评委是候选，则自动使用独立 active engine 回退（当前 hedge 使用 Pro 15 份）；所有 active engine 都重叠时跳过（当前结构化 fuse）。当前共 65 份独立样本，没有人工盲评。
+- **评委抽检**：首选 `JUDGE_ENGINE=qwen`；如果首选评委是候选，则自动使用独立 active engine 回退（hedge 使用 Pro 15 份；既有结构化 fuse 使用 GLM 10 份）。当前共 75 份独立样本，Qwen 50、Pro 15、GLM 10，没有人工盲评。
 - **基础设施重试**：正常/尾延迟样本遇网络错误会重跑该样本（不计作模型降级），故障注入样本不重跑。
-- **跨供应商冒烟**：当前部署额外启用 Qwen Plus；`pnpm smoke:cross-vendor` 会验证单模型 Qwen、Flash+Qwen 竞速、Pro+Flash+Qwen 融合，记录见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。
+- **跨供应商冒烟**：当前部署启用 Qwen Plus / GLM-4 Flash；`pnpm smoke:cross-vendor` 会验证单模型 Qwen、跨供应商竞速与融合评审，记录见 [`docs/CROSS_VENDOR_SMOKE.md`](docs/CROSS_VENDOR_SMOKE.md)。
 - **真实上游故障 mock**：`pnpm smoke:real-fault` 用本地 HTTP 上游返回真实 429/500/401 与超时（`injected=false`），验证 provider 的错误识别；记录见 [`docs/TOP4_EVIDENCE.md`](docs/TOP4_EVIDENCE.md)。
 
 完整结果、失败样本、证据日志与局限见 [`docs/REPORT.md`](docs/REPORT.md)。  
@@ -230,7 +230,7 @@ src/
   scripts/                 screenshots 等开发脚本
 data/
   experiments.json         本轮三模型实验结果（5/3/3/2，提交物）
-  cross-vendor-smoke.json  跨供应商冒烟记录（Qwen / Flash+Qwen / Pro+Flash+Qwen）
+  cross-vendor-smoke.json  跨供应商冒烟记录（Qwen / 竞速 / 融合）
   real-fault-smoke.json    真实 HTTP 429/500/401/超时的 mock 上游记录
   workbench.sqlite         运行日志（演示种子；已包含本次实验记录，可清空重跑）
 docs/                     架构、部署、报告、演示动线
@@ -265,7 +265,7 @@ docker compose up -d --build
 ## 9. 工程与安全
 
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build` 全部通过；GitHub Actions 配置在 `.github/workflows/ci.yml`。
-- CI 的 `quality` job 运行 lint/typecheck/test/build；`browser` job 用 mock provider 启动生产构建，运行 axe 无障碍审计与 Playwright E2E。
+- CI 的 `quality` job 运行 lint/typecheck/coverage/build 与 secret scan；`browser` job 用 mock provider 启动生产构建，运行 axe 无障碍审计与 Playwright E2E。没有 remote 时 CI 只是配置，不等于已执行。
 - 单元/集成测试覆盖：合规改写/脱敏/注入、三组用例校验器、路由降级、竞速取消、融合评审、注入输入拦截、访问口令、预算上限与并发预留、SSE 断线取消、真实 HTTP 500/429/超时、hedge/fuse 真实候选与评委故障、跨供应商候选选择、SQLite stats 聚合与日志分页、judge 回退诊断。
 - API 入参使用 zod；输入长度限制；单 IP 限流（默认 30 次/分钟）；模型 Key 只存在服务端环境变量，不写入日志；反向代理场景设置 `TRUST_PROXY=1` 以使用代理写入的真实 IP。
 - 已实现 `/access` 演示口令门禁：设置 `DEMO_ACCESS_CODE` 后覆盖页面与 `/api/*`（`/api/health` 与 `/api/access` 除外）；生产环境未设置口令时 fail-closed（503）。Cookie 在 HTTPS/反代协议下带 `Secure`，并增加基础安全响应头。公开 `/api/health` 仅返回状态；登录后才返回预算、引擎与评委详情。
@@ -274,11 +274,11 @@ docker compose up -d --build
 
 **已知局限**（详见报告）：
 
-1. 本轮实验已启用 Qwen Plus，并扩展到 5/3/3/2、加入单 Flash 基线、Qwen/Pro 独立评委回退与真实故障 mock；样本量仍有限，没有人工盲评。正常场景所有变体完成率均为 100%，本轮竞速并行 mean/p95 低于单 Flash；故障注入下单 Pro 与单 Flash 均为 0%，多引擎均保持 100%。独立抽检单 Pro 97.1（15 份）、hedge 98.2（15 份）、融合 97.6（5 份），结构化融合仍无独立评委；样本有限且融合成本更高，因此不设为默认。
+1. 本轮实验已启用 Qwen Plus，并扩展到 5/3/3/2、加入单 Flash 基线、Qwen/Pro/GLM 独立评委覆盖与真实故障 mock；样本量仍有限，没有人工盲评。正常场景所有变体完成率均为 100%，本轮竞速并行 mean/p95 低于单 Flash；故障注入下单 Pro 与单 Flash 均为 0%，多引擎均保持 100%。独立抽检单 Pro 97.1（15 份）、hedge 98.2（15 份）、融合 95.9（15 份）；结构化融合的 GLM 评分基于既有输出、未重跑候选；样本有限且融合成本更高，因此不设为默认。
 2. 故障注入为请求级合成故障；Top 4 另加 provider 级真实 HTTP 429/500/401/超时 mock，但尚未覆盖完整生产多引擎端到端上游故障。
 3. 样本量已扩展到 5/3/3/2，但仍偏小；p95 接近最大值，结论以工程可用性为主，不宣称统计显著性。
 4. 无障碍已完成 axe 自动审计、人工键盘与 Chromium 无障碍语义走查；当前环境没有 NVDA/VoiceOver 音频读屏器，音频播报和真实系统辅助技术仍建议在验收机器上复核。
-5. 评委使用 Qwen 首选 + Pro 独立回退（65 份）；不同评委引擎的绝对分不可直接横向比较；结构化 fuse 因 3 个 active 候选全部重叠仍无独立评委；质量结论仍需结合规则指标与更多样本判断。
+5. 评委使用 Qwen 首选 + Pro 独立回退 + GLM 结构化 fuse 补评（75 份）；不同评委引擎的绝对分不可直接横向比较；GLM 补评基于既有输出，未重跑结构化 fuse 候选；质量结论仍需结合规则指标与更多样本判断。
 6. 当前未配置计价，Token 是成本代理；生产需接入预算与计费。
 7. 合规词表为演示级，生产建议接入云内容安全 API 并加人工复核。
 

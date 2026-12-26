@@ -25,10 +25,10 @@
 - `.env.local` 设置 `JUDGE_ENGINE=qwen`；正常场景优先由 Qwen 抽检，候选重叠时自动选独立 active engine。
 - 抽检前会检查该次运行的候选列表：首选评委在候选中时回退到独立引擎；如果所有 active engine 都在候选中，才跳过抽检。
   - 当前 `hedge` 候选是 Flash + Qwen，因此 Qwen 重叠，改由 Pro 独立抽检（15 份，`judgeFallback=true`）；
-  - 结构化 `fuse` 候选是 Pro + Flash + Qwen，三个 active engine 全部重叠，仍跳过；
+  - 既有结构化 `fuse` 候选是 Pro + Flash + Qwen；新增 GLM-4 Flash 后，10 条输出改由独立 GLM 补评（未重跑候选）；
   - 开放文本 `fuse` 以 Qwen 为独立评委，并主动把 Qwen 从候选中剔除（候选为 Flash + Pro，5 份）。
-- 本轮共产生 **65 个独立评委样本**：单 Pro 15、单 Flash 15、路由 15、hedge 15、融合 5；评委引擎分布为 Qwen 50、Pro 15。hedge 98.2（15 份，Pro 评委）、融合 97.6（5 份，Qwen 评委）、单 Pro 97.1（15 份，Qwen 评委）。不同评委引擎的绝对分不可直接横向比较；样本仍少，且结构化融合仍无独立评委。
-- 因此，报告里实际出现的评委分数不再来自候选模型自评；已有两个评委模型（Qwen 首选 + Pro 回退），但没有人工盲评。
+- 本轮共产生 **75 个独立评委样本**：单 Pro 15、单 Flash 15、路由 15、hedge 15、融合 15；评委引擎分布为 Qwen 50、Pro 15、GLM 10。hedge 98.2（15 份，Pro 评委）、融合 95.9（15 份，5 份 Qwen + 10 份 GLM）、单 Pro 97.1（15 份，Qwen 评委）。不同评委引擎的绝对分不可直接横向比较；样本仍少，且融合分数是混合评委的均值，不宜与单 Pro 的 Qwen 分直接比较。
+- 因此，报告里实际出现的评委分数不再来自候选模型自评；已有三个评委模型（Qwen 首选 + Pro 回退 + GLM 结构化 fuse 补评），但没有人工盲评。
 - 防回退：`.env.example` 已将 Qwen 列为默认必需环境；登录后的 `/api/health` 返回 `judge`（配置/实际评委、fallback、overlap、degraded）；缺少 Qwen 时会显示降级，报告生成脚本也会拒绝生成可能误导的文档。未登录的公开健康检查只返回 status/time/accessGate。
 - 可追溯：独立评委结果除进入 `data/experiments.json` 外，还写入 SQLite 的 `judge_scores` 表（评委引擎、模型、分数、维度、policy 版本、来源）；`pnpm evidence:manifest` 生成 `EVIDENCE_MANIFEST.json`，记录代码提交、数据 hash、模型/评委覆盖和证据文件 hash。
 
@@ -50,9 +50,9 @@
 ## 4. 当前仍存在的证据边界
 
 - 149 条仍是小样本；p95 接近最大值，不足以宣称统计显著性。
-- 结构化 `fuse` 的 3 个 active 候选与两个可用评委都重叠，仍无法独立抽检；没有人工盲评或第四个独立供应商评委。
+- 结构化 `fuse` 的 GLM 评分基于既有候选输出，没有重跑候选；融合 95.9 是 Qwen 5 份 + GLM 10 份的混合均值，不能与单 Pro 的 Qwen 分直接比较；没有人工盲评。
 - 真实故障 mock 只覆盖 provider 调用层；没有覆盖真实多供应商同时故障的生产场景。
-- GLM 适配器仍保留但未配置。
+- GLM 已配置为补评评委；未来若重新运行 fuse，仍需要单独确定候选与评委策略，避免 GLM 同时成为候选。
 
 ## 5. 复现
 

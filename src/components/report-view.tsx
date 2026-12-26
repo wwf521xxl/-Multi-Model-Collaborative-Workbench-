@@ -741,8 +741,8 @@ export function ReportView({
               故障场景额外比较单模型 Pro / 单 Flash / 路由 / 竞速 / 融合；尾延迟场景比较单模型 Pro / 单 Flash / 竞速。
             </p>
             <p>
-              <span className="text-foreground">当前模型池：</span>DeepSeek V4.1 Flash / V4 Pro + Qwen Plus（GLM 可选）。
-              本轮实验已扩展到 5/3/3/2，并加入单 Flash 基线、Qwen/Pro 独立评委回退与真实故障 mock。
+              <span className="text-foreground">当前模型池：</span>DeepSeek V4.1 Flash / V4 Pro + Qwen Plus；GLM-4 Flash 作为结构化 fuse 独立评委。
+              本轮实验已扩展到 5/3/3/2，并加入单 Flash 基线、Qwen/Pro/GLM 独立评委覆盖与真实故障 mock。
             </p>
             <p>
               <span className="text-foreground">样本：</span>正常场景 {dataset.sampleSizes.normal} 次/变体/用例，
@@ -794,8 +794,8 @@ export function ReportView({
                 局限
               </div>
               <p className="mt-1.5">
-                1）本轮实验已启用 DeepSeek 双模型 + Qwen Plus，样本已扩展到 5/3/3/2，并加入单 Flash 基线、Qwen/Pro 独立评委回退与真实故障 mock（详见 docs/TOP4_EVIDENCE.md）；2）故障注入仍为请求级合成故障，真实故障 mock 只覆盖 provider 层；
-                3）样本量仍偏小，且结构化 fuse 的 3 个 active 候选全部重叠、仍无独立评委；Qwen 与 Pro 的绝对分不可直接横向比较；4）当前未配置计价，Token 是成本代理指标；5）生产使用需要更完整的内容安全审核。
+                1）本轮实验已启用 DeepSeek 双模型 + Qwen Plus，样本已扩展到 5/3/3/2，并加入单 Flash 基线、Qwen/Pro/GLM 独立评委覆盖与真实故障 mock（详见 docs/TOP4_EVIDENCE.md）；2）故障注入仍为请求级合成故障，真实故障 mock 只覆盖 provider 层；
+                3）样本量仍偏小；结构化 fuse 的 GLM 评分基于既有候选输出、没有重新运行候选；Qwen/Pro/GLM 的绝对分不可直接横向比较；4）当前未配置计价，Token 是成本代理指标；5）生产使用需要更完整的内容安全审核。
               </p>
             </div>
           </CardContent>

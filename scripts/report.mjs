@@ -157,8 +157,8 @@ const judgeFinding =
   judgeGap === null
     ? '评委抽检样本不足，无法比较正常场景的主观质量差异。'
     : judgeGap < 0
-      ? `评委抽检分上，融合评审比单模型 Pro 低 ${Math.abs(Math.round(judgeGap))} 分（${Math.round(fuse?.judgeScore || 0)} vs ${Math.round(singlePro?.judgeScore || 0)}）。本轮抽检由 Qwen（首选）与 Pro（hedge 独立回退）完成；结合更高的 Token 与延迟，本次数据不支持“融合评审在正常场景稳定提升质量”的结论，它更适合作为高风险任务的深度模式。`
-      : `评委抽检分上，融合评审比单模型 Pro 高 ${Math.round(judgeGap)} 分（${Math.round(fuse?.judgeScore || 0)} vs ${Math.round(singlePro?.judgeScore || 0)}）。但样本量仍小，且 Qwen 与 Pro 两个评委模型的样本覆盖不完整；该结果只作方向性参考，融合仍需付出更高的 Token 与延迟成本。`;
+      ? `评委抽检分上，融合评审比单模型 Pro 低 ${Math.abs(Math.round(judgeGap))} 分（${Math.round(fuse?.judgeScore || 0)} vs ${Math.round(singlePro?.judgeScore || 0)}）。本轮抽检由 Qwen（首选）、Pro（hedge 回退）与 GLM（结构化 fuse）完成；不同评委引擎的绝对分不直接横向比较，结合更高的 Token 与延迟，本次数据不支持“融合评审在正常场景稳定提升质量”的结论，它更适合作为高风险任务的深度模式。`
+      : `评委抽检分上，融合评审比单模型 Pro 高 ${Math.round(judgeGap)} 分（${Math.round(fuse?.judgeScore || 0)} vs ${Math.round(singlePro?.judgeScore || 0)}）。但样本量仍小，且 Qwen、Pro、GLM 三个评委模型的样本覆盖不完整；该结果只作方向性参考，融合仍需付出更高的 Token 与延迟成本。`;
 
 const hedgeNote =
   faultHedge && faultHedge.completionRate < 1
@@ -206,13 +206,13 @@ const report = `# 多模型协同调度台：对比报告
 - **质量与成本**：${judgeFinding}
 - **基线说明**：单 Flash 是强单模型快基线（mean ${fmtMs(singleFlash?.meanLatencyMs)} / p95 ${fmtMs(singleFlash?.p95LatencyMs)}）；本轮 mean/p95 最低的是 ${fastestMean?.label || '—'}（${fmtMs(fastestMean?.meanLatencyMs)}）与 ${fastestP95?.label || '—'}（${fmtMs(fastestP95?.p95LatencyMs)}）。多引擎收益不仅出现在故障/慢响应，也出现在正常场景的竞速延迟；但需结合调用数、成本与样本量判断。
 - **合规链路**：${complianceFinding}
-- **跨供应商冒烟**：${smokeSummary ? `当前部署已启用 Qwen Plus；跨供应商冒烟 ${smokeSummary} 成功（单模型 Qwen、Flash+Qwen 竞速、Pro+Flash+Qwen 融合）。` : '尚未生成跨供应商冒烟数据。'} 本轮全量对比实验已在 DeepSeek + Qwen 三模型配置下完成，跨供应商冒烟与全量对照分开记录。
+- **跨供应商冒烟**：${smokeSummary ? `当前部署启用了 Qwen Plus / GLM-4 Flash；跨供应商冒烟 ${smokeSummary} 成功（单模型 Qwen、跨供应商竞速、融合评审）。` : '尚未生成跨供应商冒烟数据。'} 本轮全量对比实验已在 DeepSeek + Qwen 三模型配置下完成，跨供应商冒烟与全量对照分开记录。
 
 **产品结论**：默认用自动路由；弱网/尾延迟敏感用竞速并行；高风险、需要交叉验证的任务再用融合评审。融合评审不是默认模式：本轮独立评委抽检${judgeGap === null ? '样本不足' : judgeGap < 0 ? '低于单模型 Pro' : judgeGap > 0 ? '高于单模型 Pro 但样本仍小' : '与单模型 Pro 持平'}，且成本与延迟更高。若只看单模型，单 Flash 是强基线；本轮竞速并行 mean/p95 低于单 Flash，但多调用一个模型，是否采用需结合成本与稳定性。多引擎的不可替代价值还包括故障切换与主引擎变慢时的可用性。
 
 ## 2. 测试设置
 
-- 本轮实验模型：${dataset.engines.map((engine) => `${engine.name}（${engine.model}）`).join(' + ')}；GLM 适配器保留但未配置。
+- 本轮实验模型：${dataset.engines.map((engine) => `${engine.name}（${engine.model}）`).join(' + ')}；GLM-4 Flash 额外作为结构化 fuse 的独立评委，不参与这些既有运行的候选。
 - 跨供应商冒烟见第 6.5 节，独立评委与真实故障 mock 见第 6.6 节。
 - 用例：电商上新文案与广告法合规、合同条款抽取与风险审阅、客服工单分流与安全回复；合规演练作为补充。
 - 变体：单模型 Pro、单模型 Flash、自动路由、竞速并行、融合评审；故障场景含单模型 Pro / 单 Flash / 路由 / 竞速 / 融合，尾延迟场景含单模型 Pro / 单 Flash / 竞速。
@@ -257,7 +257,7 @@ ${smokeTable}
 
 ## 6.6 独立评委与真实故障 mock（Top 4）
 
-- **独立评委**：首选评委为 \`JUDGE_ENGINE=${judgeId}\`；当首选评委是本次候选时，自动回退到独立的 active engine（当前 hedge 因 Qwen 是候选，改由 Pro 评分）。若所有 active engine 都在候选中（当前结构化 fuse），仍跳过抽检。当前评委引擎分布：${judgeEngineCoverage || '—'}。
+- **独立评委**：首选评委为 \`JUDGE_ENGINE=${judgeId}\`；当首选评委是本次候选时，自动回退到独立的 active engine（hedge 因 Qwen 是候选改由 Pro 评分；既有结构化 fuse 的候选为 Flash/Pro/Qwen，由新增的 GLM 独立评分）。既有结构化 fuse 数据补评后，目前所有正常 fuse 样本都有独立评分。当前评委引擎分布：${judgeEngineCoverage || '—'}。
 - **防配置回退**：登录后的 \`/api/health\` 返回配置评委、实际生效评委以及 fallback/overlap 警告；未登录仅返回最小健康状态；\`pnpm report\` 在 \`JUDGE_ENGINE=qwen\` 但缺少 \`QWEN_API_KEY\` 时直接失败，避免生成误导性独立评委结论。
 - **单 Flash 基线**：故障与尾延迟场景新增 \`single_flash\`，与 \`single_pro\` 并列展示，避免只以 Pro 作为单模型基线。
 - **样本扩展**：正常 ${dataset.sampleSizes.normal} 次/变体/用例、故障 ${dataset.sampleSizes.fault} 次、尾延迟 ${dataset.sampleSizes.tail} 次、合规 ${dataset.sampleSizes.compliance} 次；原始记录 ${dataset.raw.length} 条。独立评委覆盖：${judgeCoverage}。
@@ -295,9 +295,9 @@ ${screenshots.map(([label, file]) => `### ${label}\n\n![${label}](../${file})\n`
 ## 9. 方法与局限
 
 - 样本量为正常 ${dataset.sampleSizes.normal} 次/变体/用例、故障 ${dataset.sampleSizes.fault} 次、尾延迟 ${dataset.sampleSizes.tail} 次、合规 ${dataset.sampleSizes.compliance} 次；仍不算大样本，p95 接近最大值，结论以工程可用性为主，不宣称统计显著性。
-- 本轮实验使用 DeepSeek V4.1 Flash / V4 Pro + Qwen Plus；GLM 适配器保留但未配置。原始记录共 ${dataset.raw.length} 条。
+- 本轮实验模型为 DeepSeek V4.1 Flash / V4 Pro + Qwen Plus；GLM-4 Flash 作为结构化 fuse 的独立评委。原始记录共 ${dataset.raw.length} 条。
 - 故障注入仍是请求级合成故障；Top 4 增加了 provider 级真实 HTTP 429/500/401/超时 mock，但尚未覆盖完整生产多引擎端到端真实故障。
-- 评委使用 Qwen（独立首选）与 Pro（hedge 独立回退），共 ${dataset.raw.filter((record) => record.scenario === 'normal' && typeof record.judgeScore === 'number').length} 份样本；不同评委引擎的绝对分不可直接横向比较；结构化 fuse 的 3 个 active 候选全部重叠，仍无独立评委；没有人工盲评。评委抽检分不作为唯一证据。
+- 评委使用 Qwen（独立首选）、Pro（hedge 独立回退）与 GLM（既有结构化 fuse 独立评分），共 ${dataset.raw.filter((record) => record.scenario === 'normal' && typeof record.judgeScore === 'number').length} 份样本；不同评委引擎的绝对分不可直接横向比较；结构化 fuse 的 GLM 评分基于既有候选输出，没有重新运行候选；没有人工盲评。评委抽检分不作为唯一证据。
 - 未配置计价，Token 是成本代理指标。
 - 本地合规词表为演示级；生产建议接入云内容安全 API 与人工复核。
 - 无障碍审计为 axe-core 自动化 WCAG 2 A/AA 检查（当前 0 violations）；已完成人工键盘与 Chromium 无障碍语义走查，但当前环境没有 NVDA/VoiceOver 音频读屏器，深色系统模式和音频读屏器仍建议在验收机器复核。

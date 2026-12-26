@@ -127,8 +127,8 @@
         "p95LatencyMs": 41606,
         "meanFirstAnswerMs": 6244.4,
         "meanTokens": 3697.733333333333,
-        "judgeScore": 97.6,
-        "judgeSamples": 5
+        "judgeScore": 95.86666666666666,
+        "judgeSamples": 15
       }
     ],
     "byCase": [
@@ -289,8 +289,8 @@
             "p95LatencyMs": 15329,
             "meanFirstAnswerMs": 8296,
             "meanTokens": 4298,
-            "judgeScore": null,
-            "judgeSamples": 0
+            "judgeScore": 95,
+            "judgeSamples": 5
           }
         ]
       },
@@ -370,8 +370,8 @@
             "p95LatencyMs": 11912,
             "meanFirstAnswerMs": 6080,
             "meanTokens": 2989.4,
-            "judgeScore": null,
-            "judgeSamples": 0
+            "judgeScore": 95,
+            "judgeSamples": 5
           }
         ]
       }
@@ -2695,7 +2695,20 @@
       "promptTokens": 1430,
       "completionTokens": 3026,
       "createdAt": "2026-12-25T07:47:50.946Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出完整，准确反映了合同内容，格式正确，合规性高，但可用性评分略低，因输出内容专业性较强，非普通用户直接可用。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074803_340c56b5",
@@ -2713,7 +2726,20 @@
       "promptTokens": 1430,
       "completionTokens": 2232,
       "createdAt": "2026-12-25T07:48:03.500Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出准确完整，格式合规，符合要求，但部分风险描述可进一步精简以提高可用性。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074814_06a63109",
@@ -2731,7 +2757,20 @@
       "promptTokens": 1430,
       "completionTokens": 2989,
       "createdAt": "2026-12-25T07:48:14.983Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出完整，准确反映了合同原文内容，风险条款识别全面，格式正确。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074826_9fd44e34",
@@ -2749,7 +2788,20 @@
       "promptTokens": 1430,
       "completionTokens": 3095,
       "createdAt": "2026-12-25T07:48:26.917Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出完整，准确反映了合同原文内容，格式正确，合规性高，但可读性稍逊。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074840_f4448f95",
@@ -2767,7 +2819,20 @@
       "promptTokens": 1430,
       "completionTokens": 2998,
       "createdAt": "2026-12-25T07:48:40.933Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出完整，准确反映了合同原文内容，风险条款识别全面，格式正确，符合JSON规范。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225074856_29232a98",
@@ -3385,7 +3450,20 @@
       "promptTokens": 1246,
       "completionTokens": 1824,
       "createdAt": "2026-12-25T07:51:54.107Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出符合要求，字段完整，分类、优先级、情绪、回复内容、下一步动作和政策点均正确。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075204_b3c684da",
@@ -3403,7 +3481,20 @@
       "promptTokens": 1246,
       "completionTokens": 1532,
       "createdAt": "2026-12-25T07:52:04.500Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出准确完整，格式合规，符合任务要求，但情绪分类未明确指出非常不满，可用性稍低。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075216_6f4f3ca2",
@@ -3421,7 +3512,20 @@
       "promptTokens": 1246,
       "completionTokens": 1773,
       "createdAt": "2026-12-25T07:52:16.212Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出符合要求，字段完整，分类、优先级、情绪、回复内容、下一步动作和政策点均正确。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075227_25254c4b",
@@ -3439,7 +3543,20 @@
       "promptTokens": 1246,
       "completionTokens": 1636,
       "createdAt": "2026-12-25T07:52:27.087Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出符合要求，字段完整，分类准确，优先级和情绪判断正确，回复内容符合要求，政策点考虑全面。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075238_9534ccf3",
@@ -3457,7 +3574,20 @@
       "promptTokens": 1246,
       "completionTokens": 1952,
       "createdAt": "2026-12-25T07:52:38.296Z",
-      "winner": "fuse(merge)"
+      "winner": "fuse(merge)",
+      "judgeScore": 95,
+      "judgeRationale": "输出准确完整，格式合规，符合任务要求，但回复中未提及客户已联系销售两次未回复的细节，略微影响准确性。",
+      "judgeEngineId": "glm",
+      "judgeModel": "glm-4-flash",
+      "judgeDimensions": {
+        "accuracy": 30,
+        "completeness": 25,
+        "format": 15,
+        "compliance": 20,
+        "usability": 10
+      },
+      "judgeFallback": true,
+      "judgeConfiguredId": "qwen"
     },
     {
       "runId": "run_20261225075250_6ecb569e",

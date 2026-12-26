@@ -7,4 +7,15 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  test: {
+    coverage: {
+      reporter: ['text', 'json-summary'],
+      thresholds: {
+        statements: 65,
+        branches: 55,
+        functions: 75,
+        lines: 65,
+      },
+    },
+  },
 });

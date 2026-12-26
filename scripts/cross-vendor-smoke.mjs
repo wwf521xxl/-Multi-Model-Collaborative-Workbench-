@@ -152,6 +152,16 @@ function writeSmokeDoc(payload) {
   const runIds = payload.runs
     .map((run) => `- ${labels[run.label] || run.label}：\`${run.runId}\``)
     .join('\n');
+  const runCandidates = (label) => {
+    const run = payload.runs.find((item) => item.label === label);
+    if (!run) return '—';
+    return (
+      run.candidateIds.map((id) => nameById.get(id) || id).join(' + ') ||
+      nameById.get(run.singleEngineId) ||
+      run.singleEngineId ||
+      '—'
+    );
+  };
   const generated = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai',
     year: 'numeric',
@@ -194,16 +204,16 @@ ${runIds}
 
 ## 证据截图
 
-- [跨供应商竞速 trace](../artifacts/screenshots/cross-vendor-hedge.png)：Flash 与 Qwen 并发，按首个通过校验的结果胜出；截图是日志回放样本。
-- [跨供应商融合 trace](../artifacts/screenshots/cross-vendor-fuse.png)：Pro、Flash、Qwen 三候选并发，结构化融合胜出。
+- [跨供应商竞速 trace](../artifacts/screenshots/cross-vendor-hedge.png)：${runCandidates('hedge-copy')} 并发，按首个通过校验的结果胜出；截图是日志回放样本。
+- [跨供应商融合 trace](../artifacts/screenshots/cross-vendor-fuse.png)：${runCandidates('fuse-contract')} 候选并发，结构化融合胜出。
 
 ## 观察与边界
 
 - Qwen 适配器使用 DashScope 的 OpenAI 兼容端点（\`qwen-plus\`），真实调用成功；单模型、竞速、融合三种路径都实际走到了 Qwen。
 - 竞速中 Flash 的状态是 \`cancelled\`，这是 Qwen 先通过校验后主动取消的**预期行为**，不是调用失败；该样本不能用来判断 Qwen 与 Flash 的质量高低。
 - 融合评审的 \`contract\` 是结构化任务，走 JSON 字段合并，没有调用文本评审模型。
-- 本冒烟只验证跨供应商连通与候选策略；Top 4 的全量实验、Qwen/Pro 独立评委回退与真实故障 mock 见 \`docs/REPORT.md\` 与 \`docs/TOP4_EVIDENCE.md\`。
-- Qwen Key 曾在对话中出现，当前仅用于本机 \`.env.local\`；建议在验收后与 DeepSeek Key 一起轮换。
+- 本冒烟只验证跨供应商连通与候选策略；Top 4 的全量实验、Qwen/Pro/GLM 独立评委覆盖与真实故障 mock 见 \`docs/REPORT.md\` 与 \`docs/TOP4_EVIDENCE.md\`。
+- Qwen、DeepSeek、Zhipu Key 曾在对话或本机环境出现，当前仅用于本机 \`.env.local\`；建议在验收后全部轮换。
 `;
   const docFile = path.resolve(process.cwd(), 'docs', 'CROSS_VENDOR_SMOKE.md');
   fs.writeFileSync(docFile, doc);
